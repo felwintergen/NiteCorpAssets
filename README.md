@@ -1,7 +1,7 @@
 # NiteCorpAssets
 A collection of tools and assets created by NiteCorp, LLC.
 
-NO CLASSIFIED INFO: DO NOT KEEP CLASSIFIED INFO, CONFIDENTIAL INFO, SECRET INFO, FINANCIAL INFO IN THIS REPO.
+NO CLASSIFIED INFO: Do not keep CLASSIFIED INFO, CONFIDENTIAL INFO, SECRET INFO, FINANCIAL INFO in this repo.
 
 Items in this repo are created by NiteCorp, LLC.
 
