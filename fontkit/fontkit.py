@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""nc-fontkit: NiteCorp's kit to create, edit and work with fonts. `python3 fontkit.py help`"""
+import sys, os, glob, json, shutil, argparse
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fktool import common, hardrules
+
+HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
+
+  rules                              print the kit's hard rules
+  list                               the fonts in the kit, with versions
+  new <Name>                         start a new font folder from the template (working name until Chief names it)
+  build <font> [--only ABC]          draw and build the .ttf (--only redraws just those characters)
+  check <font | file.ttf>            run the rule checks
+  proof <font | file.ttf> [text ..]  a plain proof picture of the built font
+  specimen <font> [--title TEXT]     the 4:3 specimen sheet
+  info <file.ttf>                    names, license, sizes, embedding, characters
+  name-check <font> <Name> --searched "what was searched" --result "what turned up"
+                                     check a name against our fonts and the banned list, and record the web search
+  license-ok "<license name>"        may something under this license be in the kit or edited by it?
+  edit rename <file.ttf> <Family> [--out F]       edits write a new file, never over the one given
+  edit version <file.ttf> <x.yyy> [--out F]
+  edit respace <file.ttf> <gap> [--out F]         the same gap between every pair of letters
+  edit center-hyphen <file.ttf> [--out F]         dashes to the middle of the capitals
+  edit cc-by <file.ttf> [--out F]                 CC BY 4.0 names, embedding allowed (our own fonts only)
+                                     edits refuse any font not under CC BY, CC0 or public domain (rule 1);
+                                     --source-license "CC0 1.0" when the font file itself carries no license text
+  pack <font>                        the ready-to-share zip (only when every check passes and Chief has named the font)
+"""
+
+def resolve(arg):
+    if arg.lower().endswith('.ttf'): return arg, None
+    c = common.config(arg); return common.ttf_path(c), c
+
+def main(a):
+    ver = open(os.path.join(common.ROOT, 'VERSION')).read().strip()
+    if not a or a[0] in ('help', '-h', '--help'): print(HELP % ver); return
+    cmd, a = a[0], a[1:]
+    if cmd == 'rules': print(hardrules.text())
+    elif cmd == 'list':
+        for d in sorted(os.listdir(common.FONTS)):
+            c = common.config(d); print('%-20s %-8s %-10s %s' % (c['family'], c['version'], c['license'], 'named by Chief' if c.get('chief_named') else 'WORKING NAME'))
+    elif cmd == 'new':
+        from fktool import names
+        name = a[0]; d = os.path.join(common.FONTS, name)
+        if os.path.exists(d): raise SystemExit('fonts/%s already exists' % name)
+        probs = names.local_check(name)
+        if probs: raise SystemExit('name not usable: ' + '; '.join(probs))
+        shutil.copytree(os.path.join(common.ROOT, 'templates', 'new-font'), d)
+        p = os.path.join(d, 'font.json'); c = json.load(open(p)); c['family'] = name; json.dump(c, open(p, 'w'), indent=2)
+        print('made fonts/%s (working name). Next: web-search the name, then `fontkit.py name-check %s %s --searched ... --result ...`' % (name, name, name))
+    elif cmd == 'build':
+        from fktool import build
+        only = a[a.index('--only') + 1] if '--only' in a else None; build.build(a[0], only)
+    elif cmd == 'check':
+        from fktool import check
+        path, c = resolve(a[0]); f = []
+        if c:
+            f += check.check_folder(c); others = [o for o in glob.glob(os.path.join(c['dir'], '*.ttf')) if os.path.abspath(o) != os.path.abspath(path)]
+            f += check.check_ttf(path, c, others)
+        else: f += check.check_ttf(path)
+        sys.exit(1 if check.report(f) else 0)
+    elif cmd == 'proof':
+        from fktool import show
+        path, c = resolve(a[0]); out = os.path.join(c['dir'], 'build', 'proof.png') if c else os.path.splitext(path)[0] + '-proof.png'
+        show.proof(path, out, a[1:] or None)
+    elif cmd == 'specimen':
+        from fktool import show
+        path, c = resolve(a[0]); title = a[a.index('--title') + 1] if '--title' in a else c['family'].upper()
+        label = c['family'].upper() + ('' if c.get('chief_named') else ' (WORKING NAME)') + '  ' + c['version']
+        lic = 'Licensed CC BY 4.0  \u2022  Attribution: NiteCorp, LLC'
+        show.specimen(path, os.path.join(c['dir'], c['family'].replace(' ', '') + '-specimen.png'), title, label, lic)
+    elif cmd == 'info':
+        from fktool import show
+        show.info(resolve(a[0])[0])
+    elif cmd == 'name-check':
+        from fktool import names
+        p = argparse.ArgumentParser(); p.add_argument('font'); p.add_argument('name'); p.add_argument('--searched', required=True)
+        p.add_argument('--result', required=True); p.add_argument('--font-library'); n = p.parse_args(a)
+        names.record(n.font, n.name, n.searched, n.result, n.font_library)
+    elif cmd == 'license-ok':
+        s = a[0].lower()
+        bad = [b for b in hardrules.BANNED_LICENSES if b.lower() in s]
+        ok = [l for l in hardrules.ALLOWED_LICENSES if l.lower() in s] or (['CC0 1.0'] if 'cc0' in s else []) or (['CC BY 4.0'] if s.strip() in ('cc by', 'cc-by') else [])
+        if bad: print('NOT allowed in the kit (rule 29): matches', ', '.join(bad))
+        elif ok: print('allowed in the kit (rule 1):', ', '.join(ok), '- still confirm embedding (rule 2) and keep any credit')
+        else: print("not on the kit's list (rule 1: %s): keep it out and ask Chief" % ', '.join(hardrules.ALLOWED_LICENSES))
+    elif cmd == 'edit':
+        from fktool import edit
+        op, path, rest = a[0], a[1], a[2:]; out = rest[rest.index('--out') + 1] if '--out' in rest else None
+        sl = rest[rest.index('--source-license') + 1] if '--source-license' in rest else None
+        if op == 'rename': edit.rename(path, rest[0], out, sl)
+        elif op == 'version': edit.set_version(path, rest[0], out, sl)
+        elif op == 'respace': edit.respace(path, int(rest[0]), out, sl)
+        elif op == 'center-hyphen': edit.center_hyphen(path, out, sl)
+        elif op == 'cc-by': edit.set_cc_by(path, out, sl)
+        else: raise SystemExit('edit: rename, version, respace, center-hyphen or cc-by')
+    elif cmd == 'pack':
+        from fktool import pack
+        pack.pack(a[0])
+    else: raise SystemExit('unknown command "%s" (try `fontkit.py help`)' % cmd)
+
+if __name__ == '__main__': main(sys.argv[1:])

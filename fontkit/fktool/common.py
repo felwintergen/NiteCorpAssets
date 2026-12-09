@@ -1,0 +1,23 @@
+import os, json, importlib.util
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FONTS = os.path.join(ROOT, 'fonts')
+DEFAULTS = {'version': '1.000', 'style': 'Regular', 'upm': 1000, 'cap': 700, 'xheight': 500, 'ascent': 900, 'descent': -260,
+            'side_bearing': 42, 'space': 250, 'weight_class': 400, 'license': 'cc-by-4.0', 'lsb_extra': {}, 'rsb_extra': {},
+            'spacing_exceptions_reason': '', 'description': '', 'base': 'Drawn from scratch by NiteCorp, no outside font data',
+            'chief_named': False, 'overshoot': 10}
+
+def font_dir(name):
+    d = os.path.join(FONTS, name)
+    if not os.path.isdir(d): raise SystemExit('no font folder fonts/%s (see `fontkit.py list`)' % name)
+    return d
+
+def config(name):
+    d = font_dir(name); c = dict(DEFAULTS); c.update(json.load(open(os.path.join(d, 'font.json'), encoding='utf8')))
+    c.setdefault('family', name); c['dir'] = d
+    return c
+
+def ttf_path(c): return os.path.join(c['dir'], c['family'].replace(' ', '') + ('' if c['style'] == 'Regular' else '-' + c['style']) + '.ttf')
+
+def load_glyphs(c):
+    spec = importlib.util.spec_from_file_location('glyphs_' + c['family'].replace(' ', ''), os.path.join(c['dir'], 'glyphs.py'))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
