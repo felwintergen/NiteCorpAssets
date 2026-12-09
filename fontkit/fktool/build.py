@@ -1,0 +1,104 @@
+"""Builds a font: fills each glyph drawing, traces it back to clean outlines, writes the .ttf with fontTools."""
+import os, json
+import numpy as np, cv2
+from skimage import measure
+from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.agl import UV2AGL
+from . import common, policy as hardrules
+
+X0, Y0, WU, HU = -260, -340, 1560, 1240      # drawing window, font units
+PX, DS, SH, EPS = 8, 4, 4, 0.22              # fill at PX px/unit, reduce by DS, trace; outline tolerance in units
+
+def raster(g):
+    img = np.zeros((HU * PX, WU * PX), np.uint8)
+    for kind, pts in g.ops:
+        a = np.array([[(x - X0) * PX, (Y0 + HU - y) * PX] for x, y in pts]) * (1 << SH)
+        cv2.fillPoly(img, [np.round(a).astype(np.int32)], 255 if kind else 0, lineType=cv2.LINE_8, shift=SH)
+    return cv2.resize(img, (WU * PX // DS, HU * PX // DS), interpolation=cv2.INTER_AREA)
+
+def trace(img):
+    k = PX / DS; out = []
+    for c in measure.find_contours(img.astype(np.float32), 127.5):
+        pts = np.stack([X0 + (c[:, 1] + 0.5) / k, Y0 + HU - (c[:, 0] + 0.5) / k], 1).astype(np.float32)
+        p = [(float(x), float(y)) for x, y in cv2.approxPolyDP(pts.reshape(-1, 1, 2), EPS, True)[:, 0, :]]
+        if len(p) < 3: continue
+        if abs(sum(p[i][0] * p[i - 1][1] - p[i - 1][0] * p[i][1] for i in range(len(p))) / 2) < 6: continue
+        out.append(p)
+    return out
+
+def orient(cs):
+    """outer contours clockwise, holes counter-clockwise"""
+    def inside(p, poly):
+        x, y, c = p[0], p[1], False
+        for i in range(len(poly)):
+            (x1, y1), (x2, y2) = poly[i - 1], poly[i]
+            if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1: c = not c
+        return c
+    res = []
+    for k, c in enumerate(cs):
+        depth = sum(inside(c[0], o) for j, o in enumerate(cs) if j != k)
+        area = sum(c[i][0] * c[i - 1][1] - c[i - 1][0] * c[i][1] for i in range(len(c))) / 2
+        res.append(c[::-1] if (area > 0) != (depth % 2 == 0) else c)
+    return res
+
+def gname(ch): return UV2AGL.get(ord(ch), 'uni%04X' % ord(ch))
+
+def license_names(c):
+    if c['license'] == 'cc-by-4.0':
+        return ('Copyright (c) 2026 NiteCorp, LLC', 'This Font Software is licensed under the Creative Commons Attribution 4.0 '
+                'International License (CC BY 4.0). Attribution: NiteCorp, LLC.', hardrules.CC_BY_URL)
+    raise SystemExit('font.json license must be cc-by-4.0: the kit makes CC BY fonts only (rules 1 and 4)')
+
+def build(name, only=None):
+    c = common.config(name); F = common.load_glyphs(c); cache_p = os.path.join(c['dir'], 'build', 'outlines.json')
+    os.makedirs(os.path.dirname(cache_p), exist_ok=True)
+    cache = json.load(open(cache_p)) if only and os.path.exists(cache_p) else {}
+    glyphs = {}
+    for ch, fn in F.GLYPHS.items():
+        if only and ch not in only and ch in cache: glyphs[ch] = cache[ch]; continue
+        img = raster(fn()); k = PX // DS
+        for chars, (lo, hi) in c.get('clip', {}).items():          # cut anything poking past the glyph's own lines (rule 12)
+            if ch in chars:
+                if hi is not None: img[:max(0, (Y0 + HU - hi) * k), :] = 0
+                if lo is not None: img[(Y0 + HU - lo) * k:, :] = 0
+        glyphs[ch] = orient(trace(img))
+    json.dump(glyphs, open(cache_p, 'w'))
+    SB = c['side_bearing']; order = ['.notdef', 'space'] + [gname(ch) for ch in F.GLYPHS]
+    cmap = {32: 'space', 0xA0: 'space'}; pens, metrics = {}, {}
+    for ch, cs in glyphs.items():
+        cmap[ord(ch)] = gname(ch); xs = [x for q in cs for x, _ in q]; xmin, xmax = min(xs), max(xs)
+        lsb = SB + c['lsb_extra'].get(ch, 0); dx = lsb - xmin; pen = TTGlyphPen(None)
+        for q in cs:
+            r = []
+            for x, y in q:
+                p = (round(x + dx), round(y))
+                if not r or r[-1] != p: r.append(p)
+            if len(r) > 1 and r[0] == r[-1]: r.pop()
+            if len(r) < 3: continue
+            pen.moveTo(r[0]); [pen.lineTo(p) for p in r[1:]]; pen.closePath()
+        pens[gname(ch)] = pen.glyph(); metrics[gname(ch)] = (round(xmax - xmin + lsb + SB + c['rsb_extra'].get(ch, 0)), lsb)
+    pen = TTGlyphPen(None)
+    for i, (x, y, w, h) in enumerate(((60, 0, 420, c['cap']), (110, 50, 320, c['cap'] - 100))):
+        pts = [(x, y), (x, y + h), (x + w, y + h), (x + w, y)]
+        if i: pts = pts[::-1]
+        pen.moveTo(pts[0]); [pen.lineTo(q) for q in pts[1:]]; pen.closePath()
+    pens['.notdef'] = pen.glyph(); metrics['.notdef'] = (540, 60)
+    pens['space'] = TTGlyphPen(None).glyph(); metrics['space'] = (c['space'], 0)
+    fam, sty, ver = c['family'], c['style'], c['version']; full = fam if sty == 'Regular' else fam + ' ' + sty
+    cr, lic, url = license_names(c)
+    fb = FontBuilder(c['upm'], isTTF=True)
+    fb.setupGlyphOrder(order); fb.setupCharacterMap(cmap); fb.setupGlyf(pens); fb.setupHorizontalMetrics(metrics)
+    fb.setupHorizontalHeader(ascent=c['ascent'], descent=c['descent'])
+    fb.setupNameTable({'familyName': full, 'styleName': 'Regular', 'uniqueFontIdentifier': 'NiteCorp, LLC: %s: %s' % (full, ver),
+                       'fullName': full, 'psName': full.replace(' ', '-') if sty != 'Regular' else fam.replace(' ', '') + '-Regular',
+                       'version': 'Version ' + ver, 'copyright': cr, 'manufacturer': 'NiteCorp, LLC', 'designer': 'NiteCorp, LLC',
+                       'description': c['description'], 'licenseDescription': lic, 'licenseInfoURL': url,
+                       **({'typographicFamily': fam, 'typographicSubfamily': sty} if sty != 'Regular' else {})})
+    fb.setupOS2(sTypoAscender=c['ascent'], sTypoDescender=c['descent'], sTypoLineGap=0, usWinAscent=c['ascent'] + 20,
+                usWinDescent=-c['descent'] + 20, sxHeight=c['xheight'], sCapHeight=c['cap'], achVendID='NITE', fsType=0,
+                usWeightClass=c['weight_class'])
+    fb.setupPost(); fb.font['head'].fontRevision = float(ver)
+    out = common.ttf_path(c); fb.save(out)
+    print('built', os.path.relpath(out, common.ROOT), 'version', ver, '-', len(order), 'glyphs,', sum(len(q) for cs in glyphs.values() for q in cs), 'points')
+    return out

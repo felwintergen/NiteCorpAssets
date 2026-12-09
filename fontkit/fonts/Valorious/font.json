@@ -1,0 +1,48 @@
+{
+  "family": "Valorious",
+  "chief_named": true,
+  "version": "1.200",
+  "style": "Regular",
+  "license": "cc-by-4.0",
+  "weight_class": 700,
+  "cap": 700,
+  "xheight": 500,
+  "side_bearing": 42,
+  "space": 250,
+  "lsb_extra": {},
+  "rsb_extra": {},
+  "spacing_exceptions_reason": "",
+  "description": "An original badge-style engraved display serif by NiteCorp, LLC.",
+  "base": "Drawn from scratch by NiteCorp, no outside font data",
+  "overshoot": 0,
+  "clip": {
+    "ABCDEFGHIJKLMNOPRSTUVWXYZ0123456789!?&%#": [
+      0,
+      700
+    ],
+    "Q": [
+      null,
+      700
+    ],
+    "acemnorsuvwxz": [
+      0,
+      500
+    ],
+    "bdfhkli": [
+      0,
+      740
+    ],
+    "gpqy": [
+      -210,
+      500
+    ],
+    "j": [
+      -210,
+      740
+    ],
+    "t": [
+      0,
+      null
+    ]
+  }
+}
