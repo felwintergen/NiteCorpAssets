@@ -1,0 +1,300 @@
+// ------------------------------------------------------------ app state
+const $ = id => document.getElementById(id);
+const LS = 'nitecorp-fontkit-project';
+let font = null, cur = 0, sel = new Set(), tool = 'sel', dirty = false, view = { s: .5, ox: 200, oy: 600 }, clip = null, pen = null;
+let undoS = [], redoS = [], lastChecks = [], rulesText = null, rulesKey = null;
+const TABS = [['t-glyphs', 'Glyphs'], ['t-edit', 'Edit glyph'], ['t-spacing', 'Spacing'], ['t-preview', 'Preview'], ['t-info', 'Font info'], ['t-checks', 'Checks'], ['t-license', 'License'], ['t-help', 'Help']];
+function toast(m, ms = 2600) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', ms); }
+function ask(html, buttons) { return new Promise(res => { $('dlg-body').innerHTML = html; const b = $('dlg-btns'); b.innerHTML = '';
+  buttons.forEach(([v, l, pri]) => { const e = document.createElement('button'); e.value = v; e.textContent = l; if (pri) e.className = 'pri'; b.appendChild(e); });
+  const d = $('dlg'); d.onclose = () => res(d.returnValue); d.returnValue = ''; d.showModal(); }); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+// ------------------------------------------------------------ undo / autosave
+function snap() { undoS.push(JSON.stringify(font)); if (undoS.length > 80) undoS.shift(); redoS = []; }
+function changed(redrawGrid = true) { dirty = true; save(); if (redrawGrid) drawCell(cur); refreshSide(); draw(); status(); }
+function undo() { if (!undoS.length) return; redoS.push(JSON.stringify(font)); font = JSON.parse(undoS.pop()); sel.clear(); afterLoad(false); toast('Undone'); }
+function redo() { if (!redoS.length) return; undoS.push(JSON.stringify(font)); font = JSON.parse(redoS.pop()); sel.clear(); afterLoad(false); toast('Redone'); }
+let saveT; function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS, JSON.stringify({ font, cur })); $('st-c').textContent = 'Saved in this browser'; } catch (e) { $('st-c').textContent = 'Not saved in the browser (use Save project)'; } }, 400); }
+
+// ------------------------------------------------------------ tabs
+function buildTabs() { const n = $('tabs'); n.innerHTML = '';
+  const list = TABS.concat(rulesText !== null ? [['t-rules', 'Rules']] : []);
+  for (const [id, l] of list) { const b = document.createElement('button'); b.role = 'tab'; b.textContent = l; b.dataset.t = id; b.onclick = () => showTab(id); n.appendChild(b); } }
+function showTab(id) { document.querySelectorAll('section').forEach(s => s.classList.toggle('show', s.id === id));
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === id));
+  if (id === 't-edit') { fitSoon(); } if (id === 't-preview') drawPreview(); if (id === 't-spacing') fillSpacing(); if (id === 't-checks') doChecks(); if (id === 't-info') fillInfo(); if (id === 't-glyphs') filterGrid(); showTab.cur = id; }
+
+// ------------------------------------------------------------ geometry
+function pathOf(ctx, c, T) {
+  const n = c.length; if (n < 2) return; const P = k => c[(k + n) % n];
+  const on = k => P(k)[2] ? P(k) : (P(k - 1)[2] ? P(k - 1) : [(P(k - 1)[0] + P(k)[0]) / 2, (P(k - 1)[1] + P(k)[1]) / 2]);
+  let st = c.findIndex(p => p[2]); let start;
+  if (st < 0) { start = [(c[n - 1][0] + c[0][0]) / 2, (c[n - 1][1] + c[0][1]) / 2]; st = 0; } else { start = c[st]; st = st + 1; }
+  ctx.moveTo(...T(start)); let k = st;
+  for (let i = 0; i < n; i++, k++) { const p = P(k);
+    if (p[2]) { ctx.lineTo(...T(p)); continue; }
+    const nx = P(k + 1); const end = nx[2] ? nx : [(p[0] + nx[0]) / 2, (p[1] + nx[1]) / 2]; const [cx, cy] = T(p), [ex, ey] = T(end); ctx.quadraticCurveTo(cx, cy, ex, ey); if (nx[2]) { k++; i++; } }
+  ctx.closePath();
+}
+function glyphPath(ctx, g, T) { ctx.beginPath(); for (const c of g.c) pathOf(ctx, c, T); }
+
+// ------------------------------------------------------------ glyph grid
+function cellCanvas(g, cv) { const ctx = cv.getContext('2d'), W = cv.width, H = cv.height; ctx.clearRect(0, 0, W, H);
+  const I = font.info, span = I.hasc - I.hdesc, k = (H - 8) / span, w = Math.max(g.adv, 1) * k, x0 = (W - w) / 2;
+  ctx.fillStyle = '#e6e2d3'; glyphPath(ctx, g, p => [x0 + p[0] * k, 4 + (I.hasc - p[1]) * k]); ctx.fill('nonzero'); }
+function buildGrid() { const grid = $('grid'); grid.innerHTML = '';
+  font.glyphs.forEach((g, i) => { const d = document.createElement('div'); d.className = 'cell'; d.dataset.i = i; d.title = glyphTitle(g);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 144; const sp = document.createElement('span'); sp.textContent = glyphLabel(g) === ' ' ? 'space' : glyphLabel(g);
+    d.append(cv, sp); d.onclick = () => { cur = i; sel.clear(); markCur(); showTab('t-edit'); }; grid.appendChild(d); cellCanvas(g, cv); });
+  markCur(); markBad(); $('g-count').textContent = font.glyphs.length + ' glyphs'; }
+function glyphTitle(g) { return (g.u.length ? 'U+' + g.u[0].toString(16).toUpperCase().padStart(4, '0') + ' ' : '') + g.name; }
+function drawCell(i) { const d = document.querySelector('.cell[data-i="' + i + '"]'); if (d) cellCanvas(font.glyphs[i], d.querySelector('canvas')); }
+function markCur() { document.querySelectorAll('.cell').forEach(c => c.classList.toggle('cur', +c.dataset.i === cur)); }
+function markBad() { const bad = new Set(runChecks(font).filter(c => c.lvl === 'FAIL').map(c => c.glyph)); document.querySelectorAll('.cell').forEach(c => c.classList.toggle('bad', bad.has(glyphLabel(font.glyphs[+c.dataset.i])))); }
+function filterGrid() { const q = $('g-find').value; document.querySelectorAll('.cell').forEach(c => { const g = font.glyphs[+c.dataset.i]; c.style.display = !q || glyphLabel(g).includes(q) || g.name.toLowerCase().includes(q.toLowerCase()) ? '' : 'none'; }); markBad(); }
+
+// ------------------------------------------------------------ editor canvas
+const ed = $('ed'); let ectx = ed.getContext('2d'), dpr = 1;
+function sizeEd() { const r = $('edwrap').getBoundingClientRect(); dpr = window.devicePixelRatio || 1; ed.width = Math.max(1, r.width * dpr); ed.height = Math.max(1, r.height * dpr); draw(); }
+const T = p => [view.ox + p[0] * view.s, view.oy - p[1] * view.s];
+const U = (x, y) => [(x - view.ox) / view.s, (view.oy - y) / view.s];
+function fit() { if (!font) return; const r = $('edwrap').getBoundingClientRect(), I = font.info, g = font.glyphs[cur];
+  const w = Math.max(g.adv, I.upm * .6), h = I.hasc - I.hdesc; view.s = Math.min(r.width / (w * 1.3), r.height / (h * 1.15)); view.ox = (r.width - w * view.s) / 2; view.oy = (r.height - h * view.s) / 2 + I.hasc * view.s; draw(); }
+function fitSoon() { requestAnimationFrame(() => { sizeEd(); fit(); refreshSide(); }); }
+function draw() {
+  if (!font) return; const g = font.glyphs[cur], I = font.info, W = ed.width / dpr, H = ed.height / dpr; ectx.setTransform(dpr, 0, 0, dpr, 0, 0); ectx.clearRect(0, 0, W, H);
+  ectx.fillStyle = '#0b1220'; ectx.fillRect(0, 0, W, H);
+  const hl = (y, col, lab) => { const sy = T([0, y])[1]; ectx.strokeStyle = col; ectx.lineWidth = 1; ectx.beginPath(); ectx.moveTo(0, sy + .5); ectx.lineTo(W, sy + .5); ectx.stroke(); ectx.fillStyle = col; ectx.font = '11px system-ui'; ectx.fillText(lab + ' ' + y, 6, sy - 3); };
+  hl(I.asc, '#3b4a66', 'ascender'); hl(I.cap, '#5a6c8f', 'cap'); hl(I.xh, '#3b4a66', 'x-height'); hl(0, '#8193b5', 'baseline'); hl(I.desc2, '#3b4a66', 'descender');
+  for (const x of [0, g.adv]) { const sx = T([x, 0])[0]; ectx.strokeStyle = '#5a6c8f'; ectx.setLineDash([4, 4]); ectx.beginPath(); ectx.moveTo(sx + .5, 0); ectx.lineTo(sx + .5, H); ectx.stroke(); ectx.setLineDash([]); }
+  const L = linesFor(font, g); if (L) { ectx.fillStyle = '#d4af3722'; for (const y of L) if (y !== null) { const sy = T([0, y])[1]; ectx.fillRect(0, sy - 2, W, 4); } }
+  glyphPath(ectx, g, T); if ($('e-fill').checked) { ectx.fillStyle = '#e6e2d333'; ectx.fill('nonzero'); } ectx.strokeStyle = '#e6e2d3'; ectx.lineWidth = 1.2; ectx.stroke();
+  ectx.strokeStyle = '#58a6ff88'; ectx.lineWidth = 1;
+  g.c.forEach((c, ci) => c.forEach((p, pi) => { if (!p[2]) { const a = c[(pi + c.length - 1) % c.length], b = c[(pi + 1) % c.length]; ectx.beginPath(); ectx.moveTo(...T(a)); ectx.lineTo(...T(p)); ectx.lineTo(...T(b)); ectx.stroke(); } }));
+  g.c.forEach((c, ci) => c.forEach((p, pi) => { const [x, y] = T(p), s = sel.has(ci + ':' + pi); ectx.fillStyle = s ? '#d4af37' : p[2] ? '#e6e2d3' : '#58a6ff';
+    if (p[2]) ectx.fillRect(x - 3.5, y - 3.5, 7, 7); else { ectx.beginPath(); ectx.arc(x, y, 3.5, 0, 7); ectx.fill(); }
+    if (pi === 0) { ectx.strokeStyle = '#6fbf73'; ectx.strokeRect(x - 6, y - 6, 12, 12); } }));
+  if (pen && pen.length) { ectx.strokeStyle = '#d4af37'; ectx.beginPath(); ectx.moveTo(...T(pen[0])); for (const p of pen) ectx.lineTo(...T(p)); if (drag && drag.mouse) ectx.lineTo(drag.mouse[0], drag.mouse[1]); ectx.stroke();
+    for (const p of pen) { const [x, y] = T(p); ectx.fillStyle = '#d4af37'; ectx.fillRect(x - 3, y - 3, 6, 6); } }
+  if (drag && drag.box) { const [a, b] = drag.box; ectx.strokeStyle = '#d4af37'; ectx.setLineDash([3, 3]); ectx.strokeRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])); ectx.setLineDash([]); }
+}
+function hit(x, y) { const g = font.glyphs[cur]; let best = null, bd = 8;
+  g.c.forEach((c, ci) => c.forEach((p, pi) => { const [px, py] = T(p), d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = ci + ':' + pi; } })); return best; }
+function contourAt(x, y) { const g = font.glyphs[cur]; for (let ci = g.c.length - 1; ci >= 0; ci--) { ectx.beginPath(); pathOf(ectx, g.c[ci], T); ectx.setTransform(1, 0, 0, 1, 0, 0); if (ectx.isPointInPath(x * dpr, y * dpr)) { ectx.setTransform(dpr, 0, 0, dpr, 0, 0); return ci; } ectx.setTransform(dpr, 0, 0, dpr, 0, 0); } return -1; }
+function snapY(y) { if (!$('e-snap').checked) return y; const I = font.info; for (const l of [0, I.xh, I.cap, I.asc, I.desc2]) if (Math.abs((y - l) * view.s) < 6) return l; return y; }
+let drag = null, space = false;
+ed.addEventListener('pointerdown', e => {
+  if (!font) return; ed.setPointerCapture(e.pointerId); const r = ed.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (tool === 'pan' || space || e.button === 1) { drag = { pan: [x, y, view.ox, view.oy] }; return; }
+  if (tool === 'pen') { const [ux, uy] = U(x, y); if (!pen) pen = []; const p = [Math.round(ux), Math.round(snapY(uy)), e.shiftKey ? 0 : 1];
+    if (pen.length > 2) { const [fx, fy] = T(pen[0]); if (Math.hypot(fx - x, fy - y) < 8) { closePen(); return; } } pen.push(p); draw(); return; }
+  const h = hit(x, y);
+  if (h) { if (e.shiftKey) { sel.has(h) ? sel.delete(h) : sel.add(h); } else if (!sel.has(h)) { sel.clear(); sel.add(h); } snap(); drag = { move: [x, y], moved: false }; refreshSide(); draw(); return; }
+  const ci = contourAt(x, y);
+  if (ci >= 0) { if (!e.shiftKey) sel.clear(); font.glyphs[cur].c[ci].forEach((p, pi) => sel.add(ci + ':' + pi)); snap(); drag = { move: [x, y], moved: false }; refreshSide(); draw(); return; }
+  if (!e.shiftKey) sel.clear(); drag = { box: [[x, y], [x, y]], add: e.shiftKey }; draw(); refreshSide();
+});
+ed.addEventListener('pointermove', e => {
+  const r = ed.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; const [ux, uy] = U(x, y); $('st-b').textContent = 'x ' + Math.round(ux) + '  y ' + Math.round(uy);
+  if (pen) { drag = drag || {}; drag.mouse = [x, y]; draw(); }
+  if (!drag) return;
+  if (drag.pan) { view.ox = drag.pan[2] + x - drag.pan[0]; view.oy = drag.pan[3] + y - drag.pan[1]; draw(); return; }
+  if (drag.box) { drag.box[1] = [x, y]; draw(); return; }
+  if (drag.move) { const g = font.glyphs[cur]; const dx = Math.round((x - drag.move[0]) / view.s), dy = Math.round(-(y - drag.move[1]) / view.s); if (!dx && !dy) return;
+    for (const k of sel) { const [ci, pi] = k.split(':').map(Number); const p = g.c[ci][pi]; p[0] += dx; p[1] += dy; }
+    if (sel.size === 1) { const [ci, pi] = [...sel][0].split(':').map(Number); const p = g.c[ci][pi], sy = snapY(p[1]); p[1] = sy; }
+    drag.move = [drag.move[0] + dx * view.s, drag.move[1] - dy * view.s]; drag.moved = true; draw(); refreshSide(false); }
+});
+ed.addEventListener('pointerup', e => {
+  if (!drag) return;
+  if (drag.box) { const [a, b] = drag.box, x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
+    font.glyphs[cur].c.forEach((c, ci) => c.forEach((p, pi) => { const [px, py] = T(p); if (px >= x0 && px <= x1 && py >= y0 && py <= y1) sel.add(ci + ':' + pi); })); drag = null; draw(); refreshSide(); return; }
+  if (drag.move) { if (drag.moved) changed(); else undoS.pop(); }
+  drag = pen ? { mouse: drag.mouse } : null;
+});
+ed.addEventListener('dblclick', e => {
+  const r = ed.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (pen) { pen.pop(); closePen(); return; }
+  const g = font.glyphs[cur]; let best = null, bd = 10;
+  g.c.forEach((c, ci) => c.forEach((p, pi) => { const q = c[(pi + 1) % c.length], [ax, ay] = T(p), [bx, by] = T(q); const L2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L2)); const d = Math.hypot(ax + t * (bx - ax) - x, ay + t * (by - ay) - y); if (d < bd) { bd = d; best = [ci, pi, t]; } }));
+  if (!best) return; snap(); const [ci, pi, t] = best, c = g.c[ci], p = c[pi], q = c[(pi + 1) % c.length];
+  c.splice(pi + 1, 0, [Math.round(p[0] + (q[0] - p[0]) * t), Math.round(p[1] + (q[1] - p[1]) * t), 1]); sel.clear(); sel.add(ci + ':' + (pi + 1)); changed(); toast('Point added');
+});
+ed.addEventListener('wheel', e => { e.preventDefault(); const r = ed.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, [ux, uy] = U(x, y);
+  view.s = Math.max(.02, Math.min(20, view.s * Math.exp(-e.deltaY * .0015))); view.ox = x - ux * view.s; view.oy = y + uy * view.s; draw(); status(); }, { passive: false });
+function closePen() { if (pen && pen.length >= 3) { snap(); font.glyphs[cur].c.push(pen); sel.clear(); pen = null; drag = null; changed(); toast('Contour added (use Reverse if it should cut a hole)'); } else { pen = null; drag = null; draw(); } }
+function setTool(t) { tool = t; pen = null; ['sel', 'pen', 'pan'].forEach(k => $('tool-' + k).classList.toggle('on', k === t)); ed.style.cursor = t === 'pan' ? 'grab' : 'crosshair'; draw(); }
+
+// ------------------------------------------------------------ side panel
+function selPts() { const g = font.glyphs[cur]; return [...sel].map(k => k.split(':').map(Number)).filter(([ci, pi]) => g.c[ci] && g.c[ci][pi]).map(([ci, pi]) => g.c[ci][pi]); }
+function selContours() { return [...new Set([...sel].map(k => +k.split(':')[0]))]; }
+function refreshSide() { if (!font) return; const g = font.glyphs[cur], b = bounds(g);
+  $('e-name').textContent = (glyphLabel(g) === ' ' ? 'space' : glyphLabel(g)) + '  ' + glyphTitle(g); $('e-adv').value = g.adv; $('e-lsb').value = b ? b[0] : ''; $('e-rsb').value = b ? g.adv - b[2] : '';
+  const ps = selPts(); $('e-x').value = ps.length === 1 ? ps[0][0] : ''; $('e-y').value = ps.length === 1 ? ps[0][1] : ''; $('e-x').placeholder = ps.length > 1 ? ps.length + ' points' : '';
+  const ch = runChecks(font).filter(c => c.glyph === glyphLabel(g)); $('e-checks').innerHTML = ch.length ? ch.map(c => '<div class="' + c.lvl + '">' + c.lvl + ' rule ' + c.rule + ': ' + esc(c.msg) + '</div>').join('') : '<span class="OK">All checks pass</span>'; status(); }
+function status() { if (!font) return; $('st-a').textContent = font.info.family + ' ' + font.info.version + ' | glyph ' + (cur + 1) + ' of ' + font.glyphs.length + ' | zoom ' + Math.round(view.s * 100) + '%' + (dirty ? ' | unsaved changes' : ''); $('fontname').textContent = fullName(font.info) + ' ' + font.info.version; }
+function opSel(fn, msg) { const ps = selPts(); const g = font.glyphs[cur]; const pts = ps.length ? ps : g.c.flat(); if (!pts.length) return; snap(); fn(pts, g); changed(); if (msg) toast(msg); }
+function bbox(pts) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+function bindSide() {
+  $('e-prev').onclick = () => go(-1); $('e-next').onclick = () => go(1);
+  $('e-adv').onchange = e => { snap(); font.glyphs[cur].adv = Math.round(+e.target.value); changed(); };
+  $('e-lsb').onchange = e => { const g = font.glyphs[cur], b = bounds(g); if (!b) return; snap(); const dx = Math.round(+e.target.value) - b[0]; g.c.forEach(c => c.forEach(p => p[0] += dx)); g.adv += dx; changed(); };
+  $('e-rsb').onchange = e => { const g = font.glyphs[cur], b = bounds(g); if (!b) return; snap(); g.adv = b[2] + Math.round(+e.target.value); changed(); };
+  $('e-x').onchange = e => { const ps = selPts(); if (ps.length !== 1) return; snap(); ps[0][0] = Math.round(+e.target.value); changed(); };
+  $('e-y').onchange = e => { const ps = selPts(); if (ps.length !== 1) return; snap(); ps[0][1] = Math.round(+e.target.value); changed(); };
+  $('e-toggle').onclick = () => { const ps = selPts(); if (!ps.length) return toast('Select points first'); snap(); ps.forEach(p => p[2] = p[2] ? 0 : 1); changed(); };
+  $('e-delpt').onclick = delPts;
+  $('e-fliph').onclick = () => opSel((pts, g) => { const b = bbox(pts); pts.forEach(p => p[0] = b[0] + b[2] - p[0]); reverseSel(); }, 'Flipped left-right');
+  $('e-flipv').onclick = () => opSel((pts, g) => { const b = bbox(pts); pts.forEach(p => p[1] = b[1] + b[3] - p[1]); reverseSel(); }, 'Flipped top-bottom');
+  $('e-rev').onclick = () => { const cs = selContours(); const g = font.glyphs[cur]; const list = cs.length ? cs : g.c.map((_, i) => i); snap(); list.forEach(ci => g.c[ci].reverse()); sel.clear(); changed(); toast('Direction reversed'); };
+  $('e-doscale').onclick = () => { const k = +$('e-scale').value / 100; if (!(k > 0)) return; opSel(pts => { const b = bbox(pts), cx = b[0], cy = b[1]; pts.forEach(p => { p[0] = Math.round(cx + (p[0] - cx) * k); p[1] = Math.round(cy + (p[1] - cy) * k); }); }, 'Scaled'); };
+  $('e-lines').onclick = () => { const g = font.glyphs[cur]; if (!linesFor(font, g)) return toast('This glyph keeps its own place (no set lines)'); snap(); sitOnLines(font, g); changed(); toast('Sitting on its lines'); };
+  $('e-delc').onclick = () => { const cs = selContours().sort((a, b) => b - a); if (!cs.length) return toast('Click inside a shape to select it'); snap(); cs.forEach(ci => font.glyphs[cur].c.splice(ci, 1)); sel.clear(); changed(); };
+  $('e-copy').onclick = copy; $('e-paste').onclick = paste; $('e-fit').onclick = fit;
+  $('e-fill').onchange = draw;
+  $('tool-sel').onclick = () => setTool('sel'); $('tool-pen').onclick = () => setTool('pen'); $('tool-pan').onclick = () => setTool('pan');
+}
+function reverseSel() { const g = font.glyphs[cur]; const cs = selContours(); (cs.length ? cs : g.c.map((_, i) => i)).forEach(ci => g.c[ci].reverse()); sel.clear(); }
+function delPts() { const g = font.glyphs[cur]; if (!sel.size) return toast('Select points first'); snap(); const by = {};
+  for (const k of sel) { const [ci, pi] = k.split(':').map(Number); (by[ci] = by[ci] || []).push(pi); }
+  Object.keys(by).map(Number).sort((a, b) => b - a).forEach(ci => { by[ci].sort((a, b) => b - a).forEach(pi => g.c[ci].splice(pi, 1)); if (g.c[ci].length < 3) g.c.splice(ci, 1); }); sel.clear(); changed(); }
+function copy() { const g = font.glyphs[cur]; const cs = selContours(); clip = JSON.stringify((cs.length ? cs.map(ci => g.c[ci]) : g.c)); toast('Copied ' + (cs.length || g.c.length) + ' contour(s)'); }
+function paste() { if (!clip) return toast('Nothing copied'); snap(); const g = font.glyphs[cur]; const add = JSON.parse(clip); sel.clear(); add.forEach(c => { g.c.push(c); c.forEach((p, pi) => sel.add((g.c.length - 1) + ':' + pi)); }); changed(); toast('Pasted'); }
+function go(d) { cur = (cur + d + font.glyphs.length) % font.glyphs.length; sel.clear(); pen = null; markCur(); refreshSide(); draw(); }
+
+// ------------------------------------------------------------ keyboard
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.altKey && e.shiftKey && e.code === 'KeyK') { e.preventDefault(); unlockRules(); return; }
+  const inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveProject(); return; }
+  if (mod && e.key.toLowerCase() === 'o') { e.preventDefault(); $('file').click(); return; }
+  if (mod && e.key.toLowerCase() === 'e') { e.preventDefault(); exportTTF(); return; }
+  if (inField) return;
+  if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+  if (showTab.cur !== 't-edit' || !font) return;
+  if (mod && e.key.toLowerCase() === 'a') { e.preventDefault(); font.glyphs[cur].c.forEach((c, ci) => c.forEach((p, pi) => sel.add(ci + ':' + pi))); draw(); refreshSide(); return; }
+  if (mod && e.key.toLowerCase() === 'c') { e.preventDefault(); copy(); return; }
+  if (mod && e.key.toLowerCase() === 'v') { e.preventDefault(); paste(); return; }
+  if (e.key === ' ') { space = true; ed.style.cursor = 'grab'; e.preventDefault(); return; }
+  if (e.key === 'Enter' && pen) { closePen(); return; }
+  if (e.key === 'Escape') { pen = null; drag = null; sel.clear(); draw(); refreshSide(); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); delPts(); return; }
+  if (e.key.startsWith('Arrow') && sel.size) { e.preventDefault(); const n = e.shiftKey ? 10 : 1, dx = e.key === 'ArrowLeft' ? -n : e.key === 'ArrowRight' ? n : 0, dy = e.key === 'ArrowUp' ? n : e.key === 'ArrowDown' ? -n : 0;
+    if (!e.repeat || !nudgeSnapped) { snap(); nudgeSnapped = true; } selPts().forEach(p => { p[0] += dx; p[1] += dy; }); changed(false); return; }
+  const k = e.key.toLowerCase(); if (k === 'v') setTool('sel'); else if (k === 'p') setTool('pen'); else if (k === 'f') fit(); else if (k === 't') $('e-toggle').click(); else if (k === 'h') $('e-fliph').click(); else if (e.key === '[') go(-1); else if (e.key === ']') go(1);
+});
+let nudgeSnapped = false;
+document.addEventListener('keyup', e => { if (e.key === ' ') { space = false; ed.style.cursor = tool === 'pan' ? 'grab' : 'crosshair'; } if (e.key.startsWith('Arrow')) { nudgeSnapped = false; drawCell(cur); } });
+
+// ------------------------------------------------------------ files
+function download(name, data, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+function fileBase() { return fullName(font.info).replace(/[^A-Za-z0-9 _.-]/g, '').replace(/ /g, ''); }
+function saveProject() { if (!font) return; download(fileBase() + '-fontkit-project.json', JSON.stringify({ fontkit: KIT_VERSION, font }, null, 1), 'application/json'); dirty = false; status(); toast('Project file saved'); }
+async function openFile(f) {
+  if (!f) return; if (dirty && await ask('<p>Open another font? Unsaved changes in this one will be lost (the browser copy is replaced).</p>', [['no', 'Cancel'], ['yes', 'Open', 1]]) !== 'yes') return;
+  const buf = await f.arrayBuffer();
+  try {
+    if (/\.json$/i.test(f.name)) { const j = JSON.parse(new TextDecoder().decode(buf)); if (!j.font || !j.font.glyphs) throw new Error('This is not a fontkit project file.'); font = j.font; }
+    else {
+      const r = parseTTF(buf); let v = licenseVerdict(r.licText, r.fsType);
+      if (v.ok === false) { await ask('<h3 style="margin-top:0">Not opened</h3><p>' + esc(v.why) + '</p><p style="color:var(--mut)">The kit is CC BY and only opens fonts under CC BY, CC0 or public domain, so nothing in it can undo that.</p>', [['ok', 'OK', 1]]); return; }
+      if (v.ok === null) { const a = await ask('<h3 style="margin-top:0">License not found in the font</h3><p>' + esc(f.name) + ' does not say its license. Open it only if its license file says one of these:</p>', [['no', 'Cancel'], ['cc0', 'CC0'], ['pd', 'Public domain'], ['ccby', 'CC BY 4.0', 1]]); if (!['cc0', 'pd', 'ccby'].includes(a)) return; v = { ok: true, src: a }; }
+      font = r.font;
+      if (v.src !== 'nitecorp') { font.info.base = 'Based on ' + r.srcFamily + (r.licText.trim() ? ' (' + r.licText.trim().slice(0, 160) + ')' : '') + ', ' + ({ cc0: 'CC0', pd: 'public domain', ccby: 'CC BY 4.0, credit kept' }[v.src]);
+        font.info.copyright = (v.src === 'ccby' ? (font.info.copyright ? font.info.copyright + '; modifications ' : '') : '') + 'Copyright (c) ' + new Date().getFullYear() + ' NiteCorp, LLC'; font.info.named = false; }
+    }
+  } catch (err) { await ask('<h3 style="margin-top:0">Could not open the file</h3><p>' + esc(err.message) + '</p>', [['ok', 'OK', 1]]); return; }
+  cur = Math.max(0, font.glyphs.findIndex(g => g.u.includes(65))); undoS = []; redoS = []; dirty = false; afterLoad(true); toast('Opened ' + fullName(font.info));
+}
+async function exportTTF() { if (!font) return; const ch = runChecks(font), fails = ch.filter(c => c.lvl === 'FAIL');
+  if (fails.length) { lastChecks = ch; const a = await ask('<h3 style="margin-top:0">Not exported</h3><p>' + fails.length + ' check(s) fail. The font is exported only when every check passes.</p>', [['ok', 'Close'], ['go', 'Show the checks', 1]]); if (a === 'go') showTab('t-checks'); return; }
+  const bytes = writeTTF(font); download(fileBase() + '.ttf', bytes, 'font/ttf'); toast('Exported ' + fileBase() + '.ttf (' + Math.round(bytes.length / 1024) + ' KB)' + (font.info.named ? '' : ' - working name')); }
+async function newProject() { if (dirty && await ask('<p>Start a new font? Unsaved changes in this one will be lost.</p>', [['no', 'Cancel'], ['yes', 'New font', 1]]) !== 'yes') return;
+  const n = await ask('<h3 style="margin-top:0">New font</h3><p>Working name:</p><input id="nf-name" value="WorkingName" style="width:100%">', [['no', 'Cancel'], ['yes', 'Create', 1]]); if (n !== 'yes') return;
+  const name = (document.getElementById('nf-name').value || 'WorkingName').trim(); if (NO_FONTS.some(b => name.toLowerCase().includes(b))) return toast('That name holds a font name NiteCorp does not use');
+  font = newFont(name); cur = 2; undoS = []; redoS = []; dirty = true; afterLoad(true); }
+function afterLoad(full) { buildGrid(); fillInfo(); if (full) showTab('t-glyphs'); else { refreshSide(); draw(); } save(); status(); if (showTab.cur === 't-edit') fitSoon(); }
+
+// ------------------------------------------------------------ spacing, info, checks
+function fillSpacing() { if (!font) return; $('s-gap').value = font.info.sb * 2; $('s-space').value = (font.glyphs.find(g => g.u.includes(32)) || {}).adv || font.info.space;
+  const tb = $('s-table').tBodies[0]; tb.innerHTML = '';
+  font.glyphs.forEach((g, i) => { const b = bounds(g); if (!b || g.name === '.notdef') return; const tr = document.createElement('tr'), l = b[0], r = g.adv - b[2], off = l !== font.info.sb || r !== font.info.sb;
+    tr.innerHTML = '<td><a href="#" data-i="' + i + '" style="color:var(--gold)">' + esc(glyphLabel(g)) + '</a></td><td class="' + (l !== font.info.sb ? 'FAIL' : '') + '">' + l + '</td><td class="' + (r !== font.info.sb ? 'FAIL' : '') + '">' + r + '</td><td>' + g.adv + '</td><td>' + (b[2] - b[0]) + '</td>'; tb.appendChild(tr); });
+  tb.querySelectorAll('a').forEach(a => a.onclick = ev => { ev.preventDefault(); cur = +a.dataset.i; sel.clear(); markCur(); showTab('t-edit'); }); }
+function bindSpacing() {
+  $('s-apply').onclick = () => { const gap = Math.round(+$('s-gap').value); if (!(gap >= 0) || gap % 2) return toast('Use an even number'); snap(); font.info.sb = gap / 2; let n = 0;
+    font.glyphs.forEach(g => { if (g.name !== '.notdef' && bounds(g)) { respace(font, g, font.info.sb); n++; } }); dirty = true; save(); buildGrid(); fillSpacing(); $('s-msg').textContent = n + ' glyphs now have a ' + gap + '-unit gap.'; };
+  $('s-setspace').onclick = () => { const g = font.glyphs.find(g => g.u.includes(32)); if (!g) return; snap(); g.adv = font.info.space = Math.round(+$('s-space').value); dirty = true; save(); toast('Word space set'); };
+}
+const INFO = { 'i-family': 'family', 'i-style': 'style', 'i-version': 'version', 'i-desc': 'desc', 'i-base': 'base', 'i-weight': 'weight', 'i-upm': 'upm', 'i-cap': 'cap', 'i-xh': 'xh', 'i-asc': 'asc', 'i-desc2': 'desc2', 'i-hasc': 'hasc', 'i-hdesc': 'hdesc', 'i-nsearch': 'nsearch', 'i-nresult': 'nresult' };
+function fillInfo() { if (!font) return; for (const [id, k] of Object.entries(INFO)) $(id).value = font.info[k]; $('i-named').checked = !!font.info.named; }
+function bindInfo() { for (const [id, k] of Object.entries(INFO)) $(id).onchange = e => { snap(); font.info[k] = e.target.type === 'number' ? Math.round(+e.target.value) : e.target.value.trim(); dirty = true; save(); status(); draw(); };
+  $('i-named').onchange = e => { snap(); font.info.named = e.target.checked; dirty = true; save(); }; }
+function doChecks() { if (!font) return; lastChecks = runChecks(font); const tb = $('c-table').tBodies[0]; tb.innerHTML = ''; const f = lastChecks.filter(c => c.lvl === 'FAIL').length;
+  $('c-sum').innerHTML = f ? '<span class="FAIL">' + f + ' fail</span>, ' + (lastChecks.length - f) + ' note' : '<span class="OK">Every check passes</span>' + (lastChecks.length ? ', ' + lastChecks.length + ' note' : '');
+  lastChecks.forEach(c => { const tr = document.createElement('tr'); tr.innerHTML = '<td class="' + c.lvl + '">' + c.lvl + '</td><td>' + c.rule + '</td><td>' + esc(c.glyph) + '</td><td>' + esc(c.msg) + '</td>';
+    if (c.glyph) { tr.style.cursor = 'pointer'; tr.onclick = () => { const i = font.glyphs.findIndex(g => glyphLabel(g) === c.glyph); if (i >= 0) { cur = i; sel.clear(); markCur(); showTab('t-edit'); } }; } tb.appendChild(tr); }); markBad(); }
+
+// ------------------------------------------------------------ preview and specimen
+function drawText(ctx, text, x, y, size, track, color) { const I = font.info, k = size / I.upm; ctx.fillStyle = color; let pen = x;
+  for (const ch of text) { const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))) || font.glyphs[0]; const px = pen; glyphPath(ctx, g, p => [px + p[0] * k, y - p[1] * k]); ctx.fill('nonzero'); pen += g.adv * k + track * k; } return pen - x; }
+function textW(text, size, track) { const k = size / font.info.upm; let w = 0; for (const ch of text) { const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))) || font.glyphs[0]; w += (g.adv + track) * k; } return w - track * k; }
+const THEMES = { navy: ['#0b1628', '#d4af37'], light: ['#ffffff', '#111111'], dark: ['#000000', '#ffffff'] };
+function drawPreview() { if (!font) return; const cv = $('pv'), w = cv.clientWidth; cv.width = w * (window.devicePixelRatio || 1); cv.height = 420 * (window.devicePixelRatio || 1);
+  const ctx = cv.getContext('2d'); ctx.setTransform(cv.width / w, 0, 0, cv.width / w, 0, 0); const [bg, fg] = THEMES[$('p-theme').value]; ctx.fillStyle = bg; ctx.fillRect(0, 0, w, 420);
+  const size = +$('p-size').value, tr = +$('p-track').value, lines = null; let y = 30 + size * font.info.hasc / font.info.upm;
+  for (const l of [$('p-text').value, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz 0123456789']) { drawText(ctx, l, 20, y, l === $('p-text').value ? size : Math.min(size, 60), tr, fg); y += (l === $('p-text').value ? size : Math.min(size, 60)) * 1.3; } }
+function specimen() { const W = 2400, H = 1800, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d'), NAVY = '#0b1628', GOLD = '#d4af37', PALE = '#e2d6b4';
+  ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = GOLD; ctx.lineWidth = 4; ctx.strokeRect(40, 40, W - 80, H - 80); ctx.lineWidth = 1; ctx.strokeRect(56, 56, W - 112, H - 112);
+  const line = (t, y, sz, col, tr = 0) => { while (textW(t, sz, tr) > W - 200 && sz > 20) sz -= 4; drawText(ctx, t, (W - textW(t, sz, tr)) / 2, y + sz * .8, sz, tr, col); };
+  const I = font.info; line(I.family.toUpperCase(), 110, 230, GOLD, 60); ctx.fillStyle = GOLD; ctx.fillRect(300, 440, W - 600, 3);
+  line(fullName(I).toUpperCase() + (I.named ? '' : ' (WORKING NAME)') + '  ' + I.version, 475, 62, PALE, 160);
+  line('ABCDEFGHIJKLM', 610, 150, PALE, 26); line('NOPQRSTUVWXYZ', 790, 150, PALE, 26); line('abcdefghijklmnopqrstuvwxyz', 980, 112, PALE, 18); line('0123456789  &  @  $  %  #', 1135, 124, PALE, 16);
+  line('. , : ; ! ?  ( ) [ ]  - / \\  + = *', 1300, 84, PALE, 0); ctx.fillRect(300, 1590, W - 600, 3); line('PRODUCT OF NITECORP, LLC', 1620, 56, GOLD, 180); line('Licensed CC BY 4.0  Attribution: NiteCorp, LLC', 1695, 40, PALE, 40);
+  cv.toBlob(b => download(fileBase() + '-specimen.png', b, 'image/png')); toast('Specimen saved'); }
+
+// ------------------------------------------------------------ locked rules (hidden: Ctrl+Alt+Shift+K)
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), tob64 = a => btoa(String.fromCharCode(...a));
+async function keyFrom(pass, salt, iter) { const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+async function unlockRules() { if (!crypto.subtle) return toast('This browser cannot unlock the rules here');
+  const a = await ask('<p>Password</p><input type="password" id="rk" style="width:100%" autocomplete="off">', [['no', 'Cancel'], ['yes', 'Unlock', 1]]); if (a !== 'yes') return;
+  const pass = document.getElementById('rk').value; const L = RULES_LOCK;
+  try { const key = await keyFrom(pass, b64(L.salt), L.iter); const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(L.iv) }, key, b64(L.ct)); rulesText = new TextDecoder().decode(pt); rulesKey = pass; }
+  catch (e) { toast('Wrong password'); return; }
+  buildTabs(); $('r-list').innerHTML = rulesText.split('\n').filter(Boolean).map(l => '<p style="margin:4px 0">' + esc(l) + '</p>').join(''); $('r-edit').value = rulesText; showTab('t-rules'); }
+async function sealRules() { if (rulesKey === null) return; const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = RULES_LOCK.iter;
+  const key = await keyFrom(rulesKey, salt, iter); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode($('r-edit').value)));
+  download('rules.lock', JSON.stringify({ v: 1, kdf: 'PBKDF2-SHA256', iter, salt: tob64(salt), iv: tob64(iv), ct: tob64(ct) }), 'application/json'); toast('rules.lock saved: put it in the kit folder and in this file'); }
+function lockRules() { rulesText = null; rulesKey = null; $('r-list').innerHTML = ''; $('r-edit').value = ''; buildTabs(); showTab('t-glyphs'); }
+
+// ------------------------------------------------------------ start
+function init() {
+  buildTabs(); bindSide(); bindSpacing(); bindInfo();
+  $('b-new').onclick = newProject; $('b-open').onclick = () => $('file').click(); $('file').onchange = e => { openFile(e.target.files[0]); e.target.value = ''; };
+  $('b-save').onclick = saveProject; $('b-export').onclick = exportTTF; $('b-undo').onclick = undo; $('b-redo').onclick = redo;
+  $('g-find').oninput = filterGrid; $('c-run').onclick = doChecks; $('r-seal').onclick = sealRules; $('r-lock').onclick = lockRules;
+  $('g-add').onclick = async () => { const a = await ask('<p>Character to add (type it, or U+0041):</p><input id="ga" style="width:100%">', [['no', 'Cancel'], ['yes', 'Add', 1]]); if (a !== 'yes') return;
+    let v = document.getElementById('ga').value.trim(); const cp = /^u\+[0-9a-f]+$/i.test(v) ? parseInt(v.slice(2), 16) : v.codePointAt(0); if (!cp) return;
+    if (font.glyphs.some(g => g.u.includes(cp))) return toast('That character is already in the font'); snap();
+    font.glyphs.push({ u: [cp], name: 'uni' + cp.toString(16).toUpperCase().padStart(4, '0'), adv: font.info.sb * 2, c: [] }); cur = font.glyphs.length - 1; dirty = true; buildGrid(); save(); showTab('t-edit'); };
+  $('g-del').onclick = async () => { const g = font.glyphs[cur]; if (g.name === '.notdef') return toast('.notdef stays'); if (await ask('<p>Delete the glyph "' + esc(glyphLabel(g)) + '"?</p>', [['no', 'Cancel'], ['yes', 'Delete', 1]]) !== 'yes') return;
+    snap(); font.glyphs.splice(cur, 1); cur = Math.max(0, cur - 1); dirty = true; buildGrid(); save(); };
+  $('g-dup').onclick = async () => { const a = await ask('<p>Copy every shape from which character into "' + esc(glyphLabel(font.glyphs[cur])) + '"?</p><input id="gd" style="width:100%">', [['no', 'Cancel'], ['yes', 'Copy', 1]]); if (a !== 'yes') return;
+    const ch = document.getElementById('gd').value; const src = font.glyphs.find(g => g.u.includes((ch || ' ').codePointAt(0))); if (!src) return toast('Not found'); snap(); const g = font.glyphs[cur];
+    g.c = JSON.parse(JSON.stringify(src.c)); g.adv = src.adv; dirty = true; drawCell(cur); save(); toast('Copied from ' + ch); };
+  ['p-text', 'p-size', 'p-track', 'p-theme'].forEach(id => $(id).oninput = drawPreview); $('p-spec').onclick = specimen;
+  $('p-png').onclick = () => $('pv').toBlob(b => download(fileBase() + '-preview.png', b, 'image/png'));
+  window.addEventListener('resize', () => { if (showTab.cur === 't-edit') sizeEd(); if (showTab.cur === 't-preview') drawPreview(); });
+  window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+  document.addEventListener('dragover', e => { e.preventDefault(); $('drop').style.display = 'flex'; });
+  $('drop').addEventListener('dragleave', () => $('drop').style.display = 'none');
+  document.addEventListener('drop', e => { e.preventDefault(); $('drop').style.display = 'none'; openFile(e.dataTransfer.files[0]); });
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { }
+  if (saved && saved.font) { font = saved.font; cur = saved.cur || 0; toast('Picked up where you left off'); } else { font = newFont('WorkingName'); cur = 2; }
+  buildGrid(); fillInfo(); showTab('t-glyphs'); status();
+}
+init();

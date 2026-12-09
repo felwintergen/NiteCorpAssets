@@ -1,0 +1,497 @@
+"""Glyph drawings for the NiteCorp badge-style title serif (original, no outside font data).
+Sturdy engraved capitals: upright strokes heavy, level strokes lighter, every stroke end a bracketed wedge serif."""
+import math
+from fktool.draw import *
+
+CAP, XH, ASC, DESC = 700, 500, 740, -210
+TC, HL, THIN = 118, 60, 76          # capitals: stem, level line, light stem / diagonal
+T, hl, thin = 106, 55, 68           # lowercase
+S, SH, TIP = 42, 80, 14             # wedge serif: reach, bracket height, blunt tip
+s_, sh_ = 38, 70                    # lowercase serif
+OS = 0                              # round letters sit exactly on the lines, like the flat ones
+BL = 100                            # arm beak length
+FAR = 2000
+
+# ------------------------------------------------------------------ parts
+def stem(g, x, y0=0, y1=CAP, w=TC, foot='lr', head='lr', S=S, SH=SH):
+    g.rect(x, y0, x + w, y1)
+    if foot: g.add(wedge(x, x + w, y0, True, S if 'l' in foot else 0, S if 'r' in foot else 0, SH))
+    if head: g.add(wedge(x, x + w, y1, False, S if 'l' in head else 0, S if 'r' in head else 0, SH))
+    return g
+
+def lstem(g, x, y0=0, y1=XH, foot='lr', head='l', w=T): return stem(g, x, y0, y1, w, foot, head, s_, sh_)
+
+def armR(g, x, y0, y1, dn=0, up=0, h=BL):      # beak on the right end of a level arm
+    return g.add(swap(wedge(y0, y1, x, False, dn, up, h)))
+def armL(g, x, y0, y1, dn=0, up=0, h=BL):
+    return g.add(swap(wedge(y0, y1, x, True, dn, up, h)))
+
+def ring(g, cx, cy, rx, ry, tl, tr, ty, p=2.3):
+    g.add(sell(cx, cy, rx, ry, 0, 360, p, 120))
+    g.cut(sell(cx + (tl - tr) / 2, cy, rx - (tl + tr) / 2, ry - ty, 0, 360, p, 120))
+    return (cx + (tl - tr) / 2, cy, rx - (tl + tr) / 2, ry - ty)
+
+def bowl(g, xs, xi, xa, xm, y0, y1, tk, hl_):
+    """right-hand bowl on a stem: level lines from xs, the curve starts at xa and reaches xm; xi = the stem's right edge"""
+    cy = (y0 + y1) / 2; ry = (y1 - y0) / 2
+    g.add([(xs, y0), (xa, y0)] + sell(xa, cy, xm - xa, ry, -90, 90) + [(xa, y1), (xs, y1)])
+    g.cut([(xi, y0 + hl_), (xa, y0 + hl_)] + sell(xa, cy, xm - tk - xa, ry - hl_, -90, 90) + [(xa, y1 - hl_), (xi, y1 - hl_)])
+
+def diag(g, x0, y0, x1, y1, wh):
+    """a slanted stroke: left edge from (x0, y0) to (x1, y1), level width wh"""
+    return g.add([(x0, y0), (x0 + wh, y0), (x1 + wh, y1), (x1, y1)])
+
+def hw(w, dx, dy): return w * math.hypot(dx, dy) / abs(dy)      # level width of a slanted stroke of weight w
+
+def vee(g, x0, W, k, tkL, tkR, y0, y1, heads=True, S=S, SH=SH, hl_='lr', hr_='lr'):
+    """two strokes from the top corners (x0, y1) and (x0+W, y1) meeting at the bottom middle (flat 2k wide) at y0"""
+    cx = x0 + W / 2; H = y1 - y0
+    dl = cx - k - x0
+    wl = hw(tkL, dl, H); wr = hw(tkR, dl, H)
+    Lo = ((x0, y1), (cx - k, y0)); Ro = ((x0 + W, y1), (cx + k, y0))
+    left = [(x0, y1), (x0 + wl, y1), (cx - k + wl, y0), (cx - k, y0)]
+    right = [(x0 + W - wr, y1), (x0 + W, y1), (cx + k, y0), (cx + k - wr, y0)]
+    g.add(left_of(left, Ro[1], Ro[0])); g.add(left_of(right, Lo[0], Lo[1]))
+    if heads:
+        if hl_: g.add(wedge(x0, x0 + wl, y1, False, S if 'l' in hl_ else 0, S if 'r' in hl_ else 0, SH, sl=-dl / H))
+        if hr_: g.add(wedge(x0 + W - wr, x0 + W, y1, False, S if 'l' in hr_ else 0, S if 'r' in hr_ else 0, SH, sl=dl / H))
+    return wl, wr
+
+def beak_top(g, outer, inner, xc, dn, back=72, p=2.3):
+    """serif on the top arm of a round letter cut at xc: drops dn below the arm, joins the inside curve back to the left"""
+    yo = sell_y(*outer, xc, 1, p); yi = sell_y(*inner, xc, 1, p)
+    xj = xc - back; yj = sell_y(*inner, xj, 1, p)
+    tipp = (xc - TIP, yi - dn)
+    g.add([(xc, yo - 1), (xc, yi - dn), tipp] + qbez(tipp, (xc - TIP - 8, yj - 10), (xj, yj))[1:] + [(xj, yj + 14), (xc - 10, yo - 1)])
+
+def beak_bot(g, outer, inner, xc, up, back=60, p=2.3):
+    yo = sell_y(*outer, xc, -1, p); yi = sell_y(*inner, xc, -1, p)
+    xj = xc - back; yj = sell_y(*inner, xj, -1, p)
+    tipp = (xc - TIP, yi + up)
+    g.add([(xc, yo + 1), (xc, yi + up), tipp] + qbez(tipp, (xc - TIP - 8, yj + 10), (xj, yj))[1:] + [(xj, yj - 14), (xc - 10, yo + 1)])
+
+def ess(g, W, H, tk, hl_, fl):
+    """the S: one stroke, light over the top and bottom, heavy through the middle, flared ends"""
+    top, bot = H - hl_ / 2 + OS, hl_ / 2 - OS
+    k = H / 700.0
+    pts = [(W * .905, H * .775, fl), (W * .78, H * .915, hl_ + 14), (W * .515, top, hl_), (W * .235, H * .915, hl_ + 16),
+           (tk * .47 + 6, H * .745, tk * .86), (W * .26, H * .60, tk * .98), (W * .5, H * .5, tk + 6), (W * .74, H * .40, tk * .98),
+           (W - tk * .47 - 2, H * .258, tk * .88), (W * .77, H * .088, hl_ + 16), (W * .485, bot, hl_), (W * .215, H * .082, hl_ + 14),
+           (W * .085, H * .235, fl + 4)]
+    stroke(g, pts, 300)
+    return g
+
+# ------------------------------------------------------------------ capitals
+def cA():
+    g = G(); W = 640; cx = W / 2; k = 54
+    wl = hw(THIN, cx - k, CAP); wr = hw(TC + 2, cx - k, CAP)
+    left = [(0, 0), (wl, 0), (cx - k + wl, CAP), (cx - k, CAP)]
+    right = [(W - wr, 0), (W, 0), (cx + k, CAP), (cx + k - wr, CAP)]
+    g.add(left_of(left, (W, 0), (cx + k, CAP))); g.add(left_of(right, (cx - k, CAP), (0, 0)))
+    yb = 205; sl = (cx - k) / CAP
+    g.rect(wl / 2 + sl * yb, yb, W - wr / 2 - sl * yb, yb + HL)
+    g.add(wedge(0, wl, 0, True, S, S, SH, sl=sl)); g.add(wedge(W - wr, W, 0, True, S, S, SH, sl=-sl))
+    return g
+
+def cB():
+    g = G()
+    bowl(g, TC / 2, TC, 265, 505, 332, CAP, TC - 4, HL); bowl(g, TC / 2, TC, 275, 545, 0, 388, TC + 4, HL)
+    return stem(g, 0, foot='l', head='l')
+
+def cC(G_=False):
+    g = G(); cx, cy, rx, ry = 335, CAP / 2, 335, CAP / 2 + OS
+    outer = (cx, cy, rx, ry); inner = ring(g, cx, cy, rx, ry, TC + 8, HL + 4, HL)
+    xc = cx + rx * .64
+    if not G_:
+        g.cutrect(xc, -100, FAR, CAP + 100)
+        beak_top(g, outer, inner, xc, 100); beak_bot(g, outer, inner, xc, 62)
+    else:
+        g.cutrect(xc, 300, FAR, CAP + 100)
+        beak_top(g, outer, inner, xc, 100)
+        xs = cx + rx * .9 - TC
+        g.rect(xs, 62, xs + TC, 300)
+        g.cut(sell(cx, cy, rx, ry, -90, 0) + [(cx + rx + 80, cy), (cx + rx + 80, cy - ry - 80), (cx, cy - ry - 80)])
+        g.add(wedge(xs, xs + TC, 300, False, 58, 26, 60))
+    return g
+
+def cD():
+    g = G(); bowl(g, TC / 2, TC, 255, 610, 0, CAP, TC + 6, HL); return stem(g, 0, foot='l', head='l')
+
+def cE(F=False):
+    g = G()
+    g.rect(0, CAP - HL, 455 if not F else 445, CAP); armR(g, 455 if not F else 445, CAP - HL, CAP, 104, 0)
+    g.rect(0, 322, 340 if not F else 325, 378); armR(g, 340 if not F else 325, 322, 378, 48, 48, 62)
+    if not F:
+        g.rect(0, 0, 475, HL); armR(g, 475, 0, HL, 0, 122)
+    return stem(g, 0, foot='l' if not F else 'lr', head='l')
+
+def cF(): return cE(True)
+def cG(): return cC(True)
+
+def cH():
+    g = G(); stem(g, 0); stem(g, 480); g.rect(TC - 2, 322, 482, 378); return g
+
+def cI(): return stem(G(), 0)
+
+def cJ():
+    g = G(); xj = 215; yb = 192; rxo = 200; tl = 86
+    cxo = xj + TC - rxo; xl = cxo - rxo
+    g.add(sell(cxo, yb, rxo, yb + OS, 180, 360))
+    g.cut(sell((xl + tl + xj) / 2, yb, (xj - xl - tl) / 2, yb + OS - HL, 180, 360))
+    g.rect(xl, yb - 2, xl + tl, yb + 36); g.add(wedge(xl, xl + tl, yb + 36, False, 26, 26, 54))
+    return stem(g, xj, yb - 2, CAP, foot=None, head='lr')
+
+def cK():
+    g = G()
+    x1, y1 = 430, CAP; sl = 346 / 450.0; y0 = 150; x0 = x1 - sl * (y1 - y0); wh = hw(THIN, sl, 1)
+    diag(g, x0, y0, x1, y1, wh)
+    g.add(wedge(x1, x1 + wh, CAP, False, S, S, SH, sl=sl))
+    xb = 470; dx, dy = -270, 410; wl = hw(TC, dx, dy); e = 1.5
+    leg = [(xb, 0), (xb + wl, 0), (xb + wl + dx * e, dy * e), (xb + dx * e, dy * e)]
+    g.add(left_of(leg, (x1 + wh / 2, y1), (x0 + wh / 2, y0)))
+    g.add(wedge(xb, xb + wl, 0, True, 10, S, SH, sl=dx / dy))
+    return stem(g, 0)
+
+def cL():
+    g = G(); g.rect(0, 0, 440, HL); armR(g, 440, 0, HL, 0, 124); return stem(g, 0, foot='l', head='lr')
+
+def cM():
+    g = G(); W = 770
+    vee(g, 0, W, 46, TC, THIN, 0, CAP, heads=False)
+    stem(g, 0, w=THIN, foot='lr', head='l'); stem(g, W - TC, foot='lr', head='r'); return g
+
+def cN():
+    g = G(); W = 610; wn = 132
+    g.add([(0, CAP), (wn, CAP), (W, 0), (W - wn, 0)])
+    stem(g, 0, w=THIN, foot='lr', head='l'); stem(g, W - THIN, w=THIN, foot=None, head='lr'); return g
+
+def cO():
+    g = G(); ring(g, 345, CAP / 2, 345, CAP / 2 + OS, TC + 8, TC + 8, HL); return g
+
+def cP():
+    g = G(); bowl(g, TC / 2, TC, 285, 535, 300, CAP, TC + 2, HL); return stem(g, 0, foot='lr', head='l')
+
+def cQ():
+    g = cO(); g.add([(450, 66), (572, 66), (712, -128), (590, -128)]); return g
+
+def cR():
+    g = G(); bowl(g, TC / 2, TC, 275, 520, 322, CAP, TC, HL)
+    xb = 448; dx, dy = -205, 345; wl = hw(TC, dx, dy)
+    g.add([(xb, 0), (xb + wl, 0), (xb + wl + dx, dy), (xb + dx, dy)])
+    g.add(wedge(xb, xb + wl, 0, True, 10, S, SH, sl=dx / dy))
+    return stem(g, 0, foot='lr', head='l')
+
+def cS(): return ess(G(), 470, CAP, TC, HL, 102)
+
+def cT():
+    g = G(); W = 590
+    g.rect(0, CAP - HL, W, CAP); armL(g, 0, CAP - HL, CAP, 104, 0); armR(g, W, CAP - HL, CAP, 104, 0)
+    return stem(g, (W - TC) / 2, head=None)
+
+def cU():
+    g = G(); W = 600; r = 255
+    g.rect(0, r, W, CAP); g.add(sell(W / 2, r, W / 2, r + OS, 180, 360))
+    xi0, xi1 = TC, W - THIN
+    g.cutrect(xi0, r, xi1, CAP + 20); g.cut(sell((xi0 + xi1) / 2, r, (xi1 - xi0) / 2, r + OS - HL, 180, 360))
+    g.add(wedge(0, TC, CAP, False, S, S, SH)); g.add(wedge(W - THIN, W, CAP, False, S, S, SH)); return g
+
+def cV():
+    g = G(); vee(g, 0, 630, 46, TC + 2, THIN, 0, CAP); return g
+
+def cW():
+    g = G(); vee(g, 0, 480, 44, TC, THIN, 0, CAP, hr_=None); vee(g, 400, 480, 44, TC, THIN, 0, CAP, hl_=None); return g
+
+def cX():
+    g = G(); W = 610; a = 12; wt, wn = 130, 86
+    diag(g, W - a - wt, 0, a, CAP, wt); diag(g, a, 0, W - a - wn, CAP, wn)
+    st = (a - (W - a - wt)) / CAP; sn = (W - a - wn - a) / CAP
+    g.add(wedge(a, a + wt, CAP, False, S, S, SH, sl=st)); g.add(wedge(W - a - wt, W - a, 0, True, S, S, SH, sl=st))
+    g.add(wedge(W - a - wn, W - a, CAP, False, S, S, SH, sl=sn)); g.add(wedge(a, a + wn, 0, True, S, S, SH, sl=sn))
+    return g
+
+def cY():
+    g = G(); W = 610; vee(g, 0, W, TC / 2, TC, THIN, 300, CAP); return stem(g, (W - TC) / 2, 0, 302, head=None)
+
+def cZ():
+    g = G(); W = 545; wz = 134
+    g.rect(22, CAP - HL, W - 8, CAP); armL(g, 22, CAP - HL, CAP, 104, 0)
+    g.rect(0, 0, W, HL); armR(g, W, 0, HL, 0, 122)
+    diag(g, 0, 0, W - 8 - wz, CAP, wz); return g
+
+# ------------------------------------------------------------------ lowercase
+RX = 250
+def _o(tl=T + 4, tr=T + 4): g = G(); return g, ring(g, RX, XH / 2, RX, XH / 2 + OS, tl, tr, hl)
+
+def la():
+    g = G(); xr = 300
+    g.add(sell(180, 142, 172, 142, 0, 360)); g.cut(sell((96 + xr) / 2, 142, (xr - 96) / 2, 142 - hl, 0, 360))
+    stroke(g, [(xr + T / 2, 200, T)] + arcpts(xr + T / 2 - 152, 318, 152, XH - hl / 2 + OS - 318, 0, 152, T, hl, 8, w1=98), 240)
+    g.rect(xr, 0, xr + T, 320); g.add(wedge(xr, xr + T, 0, True, 0, s_, sh_)); return g
+
+def lb():
+    g, _ = _o(T, T + 4); return lstem(g, 0, 0, ASC, foot=None)
+
+def lc():
+    g = G(); outer = (RX - 5, XH / 2, RX - 5, XH / 2 + OS); inner = ring(g, *outer, T + 4, hl + 4, hl)
+    xc = outer[0] + outer[2] * .62; g.cutrect(xc, -100, FAR, XH + 100)
+    beak_top(g, outer, inner, xc, 78, 56); return g
+
+def ld():
+    g, _ = _o(T + 4, T); return lstem(g, 2 * RX - T, 0, ASC, foot='r')
+
+def le():
+    g = G(); cx = RX - 4; ring(g, cx, XH / 2, cx, XH / 2 + OS, T + 4, T - 8, hl); yb = 262
+    g.cut([(cx - 20, yb), (FAR, yb), (FAR, 30), (cx + 40, 168)])
+    g.rect(60, yb, 2 * cx - 50, yb + hl); return g
+
+def lf():
+    g = G()
+    stroke(g, [(T / 2, 480, T), (T / 2, 560, T)] + arcpts(T / 2 + 138, 575, 138, ASC - hl / 2 - 575, 172, 34, T, hl, 8, w1=98), 240)
+    g.rect(-66, XH - hl, T + 150, XH); return lstem(g, 0, 0, 560, foot='lr', head=None)
+
+def lg():
+    g, _ = _o(T + 4, T); xs = 2 * RX - T
+    g.rect(xs, -70, xs + T, XH)
+    stroke(g, [(xs + T / 2, 10, T), (xs + T / 2, -50, T)] + arcpts(xs + T / 2 - 172, -72, 172, -72 - (DESC + hl / 2), -6, -168, T, hl, 8, w1=96), 240)
+    return g
+
+def arch(g, a0, xin, xr, ya, top=XH + OS):
+    ry = top - ya
+    g.add(sell((a0 + xr + T) / 2, ya, (xr + T - a0) / 2, ry, 0, 180)); g.cut(sell((xin + xr) / 2, ya, (xr - xin) / 2, ry - hl, 0, 180))
+
+def lh(tall=True):
+    g = G(); arch(g, T - 46, T, 315, XH - 190); g.rect(315, 0, 315 + T, XH - 188)
+    g.add(wedge(315, 315 + T, 0, True, s_, s_, sh_)); return lstem(g, 0, 0, ASC if tall else XH)
+
+def li():
+    g = lstem(G(), 0); disc(g, T / 2 - 2, ASC - 66, 66); return g
+
+def lj():
+    g = G(); xs = 130
+    stroke(g, [(xs + T / 2, 60, T), (xs + T / 2, -20, T)] + arcpts(xs + T / 2 - 150, -56, 150, -56 - (DESC + hl / 2), -6, -170, T, hl, 8, w1=96), 240)
+    lstem(g, xs, 0, XH, foot=None); disc(g, xs + T / 2 - 2, ASC - 66, 66); return g
+
+def lk():
+    g = G(); x1, y1 = 305, XH; sl = 222 / 340.0; y0 = 70; x0 = x1 - sl * (y1 - y0); wh = hw(thin, sl, 1)
+    diag(g, x0, y0, x1, y1, wh); g.add(wedge(x1, x1 + wh, XH, False, s_, s_, sh_, sl=sl))
+    xb = 318; dx, dy = -205, 320; wl = hw(T, dx, dy); e = 1.5
+    g.add(left_of([(xb, 0), (xb + wl, 0), (xb + wl + dx * e, dy * e), (xb + dx * e, dy * e)], (x1 + wh / 2, y1), (x0 + wh / 2, y0)))
+    g.add(wedge(xb, xb + wl, 0, True, 8, s_, sh_, sl=dx / dy)); return lstem(g, 0, 0, ASC)
+
+def ll(): return lstem(G(), 0, 0, ASC)
+
+def lm():
+    g = G(); arch(g, T - 46, T, 295, XH - 190); arch(g, 295 + T - 46, 295 + T, 590, XH - 190)
+    for x in (295, 590):
+        g.rect(x, 0, x + T, XH - 188); g.add(wedge(x, x + T, 0, True, s_, s_, sh_))
+    return lstem(g, 0)
+
+def ln(): return lh(False)
+def lo(): return _o()[0]
+
+def lp():
+    g, _ = _o(T, T + 4); return lstem(g, 0, DESC, XH)
+
+def lq():
+    g, _ = _o(T + 4, T); return lstem(g, 2 * RX - T, DESC, XH, head=None)
+
+def lr():
+    g = G()
+    stroke(g, arcpts(T - 26 + 178, XH - 205, 178, 205 - hl / 2 + OS, 180, 52, T * .5, hl, 8, w0=46, w1=104), 240)
+    return lstem(g, 0)
+
+def ls(): return ess(G(), 385, XH, T + 2, hl, 92)
+
+def lt():
+    g = G()
+    g.add([(0, 150), (T, 150), (T, XH + 150), (0, XH + 62)])
+    g.rect(-72, XH - hl, T + 140, XH)
+    stroke(g, [(T / 2, 240, T), (T / 2, 170, T)] + arcpts(T / 2 + 136, 158, 136, 158 - hl / 2 + OS, 184, 318, T, hl, 8, w1=44), 240)
+    return g
+
+def lu():
+    g = G(); yb = 190
+    g.add(sell((0 + 315 + 46) / 2, yb, (315 + 46) / 2, yb + OS, 180, 360)); g.cut(sell((T + 315) / 2, yb, (315 - T) / 2, yb + OS - hl, 180, 360))
+    g.rect(0, yb - 2, T, XH); g.add(wedge(0, T, XH, False, s_, 0, sh_))
+    return lstem(g, 315, 0, XH, foot='r', head='l')
+
+def lv():
+    g = G(); vee(g, 0, 480, 38, T, thin, 0, XH, S=s_, SH=sh_); return g
+
+def lw():
+    g = G(); vee(g, 0, 380, 36, T, thin, 0, XH, S=s_, SH=sh_, hr_=None); vee(g, 318, 380, 36, T, thin, 0, XH, S=s_, SH=sh_, hl_=None); return g
+
+def lx():
+    g = G(); W = 470; a = 10; wt, wn = 120, 78
+    diag(g, W - a - wt, 0, a, XH, wt); diag(g, a, 0, W - a - wn, XH, wn)
+    st = (a - (W - a - wt)) / XH; sn = (W - a - wn - a) / XH
+    g.add(wedge(a, a + wt, XH, False, s_, s_, sh_, sl=st)); g.add(wedge(W - a - wt, W - a, 0, True, s_, s_, sh_, sl=st))
+    g.add(wedge(W - a - wn, W - a, XH, False, s_, s_, sh_, sl=sn)); g.add(wedge(a, a + wn, 0, True, s_, s_, sh_, sl=sn))
+    return g
+
+def ly():
+    g = G(); W = 480; k = 38; vee(g, 0, W, k, T, thin, 0, XH, S=s_, SH=sh_)
+    cx = W / 2; sl = (W - cx - k) / XH; wr = hw(thin, cx - k, XH); xa = cx + k - wr / 2
+    stroke(g, [(xa + sl * 60, 60, thin), (xa, 0, thin), (xa - sl * 95, -95, thin - 2), (xa - 92, -158, thin + 6), (xa - 185, -163, 92)], 200)
+    return g
+
+def lz():
+    g = G(); W = 425; wz = 122
+    g.rect(18, XH - hl, W - 6, XH); armL(g, 18, XH - hl, XH, 84, 0, 80)
+    g.rect(0, 0, W, hl); armR(g, W, 0, hl, 0, 96, 80)
+    diag(g, 0, 0, W - 6 - wz, XH, wz); return g
+
+# ------------------------------------------------------------------ figures
+def d0():
+    g = G(); ring(g, 250, CAP / 2, 250, CAP / 2 + OS, TC, TC, HL); return g
+
+def d1():
+    g = G(); x = 150
+    g.add([(x + 4, CAP), (-6, CAP - 150), (22, CAP - 196), (x + 4, CAP - 108)])
+    return stem(g, x, head=None)
+
+def d2():
+    g = G()
+    stroke(g, [(62, 505, 104), (92, 610, 74), (245, CAP - HL / 2 + OS, HL), (395, 632, 96), (432, 520, TC + 2), (372, 380, 104),
+               (235, 235, 92), (95, 95, 80), (48, 30, 72)], 300)
+    g.rect(22, 0, 480, HL); armR(g, 480, 0, HL, 0, 112); return g
+
+def d3():
+    g = G()
+    stroke(g, [(66, 560, 100), (120, 650, 68), (245, CAP - HL / 2 + OS, HL), (378, 640, 92), (412, 535, TC - 6), (352, 420, 84), (215, 372, HL + 4)], 240)
+    stroke(g, [(215, 372, HL + 4), (372, 322, 88), (448, 200, TC + 4), (398, 70, 90), (245, HL / 2 - OS, HL), (105, 55, 70), (40, 160, 102)], 240)
+    return g
+
+def d4():
+    g = G(); xs = 322
+    g.add([(0, 204), (90, 204), (xs + 92, CAP), (xs + 2, CAP)])
+    g.rect(0, 182, 545, 182 + HL); armR(g, 545, 182, 182 + HL, 42, 42, 56)
+    g.rect(xs, 0, xs + TC, CAP); g.add(wedge(xs, xs + TC, 0, True, S, S, SH)); return g
+
+def d5():
+    g = G()
+    g.rect(96, CAP - HL, 425, CAP); armR(g, 425, CAP - HL, CAP, 100, 0)
+    g.rect(96, 380, 96 + 64, CAP)
+    stroke(g, [(120, 392, 62), (235, 442, HL + 2), (372, 402, 88), (452, 245, TC + 4), (392, 78, 90), (240, HL / 2 - OS, HL), (104, 56, 70), (36, 165, 102)], 300)
+    return g
+
+def d6():
+    g = G(); ring(g, 245, 208, 240, 208 + OS, TC, TC - 2, HL)
+    stroke(g, [(TC / 2 + 5, 208, TC), (TC / 2 + 8, 360, TC), (120, 540, 96), (270, 668, HL + 4), (392, 660, 78), (446, 580, 100)], 260)
+    return g
+
+def d9(): return rot180(d6(), 245, CAP / 2)
+
+def d7():
+    g = G(); w7 = 128
+    g.rect(0, CAP - HL, 472, CAP); armL(g, 0, CAP - HL, CAP, 100, 0)
+    diag(g, 132, 0, 472 - w7, CAP, w7); return g
+
+def d8():
+    g = G(); g.add(sell(248, 192, 248, 192 + OS, 0, 360)); g.add(sell(248, 525, 208, 175, 0, 360))
+    g.cut(sell(248, 192, 248 - TC - 2, 192 + OS - HL, 0, 360)); g.cut(sell(248, 525, 208 - TC + 8, 175 - HL, 0, 360))
+    return g
+
+# ------------------------------------------------------------------ punctuation
+DOT = 68
+def dot(g, x=DOT, y=DOT): return disc(g, x, y, DOT)
+def p_period(): return dot(G())
+def _comma(y=DOT):
+    g = dot(G(), DOT, y); stroke(g, [(DOT + 30, y + 5, 70), (DOT + 34, y - 70, 52), (DOT - 22, y - 168, 18)], 60); return g
+def p_comma(): return _comma()
+def p_colon(): g = dot(G()); return dot(g, DOT, XH - DOT)
+def p_semicolon(): g = _comma(); return dot(g, DOT, XH - DOT)
+def p_exclam():
+    g = G(); g.add([(6, CAP), (130, CAP), (92, 215), (44, 215)]); return dot(g)
+def p_question():
+    g = G()
+    stroke(g, [(48, 520, 100), (92, 640, 68), (212, CAP - HL / 2 + OS, HL), (345, 635, 92), (382, 525, TC - 4), (322, 415, 90), (232, 320, 72), (212, 215, 64)], 260)
+    return dot(g, 212, DOT)
+def _tick(x=0): return [(x, ASC - 10), (x + 100, ASC - 10), (x + 72, ASC - 235), (x + 28, ASC - 235)]
+def p_quotesingle(): return G().add(_tick())
+def p_quotedbl(): return G().add(_tick()).add(_tick(160))
+def _curl(x=0, flip=False):
+    g = moved(_comma(), x, ASC - 78 - (DOT))
+    return rot180(g, x + DOT, ASC - 150) if flip else g
+def p_qr(): return _curl()
+def p_ql(): return _curl(0, True)
+def p_dqr(): return _curl().put(_curl(170))
+def p_dql(): return _curl(0, True).put(_curl(170, True))
+def p_parenleft():
+    g = G(); import math as m
+    pts = []
+    for i in range(9):
+        t = i / 8; a = m.radians(120 + 120 * t); pts.append((335 + 290 * m.cos(a), 310 + 520 * m.sin(a), 40 + 62 * m.sin(m.pi * t)))
+    return stroke(g, pts, 160)
+def p_parenright(): return mirror_x(p_parenleft(), 250)
+def p_bracketleft():
+    g = G(); g.rect(0, -150, 90, 770); g.rect(0, 770 - 52, 235, 770); g.rect(0, -150, 235, -98); return g
+def p_bracketright(): return mirror_x(p_bracketleft(), 235)
+def p_hyphen(): return G().rect(0, 318, 290, 382)
+def p_endash(): return G().rect(0, 320, 480, 380)
+def p_emdash(): return G().rect(0, 320, 820, 380)
+def p_underscore(): return G().rect(0, -124, 520, -66)
+def p_slash(): return G().add([(0, -80), (80, -80), (400, 760), (320, 760)])
+def p_backslash(): return mirror_x(p_slash(), 400)
+def p_bar(): return G().rect(0, -150, 72, 770)
+def p_plus(): return G().rect(0, 318, 450, 382).rect(193, 125, 257, 575)
+def p_equal(): return G().rect(0, 228, 450, 292).rect(0, 408, 450, 472)
+def p_less(): return G().add([(450, 590), (450, 520), (120, 350), (450, 180), (450, 110), (0, 318), (0, 382)])
+def p_greater(): return mirror_x(p_less(), 450)
+def p_asterisk():
+    g = G(); cx, cy, L, w = 190, 545, 185, 30
+    for a in (90, 30, 150):
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        g.add([(cx + c * L - s * w * .55, cy + s * L + c * w * .55), (cx + c * L + s * w * .55, cy + s * L - c * w * .55),
+               (cx - c * L + s * w * .55, cy - s * L - c * w * .55), (cx - c * L - s * w * .55, cy - s * L + c * w * .55)])
+        g.add([(cx + c * L - s * w, cy + s * L + c * w), (cx + c * L + s * w, cy + s * L - c * w), (cx, cy)])
+        g.add([(cx - c * L - s * w, cy - s * L + c * w), (cx - c * L + s * w, cy - s * L - c * w), (cx, cy)])
+    return g
+def p_numbersign():
+    g = G(); g.add([(98, 0), (168, 0), (258, CAP), (188, CAP)]); g.add([(322, 0), (392, 0), (482, CAP), (412, CAP)])
+    g.rect(18, 205, 548, 265); g.rect(48, 435, 578, 495); return g
+def p_percent():
+    g = G(); ring(g, 128, 530, 128, 170, 70, 70, 46)
+    g.add(sell(600, 170, 128, 170, 0, 360)); g.cut(sell(600, 170, 58, 124, 0, 360))
+    g.add([(168, 0), (240, 0), (560, 700), (488, 700)]); return g
+def p_ampersand():
+    g = G()
+    P = [(610, 14), (470, 160), (330, 335), (222, 470), (176, 572), (214, 655), (298, 684), (380, 648), (404, 562), (338, 452),
+         (205, 352), (100, 245), (80, 142), (150, 52), (282, 20), (412, 66), (502, 190), (545, 320), (556, 392)]
+    import numpy as np
+    a = np.array(P, float); pts = []
+    for i, (x, y) in enumerate(P):
+        p0 = a[max(0, i - 1)]; p1 = a[min(len(P) - 1, i + 1)]; phi = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
+        pts.append((x, y, HL + (TC + 2 - HL) * abs(math.sin(phi - math.radians(25))) ** 2))
+    stroke(g, pts, 420)
+    g.rect(470, 392 - 4, 660, 392 + HL - 4); return g
+def p_at():
+    g = G(); cx, cy = 420, 255
+    g.add(sell(cx, cy, 420, 440, 0, 360, 2.2)); g.cut(sell(cx, cy, 366, 390, 0, 360, 2.2))
+    g.cut([(cx, cy - 60), (cx + 900, cy - 240), (cx + 420, cy - 900)])
+    ring(g, cx - 14, cy, 172, 190, 84, 84, 46)
+    g.rect(cx + 158 - 84, cy - 150, cx + 158, cy + 190)
+    stroke(g, [(cx + 116, cy - 110, 84), (cx + 170, cy - 180, 60), (cx + 270, cy - 196, 50), (cx + 362, cy - 120, 52), (cx + 393, cy, 54), (cx + 393, cy + 60, 54)], 160)
+    return g
+def p_dollar():
+    g = cS(); g.rect(235 - 30, -92, 235 + 30, CAP + 92); return g
+def _circled(inner, k, dx, dy):
+    g = G(); R = 350
+    g.add(sell(R, 350, R, R, 0, 360, 2.0, 160)); g.cut(sell(R, 350, R - 46, R - 46, 0, 360, 2.0, 160))
+    return g.put(scaled(inner, k, dx, dy))
+def p_copyright(): return _circled(cC(), 0.5, 350 - 0.5 * 290, 350 - 0.5 * 350)
+def p_registered(): return _circled(cR(), 0.48, 350 - 0.48 * 270, 350 - 0.48 * 350)
+def p_trademark():
+    g = scaled(cT(), 0.42, 0, CAP - 0.42 * CAP); return g.put(scaled(cM(), 0.42, 0.42 * 590 + 60, CAP - 0.42 * CAP))
+def p_bullet(): return disc(G(), 110, 350, 110)
+
+GLYPHS = {}
+for ch, fn in zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', [cA, cB, cC, cD, cE, cF, cG, cH, cI, cJ, cK, cL, cM, cN, cO, cP, cQ, cR, cS, cT, cU, cV, cW, cX, cY, cZ]): GLYPHS[ch] = fn
+for ch, fn in zip('abcdefghijklmnopqrstuvwxyz', [la, lb, lc, ld, le, lf, lg, lh, li, lj, lk, ll, lm, ln, lo, lp, lq, lr, ls, lt, lu, lv, lw, lx, ly, lz]): GLYPHS[ch] = fn
+for ch, fn in zip('0123456789', [d0, d1, d2, d3, d4, d5, d6, d7, d8, d9]): GLYPHS[ch] = fn
+for ch, fn in {'.': p_period, ',': p_comma, ':': p_colon, ';': p_semicolon, '!': p_exclam, '?': p_question, "'": p_quotesingle,
+               '"': p_quotedbl, '(': p_parenleft, ')': p_parenright, '[': p_bracketleft, ']': p_bracketright, '-': p_hyphen,
+               '_': p_underscore, '/': p_slash, '\\': p_backslash, '|': p_bar, '+': p_plus, '=': p_equal, '<': p_less, '>': p_greater,
+               '*': p_asterisk, '#': p_numbersign, '%': p_percent, '&': p_ampersand, '@': p_at, '$': p_dollar,
+               '©': p_copyright, '®': p_registered, '™': p_trademark, '–': p_endash, '—': p_emdash,
+               '‘': p_ql, '’': p_qr, '“': p_dql, '”': p_dqr, '•': p_bullet}.items(): GLYPHS[ch] = fn

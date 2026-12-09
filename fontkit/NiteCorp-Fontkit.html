@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NiteCorp Fontkit</title>
+<style>
+:root{--bg:#0e1420;--panel:#151d2c;--card:#1b2536;--line:#2b3850;--fg:#e6e2d3;--mut:#93a0b5;--gold:#d4af37;--bad:#e2675a;--ok:#6fbf73;--note:#e0b84c;--sel:#58a6ff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--gold)}
+button.pri{background:var(--gold);color:#111;border-color:var(--gold);font-weight:600}
+button.on{border-color:var(--gold);color:var(--gold)}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{background:#0b101a;border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+input[type=number]{width:86px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+header{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+header h1{font-size:16px;margin:0 6px 0 0;color:var(--gold);letter-spacing:.06em}
+#fontname{color:var(--mut);margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
+nav{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mut);padding:9px 13px}
+nav button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--gold)}
+main{flex:1;min-height:0;position:relative}
+section{position:absolute;inset:0;display:none;overflow:auto;padding:14px}
+section.show{display:block}
+#t-edit.show{display:flex;padding:0;overflow:hidden}
+#edwrap{flex:1;min-width:0;position:relative}
+#ed{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#side{width:270px;flex:none;border-left:1px solid var(--line);background:var(--panel);padding:10px;overflow:auto}
+#side h3,.h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px}
+#side h3:first-child{margin-top:0}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
+.row label{color:var(--mut);min-width:64px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px;text-align:center;cursor:pointer}
+.cell:hover,.cell.cur{border-color:var(--gold)}
+.cell canvas{width:72px;height:72px;display:block;margin:0 auto}
+.cell span{font-size:11px;color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell.bad{box-shadow:inset 0 0 0 1px var(--bad)}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+th{color:var(--mut);font-weight:500;position:sticky;top:-14px;background:var(--bg)}
+.FAIL{color:var(--bad);font-weight:600}.NOTE{color:var(--note)}.OK{color:var(--ok)}
+#status{padding:4px 12px;border-top:1px solid var(--line);background:var(--panel);color:var(--mut);font-size:12px;display:flex;gap:16px;white-space:nowrap;overflow:hidden}
+#toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:#000c;border:1px solid var(--gold);padding:8px 14px;border-radius:8px;display:none;z-index:9;max-width:90vw}
+#pv{width:100%;background:#0b1628;border:1px solid var(--line);border-radius:8px;display:block}
+.cardbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;max-width:820px;margin-bottom:14px}
+.cardbox h2{margin:0 0 8px;font-size:16px;color:var(--gold)}
+kbd{background:#0b101a;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font:12px ui-monospace,monospace}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--gold);border-radius:10px;max-width:92vw}
+dialog::backdrop{background:#000a}
+#drop{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;font-size:22px;color:var(--gold);z-index:8;border:3px dashed var(--gold)}
+@media(max-width:760px){#t-edit.show{flex-direction:column}#side{width:auto;border-left:0;border-top:1px solid var(--line);max-height:42%}#fontname{max-width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>NITECORP FONTKIT</h1><span id="fontname">No font open</span>
+  <button id="b-new" title="Start a new font">New</button>
+  <button id="b-open" title="Open a .ttf or a fontkit project (Ctrl+O)">Open</button>
+  <button id="b-save" title="Save the project file (Ctrl+S)">Save project</button>
+  <button id="b-export" class="pri" title="Run the checks and export the .ttf (Ctrl+E)">Export .ttf</button>
+  <button id="b-undo" title="Undo (Ctrl+Z)">Undo</button><button id="b-redo" title="Redo (Ctrl+Y)">Redo</button>
+  <input type="file" id="file" accept=".ttf,.json" hidden>
+</header>
+<nav role="tablist" id="tabs"></nav>
+<main>
+<section id="t-glyphs">
+  <div class="row"><input id="g-find" placeholder="Find a character" style="width:160px"><button id="g-add">Add glyph</button><button id="g-dup">Copy shape from...</button><button id="g-del">Delete glyph</button><span id="g-count" style="color:var(--mut)"></span></div>
+  <div id="grid"></div>
+</section>
+<section id="t-edit">
+  <div id="edwrap"><canvas id="ed"></canvas></div>
+  <div id="side">
+    <h3>Glyph</h3>
+    <div class="row"><button id="e-prev" title="Previous glyph ([)">&lsaquo; Prev</button><b id="e-name" style="flex:1;text-align:center"></b><button id="e-next" title="Next glyph (])">Next &rsaquo;</button></div>
+    <div class="row"><label>Advance</label><input type="number" id="e-adv"></div>
+    <div class="row"><label>Left gap</label><input type="number" id="e-lsb"><label style="min-width:0">Right</label><input type="number" id="e-rsb" style="width:70px"></div>
+    <h3>Tool</h3>
+    <div class="row"><button id="tool-sel" class="on" title="Select and move points (V)">Select</button><button id="tool-pen" title="Draw a new contour: click points, Enter to close (P)">Pen</button><button id="tool-pan" title="Drag the view (hold Space)">Pan</button></div>
+    <h3>Point</h3>
+    <div class="row"><label>X</label><input type="number" id="e-x"><label style="min-width:0">Y</label><input type="number" id="e-y" style="width:70px"></div>
+    <div class="row"><button id="e-toggle" title="Corner or curve point (T)">Corner / curve</button><button id="e-delpt" title="Delete selected points (Delete)">Delete</button></div>
+    <h3>Shape</h3>
+    <div class="row"><button id="e-fliph" title="Flip left-right (H)">Flip H</button><button id="e-flipv" title="Flip top-bottom">Flip V</button><button id="e-rev" title="Reverse the contour direction">Reverse</button></div>
+    <div class="row"><label>Scale %</label><input type="number" id="e-scale" value="100"><button id="e-doscale">Apply</button></div>
+    <div class="row"><button id="e-lines" title="Move and scale the glyph so it sits exactly on its bottom and top lines">Sit on its lines</button><button id="e-delc" title="Delete the selected contour">Delete contour</button></div>
+    <div class="row"><button id="e-copy" title="Ctrl+C">Copy</button><button id="e-paste" title="Ctrl+V">Paste</button><button id="e-fit" title="Fit the glyph in view (F)">Fit view</button></div>
+    <div class="row"><label><input type="checkbox" id="e-fill" checked> Fill</label><label><input type="checkbox" id="e-snap" checked> Snap to lines</label></div>
+    <h3>Checks for this glyph</h3><div id="e-checks" style="font-size:12.5px"></div>
+  </div>
+</section>
+<section id="t-spacing">
+  <div class="cardbox"><h2>Standard spacing</h2>
+    <div class="row"><label>Gap</label><input type="number" id="s-gap"> <span style="color:var(--mut)">units between every pair of glyphs</span><button id="s-apply" class="pri">Apply to every glyph</button></div>
+    <div class="row"><label>Word space</label><input type="number" id="s-space"><button id="s-setspace">Set</button></div>
+    <div id="s-msg" style="color:var(--mut)"></div></div>
+  <table id="s-table"><thead><tr><th>Glyph</th><th>Left gap</th><th>Right gap</th><th>Advance</th><th>Width</th></tr></thead><tbody></tbody></table>
+</section>
+<section id="t-preview">
+  <div class="row"><input id="p-text" style="flex:1;min-width:200px" value="VERIDIAN POLICE"><label>Size</label><input type="range" id="p-size" min="24" max="260" value="120"><label>Tracking</label><input type="number" id="p-track" value="0" style="width:70px">
+  <select id="p-theme"><option value="navy">Gold on navy</option><option value="light">Black on white</option><option value="dark">White on black</option></select>
+  <button id="p-spec">Save 4:3 specimen</button><button id="p-png">Save preview picture</button></div>
+  <canvas id="pv" height="420"></canvas>
+</section>
+<section id="t-info">
+  <div class="cardbox"><h2>Font</h2>
+    <div class="row"><label>Family</label><input id="i-family" style="flex:1"></div>
+    <div class="row"><label>Style</label><input id="i-style" style="width:140px"><label>Version</label><input id="i-version" style="width:100px" placeholder="1.000"></div>
+    <div class="row"><label>About</label><input id="i-desc" style="flex:1"></div>
+    <div class="row"><label>Base</label><input id="i-base" style="flex:1" placeholder="Drawn from scratch by NiteCorp, no outside font data"></div>
+    <div class="row"><label>Weight</label><input type="number" id="i-weight" step="100" min="100" max="900"></div></div>
+  <div class="cardbox"><h2>Lines</h2>
+    <div class="row"><label>Units / em</label><input type="number" id="i-upm"><label>Cap height</label><input type="number" id="i-cap"><label>x-height</label><input type="number" id="i-xh"></div>
+    <div class="row"><label>Ascender</label><input type="number" id="i-asc"><label>Descender</label><input type="number" id="i-desc2"><label>Line top</label><input type="number" id="i-hasc"><label>Line bottom</label><input type="number" id="i-hdesc"></div></div>
+  <div class="cardbox"><h2>Name check</h2>
+    <div class="row"><label>Searched</label><input id="i-nsearch" style="flex:1" placeholder="What was web-searched (fonts and trademarks)"></div>
+    <div class="row"><label>Result</label><input id="i-nresult" style="flex:1" placeholder="What turned up"></div>
+    <div class="row"><label><input type="checkbox" id="i-named"> Chief has chosen this name</label></div></div>
+  <div class="cardbox"><h2>License</h2><p style="margin:0">Fonts made with the kit are licensed <b>CC BY 4.0</b>, attribution <b>NiteCorp, LLC</b>, with embedding allowed. This is written into every exported font and cannot be changed here.</p></div>
+</section>
+<section id="t-checks"><div class="row"><button id="c-run" class="pri">Run checks</button><span id="c-sum"></span></div><table id="c-table"><thead><tr><th>Result</th><th>Rule</th><th>Glyph</th><th>What</th></tr></thead><tbody></tbody></table></section>
+<section id="t-license">
+  <div class="cardbox"><h2>The kit</h2><p>NiteCorp Fontkit (nc-fontkit): Copyright &copy; 2026 NiteCorp, LLC.<br>Licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).<br><a style="color:var(--gold)" href="https://creativecommons.org/licenses/by/4.0/">https://creativecommons.org/licenses/by/4.0/</a><br>Attribution: NiteCorp, LLC</p><p>You may share and adapt the kit, for any purpose, as long as you give that credit and say if you changed it.</p></div>
+  <div class="cardbox"><h2>Fonts made with the kit</h2><p>Each font carries its own license: CC BY 4.0, attribution NiteCorp, LLC.<br>Credit line: "&lt;Font&gt; font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)".</p></div>
+  <div class="cardbox"><h2>What the kit will open</h2><p>Only fonts under CC BY, CC0 or public domain, with embedding allowed. A font under any other license is refused, so nothing in the kit can undo its CC BY license.</p></div>
+  <div class="cardbox"><h2>What is inside</h2><p>The app is one file and holds NiteCorp's own code only: no outside libraries, fonts or pictures. The command-line builder in the same folder runs on Python libraries that are installed separately and are not part of the kit (fontTools, NumPy, SciPy, OpenCV, scikit-image, Pillow, cryptography).</p></div>
+</section>
+<section id="t-help">
+  <div class="cardbox"><h2>Getting started</h2><p>Open a .ttf (CC BY, CC0 or public domain) or a saved project, or start a new font. Pick a glyph on the Glyphs tab to edit it. Your work is saved in this browser as you go; use <b>Save project</b> to keep a file, and <b>Export .ttf</b> for the finished font.</p></div>
+  <div class="cardbox"><h2>Editing</h2><p><kbd>V</kbd> Select &nbsp; <kbd>P</kbd> Pen &nbsp; <kbd>Space</kbd>+drag Pan &nbsp; wheel Zoom &nbsp; <kbd>F</kbd> Fit view<br>
+  Drag a point to move it; drag on empty space to box-select; <kbd>Shift</kbd>+click adds to the selection; click inside a shape to select its whole contour.<br>
+  Double-click a line to add a point there. <kbd>Delete</kbd> removes points. <kbd>T</kbd> switches corner / curve.<br>
+  Arrow keys nudge by 1, with <kbd>Shift</kbd> by 10. <kbd>H</kbd> flips left-right.<br>
+  Pen: click to place points, <kbd>Enter</kbd> or double-click to close, <kbd>Esc</kbd> to cancel.<br>
+  <kbd>[</kbd> <kbd>]</kbd> previous / next glyph &nbsp; <kbd>Ctrl</kbd>+<kbd>A</kbd> select all &nbsp; <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd> copy / paste shapes<br>
+  <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo &nbsp; <kbd>Ctrl</kbd>+<kbd>Y</kbd> redo &nbsp; <kbd>Ctrl</kbd>+<kbd>S</kbd> save project &nbsp; <kbd>Ctrl</kbd>+<kbd>O</kbd> open &nbsp; <kbd>Ctrl</kbd>+<kbd>E</kbd> export</p></div>
+  <div class="cardbox"><h2>Checks</h2><p>The Checks tab tests the font against the kit's rules: every glyph on its lines, the same gap everywhere, clean outlines, embedding, license and name. Export is held back while any check fails.</p></div>
+</section>
+<section id="t-rules"><div class="cardbox" style="max-width:none"><h2>Rules (unlocked)</h2><div id="r-list"></div><h3 class="h3">Edit and seal</h3><textarea id="r-edit" style="width:100%;height:240px;font:12px ui-monospace,monospace"></textarea><div class="row"><button id="r-seal">Seal and save rules.lock</button><button id="r-lock">Lock again</button></div></div></section>
+</main>
+<div id="status"><span id="st-a"></span><span id="st-b"></span><span id="st-c" style="margin-left:auto"></span></div>
+<div id="toast"></div><div id="drop">Drop a .ttf or a project file to open it</div>
+<dialog id="dlg"><form method="dialog"><div id="dlg-body"></div><div class="row" style="justify-content:flex-end;margin-top:12px" id="dlg-btns"></div></form></dialog>
+<script>
+const RULES_LOCK = {"v": 1, "kdf": "PBKDF2-SHA256", "iter": 310000, "salt": "0ZjNznzMqfq3UbVOUybtUA==", "iv": "z+XJznkJLy4nsgkf", "ct": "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"};
+'use strict';
+const KIT_VERSION = '2.0.0';
+const CC_URL = 'https://creativecommons.org/licenses/by/4.0/';
+const CC_TEXT = 'This Font Software is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0). Attribution: NiteCorp, LLC.';
+const KEPT_OUT = ['open font license', 'sil ofl', 'ofl', 'gust', 'freeware', 'cc by-sa', 'by-sa', 'sharealike', 'share alike', 'cc by-nd', 'by-nd', 'cc by-nc', 'by-nc', 'gpl', 'apache', '1001fonts', 'all rights reserved', 'eula', 'personal use'];
+const NO_FONTS = ['dejavu', 'bitstream', 'mangabey', 'wkwk', 'national first font', 'essai', 'aiozbrush', 'freedom', 'novedosa stick', 'really free', 'comic sans'];
+const LINES = [['ABCDEFGHIJKLMNOPRSTUVWXYZ0123456789!?&%#©®', 'base', 'cap'], ['Q', null, 'cap'], ['acemnorsuvwxz', 'base', 'xh'],
+  ['bdfhkli', 'base', 'asc'], ['gpqy', 'desc', 'xh'], ['j', 'desc', 'asc'], ['t', 'base', null]];
+const BASIC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?\'"()-/&';
+
+// ------------------------------------------------------------ binary
+class Rd {
+  constructor(buf, p = 0) { this.dv = new DataView(buf); this.p = p; }
+  u8() { return this.dv.getUint8(this.p++); } i8() { return this.dv.getInt8(this.p++); }
+  u16() { const v = this.dv.getUint16(this.p); this.p += 2; return v; } i16() { const v = this.dv.getInt16(this.p); this.p += 2; return v; }
+  u32() { const v = this.dv.getUint32(this.p); this.p += 4; return v; }
+  tag() { let s = ''; for (let i = 0; i < 4; i++) s += String.fromCharCode(this.u8()); return s; }
+}
+class Wr {
+  constructor() { this.a = []; }
+  u8(v) { this.a.push(v & 255); return this; } u16(v) { this.a.push((v >> 8) & 255, v & 255); return this; }
+  i16(v) { return this.u16(v < 0 ? v + 65536 : v); } u32(v) { v = v >>> 0; this.a.push(v >>> 24, (v >>> 16) & 255, (v >>> 8) & 255, v & 255); return this; }
+  tag(s) { for (let i = 0; i < 4; i++) this.u8(s.charCodeAt(i)); return this; } bytes(b) { for (const x of b) this.a.push(x & 255); return this; }
+  get length() { return this.a.length; }
+}
+
+// ------------------------------------------------------------ model
+function lineOf(font, key) { const i = font.info; return key === 'base' ? 0 : key === 'cap' ? i.cap : key === 'xh' ? i.xh : key === 'asc' ? i.asc : key === 'desc' ? i.desc2 : null; }
+function linesFor(font, g) {
+  const ch = g.u.length ? String.fromCodePoint(g.u[0]) : '';
+  for (const [chars, lo, hi] of LINES) if (ch && chars.includes(ch)) return [lo ? lineOf(font, lo) : null, hi ? lineOf(font, hi) : null];
+  return null;
+}
+function bounds(g) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const c of g.c) for (const p of c) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+  return x0 === Infinity ? null : [x0, y0, x1, y1];
+}
+function glyphLabel(g) { return g.u.length ? String.fromCodePoint(g.u[0]) : g.name; }
+function newFont(family) {
+  const font = { info: { family: family || 'WorkingName', style: 'Regular', version: '1.000', desc: '', base: 'Drawn from scratch by NiteCorp, no outside font data', upm: 1000, cap: 700, xh: 500,
+    asc: 740, desc2: -210, hasc: 900, hdesc: -260, weight: 400, sb: 42, space: 250, nsearch: '', nresult: '', named: false, copyright: 'Copyright (c) ' + new Date().getFullYear() + ' NiteCorp, LLC' }, glyphs: [] };
+  font.glyphs.push({ u: [], name: '.notdef', adv: 540, c: [[[60, 0, 1], [60, 700, 1], [480, 700, 1], [480, 0, 1]], [[110, 50, 1], [430, 50, 1], [430, 650, 1], [110, 650, 1]]] });
+  font.glyphs.push({ u: [32, 160], name: 'space', adv: 250, c: [] });
+  for (const ch of BASIC) font.glyphs.push({ u: [ch.codePointAt(0)], name: 'uni' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'), adv: 500, c: [] });
+  return font;
+}
+
+// ------------------------------------------------------------ read .ttf
+function licenseVerdict(text, fsType) {
+  text = (text || '').toLowerCase();
+  if (fsType) return { ok: false, why: 'This font restricts embedding, so the kit will not open it.' };
+  for (const k of KEPT_OUT) { const re = new RegExp('(^|[^a-z])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)'); if (re.test(text)) return { ok: false, why: 'This font is under a license the kit keeps out ("' + k + '"), so it will not open it.' }; }
+  if (text.includes('nitecorp') && text.includes('cc by 4.0')) return { ok: true, src: 'nitecorp' };
+  if (text.includes('cc0') || text.includes('public domain') || text.includes('creativecommons.org/publicdomain')) return { ok: true, src: 'cc0' };
+  if (text.includes('cc by 4.0') || text.includes('creativecommons.org/licenses/by/4.0') || text.includes('cc-by')) return { ok: true, src: 'ccby' };
+  return { ok: null };
+}
+function parseTTF(buf) {
+  const r = new Rd(buf); const ver = r.u32();
+  if (ver === 0x4F54544F) throw new Error('This is a CFF (.otf) font. The kit opens TrueType (.ttf) outlines only.');
+  if (ver !== 0x00010000 && ver !== 0x74727565) throw new Error('This file is not a TrueType font.');
+  const n = r.u16(); r.p += 6; const T = {};
+  for (let i = 0; i < n; i++) { const t = r.tag(); r.u32(); T[t] = [r.u32(), r.u32()]; }
+  for (const t of ['head', 'maxp', 'hhea', 'hmtx', 'loca', 'glyf', 'cmap', 'name']) if (!T[t]) throw new Error('This font has no "' + t + '" table.');
+  const at = t => new Rd(buf, T[t][0]);
+  let q = at('head'); q.p += 18; const upm = q.u16(); q.p += 30; const locFmt = q.i16();
+  q = at('maxp'); q.p += 4; const ng = q.u16();
+  q = at('hhea'); q.p += 4; const hasc = q.i16(), hdesc = q.i16(); q.p += 26; const nh = q.u16();
+  const adv = []; q = at('hmtx'); for (let i = 0; i < ng; i++) { if (i < nh) { adv[i] = q.u16(); q.i16(); } else adv[i] = adv[nh - 1]; }
+  const loca = []; q = at('loca'); for (let i = 0; i <= ng; i++) loca[i] = locFmt ? q.u32() : q.u16() * 2;
+  const cache = {};
+  function glyph(i, depth = 0) {
+    if (cache[i]) return cache[i];
+    if (loca[i + 1] === loca[i] || depth > 8) return (cache[i] = []);
+    const g = new Rd(buf, T.glyf[0] + loca[i]); const nc = g.i16(); g.p += 8; let out = [];
+    if (nc >= 0) {
+      const ends = []; for (let k = 0; k < nc; k++) ends.push(g.u16());
+      const np = nc ? ends[nc - 1] + 1 : 0; const il = g.u16(); g.p += il;
+      const fl = []; while (fl.length < np) { const f = g.u8(); fl.push(f); if (f & 8) { let rep = g.u8(); while (rep--) fl.push(f); } }
+      const xs = [], ys = []; let v = 0;
+      for (let k = 0; k < np; k++) { const f = fl[k]; if (f & 2) { const d = g.u8(); v += (f & 16) ? d : -d; } else if (!(f & 16)) v += g.i16(); xs.push(v); }
+      v = 0;
+      for (let k = 0; k < np; k++) { const f = fl[k]; if (f & 4) { const d = g.u8(); v += (f & 32) ? d : -d; } else if (!(f & 32)) v += g.i16(); ys.push(v); }
+      let s = 0; for (const e of ends) { const c = []; for (let k = s; k <= e; k++) c.push([xs[k], ys[k], fl[k] & 1]); s = e + 1; if (c.length) out.push(c); }
+    } else {
+      let more = true;
+      while (more) {
+        const f = g.u16(), gi = g.u16(); let dx = 0, dy = 0, a = 1, b = 0, c = 0, d = 1;
+        if (f & 1) { dx = g.i16(); dy = g.i16(); } else { dx = g.i8(); dy = g.i8(); }
+        if (!(f & 2)) { dx = 0; dy = 0; }
+        if (f & 8) a = d = g.i16() / 16384; else if (f & 0x40) { a = g.i16() / 16384; d = g.i16() / 16384; } else if (f & 0x80) { a = g.i16() / 16384; b = g.i16() / 16384; c = g.i16() / 16384; d = g.i16() / 16384; }
+        for (const cc of glyph(gi, depth + 1)) out.push(cc.map(p => [Math.round(p[0] * a + p[1] * c + dx), Math.round(p[0] * b + p[1] * d + dy), p[2]]));
+        more = !!(f & 0x20);
+      }
+    }
+    return (cache[i] = out);
+  }
+  // cmap
+  const map = {}; q = at('cmap'); q.u16(); const nt = q.u16(); let best = null;
+  for (let i = 0; i < nt; i++) { const pl = q.u16(), en = q.u16(), off = q.u32(); const fm = new DataView(buf).getUint16(T.cmap[0] + off);
+    const score = (fm === 12 ? 4 : fm === 4 ? 3 : 0) + (pl === 3 ? 1 : 0); if (fm === 4 || fm === 12) if (!best || score > best[0]) best = [score, off, fm]; }
+  if (!best) throw new Error('This font has no character map the kit can read.');
+  q = new Rd(buf, T.cmap[0] + best[1]);
+  if (best[2] === 4) {
+    q.p += 6; const sc = q.u16() / 2; q.p += 6; const end = [], start = [], delta = [], ro = [];
+    for (let i = 0; i < sc; i++) end.push(q.u16()); q.u16(); for (let i = 0; i < sc; i++) start.push(q.u16()); for (let i = 0; i < sc; i++) delta.push(q.i16());
+    const rop = q.p; for (let i = 0; i < sc; i++) ro.push(q.u16());
+    for (let i = 0; i < sc; i++) for (let c = start[i]; c <= end[i] && c < 0xFFFF; c++) {
+      let gi; if (ro[i] === 0) gi = (c + delta[i]) & 0xFFFF; else { const pos = rop + i * 2 + ro[i] + (c - start[i]) * 2; gi = new DataView(buf).getUint16(pos); if (gi) gi = (gi + delta[i]) & 0xFFFF; }
+      if (gi && gi < ng) map[c] = gi;
+    }
+  } else { q.p += 12; const ngr = q.u32(); for (let i = 0; i < ngr; i++) { const s = q.u32(), e = q.u32(), g0 = q.u32(); for (let c = s; c <= e && c - s < 70000; c++) if (g0 + c - s < ng) map[c] = g0 + c - s; } }
+  // names
+  const nm = {}; q = at('name'); q.u16(); const cnt = q.u16(), so = q.u16();
+  for (let i = 0; i < cnt; i++) { const pl = q.u16(), en = q.u16(), la = q.u16(), id = q.u16(), len = q.u16(), off = q.u16(); const b = new Uint8Array(buf, T.name[0] + so + off, len); let s = '';
+    if (pl === 3 || pl === 0) { for (let k = 0; k + 1 < len; k += 2) s += String.fromCharCode(b[k] << 8 | b[k + 1]); if (!nm[id] || pl === 3) nm[id] = s; } else if (pl === 1 && !nm[id]) { for (let k = 0; k < len; k++) s += String.fromCharCode(b[k]); nm[id] = s; } }
+  let fsType = 0, cap = 0, xh = 0, weight = 400;
+  if (T['OS/2']) { q = at('OS/2'); const ov = q.u16(); q.i16(); weight = q.u16(); q.u16(); fsType = q.u16(); if (ov >= 2 && T['OS/2'][1] >= 90) { q.p = T['OS/2'][0] + 86; xh = q.i16(); cap = q.i16(); } }
+  const byG = {}; for (const c of Object.keys(map)) (byG[map[c]] = byG[map[c]] || []).push(+c);
+  const glyphs = [];
+  for (let i = 0; i < ng; i++) { const u = (byG[i] || []).sort((a, b) => a - b); const c = glyph(i);
+    if (i && !u.length && !c.length) continue;
+    glyphs.push({ u, name: i === 0 ? '.notdef' : u.length ? (u[0] === 32 ? 'space' : 'uni' + u[0].toString(16).toUpperCase().padStart(4, '0')) : 'glyph' + i, adv: adv[i], c: c.map(cc => cc.map(p => p.slice())) }); }
+  const find = ch => glyphs.find(g => g.u.includes(ch.codePointAt(0))); const top = ch => { const g = find(ch), b = g && bounds(g); return b ? b[3] : 0; }; const bot = ch => { const g = find(ch), b = g && bounds(g); return b ? b[1] : 0; };
+  const family = nm[16] || nm[1] || 'Untitled', style = nm[17] || (nm[16] ? nm[2] : 'Regular') || 'Regular';
+  const H = find('H') || find('I'), hb = H && bounds(H);
+  const info = { family: nm[16] ? family : family.replace(new RegExp(' ' + style + '$'), ''), style, version: ((nm[5] || '').match(/(\d+\.\d+)/) || [0, '1.000'])[1], desc: nm[10] || '', base: '', upm,
+    cap: cap || top('H') || Math.round(upm * .7), xh: xh || top('x') || Math.round(upm * .5), asc: top('l') || top('b') || Math.round(upm * .74), desc2: bot('p') || -Math.round(upm * .21), hasc, hdesc, weight,
+    sb: hb ? hb[0] : 40, space: (find(' ') || { adv: Math.round(upm / 4) }).adv, nsearch: '', nresult: '', named: false, copyright: nm[0] || '' };
+  return { font: { info, glyphs }, licText: [nm[0], nm[13], nm[14]].join(' '), fsType, srcFamily: family };
+}
+
+// ------------------------------------------------------------ write .ttf
+function encodeGlyph(g) {
+  if (!g.c.length) return [];
+  const w = new Wr(), b = bounds(g); w.i16(g.c.length).i16(b[0]).i16(b[1]).i16(b[2]).i16(b[3]);
+  let e = -1; for (const c of g.c) { e += c.length; w.u16(e); } w.u16(0);
+  const fl = [], xs = new Wr(), ys = new Wr(); let px = 0, py = 0;
+  for (const c of g.c) for (const p of c) { let f = p[2] ? 1 : 0; const dx = p[0] - px, dy = p[1] - py; px = p[0]; py = p[1];
+    if (dx === 0) f |= 16; else if (Math.abs(dx) < 256) { f |= 2; if (dx > 0) f |= 16; xs.u8(Math.abs(dx)); } else xs.i16(dx);
+    if (dy === 0) f |= 32; else if (Math.abs(dy) < 256) { f |= 4; if (dy > 0) f |= 32; ys.u8(Math.abs(dy)); } else ys.i16(dy);
+    fl.push(f); }
+  w.bytes(fl).bytes(xs.a).bytes(ys.a); while (w.length % 4) w.u8(0); return w.a;
+}
+function fullName(i) { return i.style && i.style !== 'Regular' ? i.family + ' ' + i.style : i.family; }
+function writeTTF(font) {
+  const I = font.info; let gl = font.glyphs.slice(); const nd = gl.findIndex(g => g.name === '.notdef');
+  if (nd > 0) gl.unshift(gl.splice(nd, 1)[0]); if (nd < 0) gl.unshift(newFont('x').glyphs[0]);
+  const ng = gl.length, tables = {};
+  const glyf = new Wr(), loca = new Wr(); let maxP = 0, maxC = 0, X0 = 0, Y0 = 0, X1 = 0, Y1 = 0, advMax = 0, minL = 32767, minR = 32767, maxExt = 0, any = false, advSum = 0;
+  const hmtx = new Wr();
+  for (const g of gl) { loca.u32(glyf.length); glyf.bytes(encodeGlyph(g)); const b = bounds(g); const np = g.c.reduce((s, c) => s + c.length, 0);
+    maxP = Math.max(maxP, np); maxC = Math.max(maxC, g.c.length); advMax = Math.max(advMax, g.adv); advSum += g.adv; hmtx.u16(g.adv).i16(b ? b[0] : 0);
+    if (b) { if (!any) { X0 = b[0]; Y0 = b[1]; X1 = b[2]; Y1 = b[3]; any = true; } X0 = Math.min(X0, b[0]); Y0 = Math.min(Y0, b[1]); X1 = Math.max(X1, b[2]); Y1 = Math.max(Y1, b[3]);
+      minL = Math.min(minL, b[0]); minR = Math.min(minR, g.adv - b[2]); maxExt = Math.max(maxExt, b[2]); } }
+  loca.u32(glyf.length); if (!any) minL = minR = 0;
+  tables.glyf = glyf.a; tables.loca = loca.a; tables.hmtx = hmtx.a;
+  const now = Math.floor(Date.now() / 1000) + 2082844800, hi = Math.floor(now / 4294967296), lo = now >>> 0;
+  let w = new Wr(); w.u32(0x00010000).u32(Math.round(parseFloat(I.version || '1') * 65536)).u32(0).u32(0x5F0F3CF5).u16(3).u16(I.upm).u32(hi).u32(lo).u32(hi).u32(lo).i16(X0).i16(Y0).i16(X1).i16(Y1).u16(0).u16(8).i16(2).i16(1).i16(0); tables.head = w.a;
+  w = new Wr(); w.u32(0x00010000).i16(I.hasc).i16(I.hdesc).i16(0).u16(advMax).i16(minL).i16(minR).i16(maxExt).i16(1).i16(0).i16(0).i16(0).i16(0).i16(0).i16(0).i16(0).u16(ng); tables.hhea = w.a;
+  w = new Wr(); w.u32(0x00010000).u16(ng).u16(maxP).u16(maxC).u16(0).u16(0).u16(1).u16(0).u16(0).u16(0).u16(0).u16(0).u16(0).u16(0).u16(0); tables.maxp = w.a;
+  const pairs = []; gl.forEach((g, gi) => g.u.forEach(c => { if (c < 0xFFFF) pairs.push([c, gi]); })); pairs.sort((a, b) => a[0] - b[0]);
+  const segs = []; for (const [c, gi] of pairs) { const L = segs[segs.length - 1]; if (L && c === L.e + 1 && gi - c === L.d) L.e = c; else segs.push({ s: c, e: c, d: gi - c }); }
+  segs.push({ s: 0xFFFF, e: 0xFFFF, d: 1 }); const sc = segs.length, es = Math.floor(Math.log2(sc)), sr = 2 * Math.pow(2, es);
+  w = new Wr(); w.u16(0).u16(2).u16(0).u16(3).u32(20).u16(3).u16(1).u32(20); w.u16(4).u16(16 + 8 * sc).u16(0).u16(sc * 2).u16(sr).u16(es).u16(2 * sc - sr);
+  for (const s of segs) w.u16(s.e); w.u16(0); for (const s of segs) w.u16(s.s); for (const s of segs) w.u16(s.d & 0xFFFF); for (const s of segs) w.u16(0); tables.cmap = w.a;
+  const full = fullName(I), reg = !I.style || I.style === 'Regular';
+  const N = { 0: I.copyright || 'Copyright (c) ' + new Date().getFullYear() + ' NiteCorp, LLC', 1: full, 2: 'Regular', 3: 'NiteCorp, LLC: ' + full + ': ' + I.version, 4: full, 5: 'Version ' + I.version,
+    6: reg ? I.family.replace(/ /g, '') + '-Regular' : full.replace(/ /g, '-'), 8: 'NiteCorp, LLC', 9: 'NiteCorp, LLC', 10: I.desc || '', 13: CC_TEXT, 14: CC_URL };
+  if (!reg) { N[16] = I.family; N[17] = I.style; }
+  const recs = []; for (const id of Object.keys(N).map(Number)) if (N[id] !== '') { const s = N[id]; recs.push([1, 0, 0, id, Array.from(s, ch => ch.charCodeAt(0) < 128 ? ch.charCodeAt(0) : 63)]);
+    const u = []; for (let k = 0; k < s.length; k++) { const cc = s.charCodeAt(k); u.push(cc >> 8, cc & 255); } recs.push([3, 1, 0x409, id, u]); }
+  recs.sort((a, b) => a[0] - b[0] || a[3] - b[3]); w = new Wr(); w.u16(0).u16(recs.length).u16(6 + 12 * recs.length); let so = 0; const str = [];
+  for (const [pl, en, la, id, b] of recs) { w.u16(pl).u16(en).u16(la).u16(id).u16(b.length).u16(so); so += b.length; str.push(...b); } w.bytes(str); tables.name = w.a;
+  const codes = pairs.map(p => p[0]);
+  w = new Wr(); w.u16(4).i16(Math.round(advSum / ng)).u16(I.weight || 400).u16(5).u16(0).i16(650).i16(600).i16(0).i16(75).i16(650).i16(600).i16(0).i16(350).i16(50).i16(250).i16(0);
+  for (let k = 0; k < 10; k++) w.u8(0); w.u32(3).u32(0).u32(0).u32(0).tag('NITE').u16(0x40).u16(codes.length ? codes[0] : 0).u16(codes.length ? codes[codes.length - 1] : 0)
+    .i16(I.hasc).i16(I.hdesc).i16(0).u16(I.hasc + 20).u16(-I.hdesc + 20).u32(1).u32(0).i16(I.xh).i16(I.cap).u16(0).u16(32).u16(0); tables['OS/2'] = w.a;
+  w = new Wr(); w.u32(0x00030000).u32(0).i16(-100).i16(50).u32(0).u32(0).u32(0).u32(0).u32(0); tables.post = w.a;
+  const tags = Object.keys(tables).sort(), nT = tags.length, e2 = Math.floor(Math.log2(nT)), srr = 16 * Math.pow(2, e2);
+  const sum = a => { let s = 0; for (let k = 0; k < a.length; k += 4) s = (s + ((a[k] << 24 >>> 0) + ((a[k + 1] || 0) << 16) + ((a[k + 2] || 0) << 8) + (a[k + 3] || 0))) >>> 0; return s; };
+  const out = new Wr(); out.u32(0x00010000).u16(nT).u16(srr).u16(e2).u16(nT * 16 - srr); let off = 12 + 16 * nT; const offs = {};
+  for (const t of tags) { const a = tables[t]; offs[t] = off; out.tag(t).u32(sum(a)).u32(off).u32(a.length); off += (a.length + 3) & ~3; }
+  for (const t of tags) { out.bytes(tables[t]); while (out.length % 4) out.u8(0); }
+  const adj = (0xB1B0AFBA - sum(out.a)) >>> 0, hp = offs.head + 8; out.a[hp] = adj >>> 24; out.a[hp + 1] = (adj >>> 16) & 255; out.a[hp + 2] = (adj >>> 8) & 255; out.a[hp + 3] = adj & 255;
+  return new Uint8Array(out.a);
+}
+
+// ------------------------------------------------------------ checks (rule numbers only: the rules themselves are locked)
+function runChecks(font) {
+  const out = [], I = font.info, add = (lvl, rule, glyph, msg) => out.push({ lvl, rule, glyph, msg });
+  const fam = (I.family || '').toLowerCase();
+  if (!I.family || !I.family.trim()) add('FAIL', 5, '', 'The font has no name.');
+  for (const b of NO_FONTS) if (fam.includes(b)) add('FAIL', 3, '', 'The family name holds a font name NiteCorp does not use ("' + b + '").');
+  if (!/^\d+\.\d{3}$/.test(I.version || '')) add('FAIL', 8, '', 'The version must look like 1.000.');
+  for (const k of ['family', 'desc', 'base', 'nsearch', 'nresult']) if (/licence/i.test(I[k] || '')) add('FAIL', 15, '', 'Spelled "licence": it is "license".');
+  if (!I.nsearch || !I.nresult) add('NOTE', 5, '', 'No name check is recorded on the Font info tab.');
+  if (!I.named) add('NOTE', 5, '', '"' + I.family + '" is a working name until Chief chooses it.');
+  const have = new Set(); for (const g of font.glyphs) for (const u of g.u) have.add(u);
+  const miss = [...BASIC].filter(ch => !have.has(ch.codePointAt(0))); if (miss.length) add('NOTE', 16, '', 'Not in the font: ' + miss.join(' '));
+  for (const g of font.glyphs) { const lab = glyphLabel(g), b = bounds(g);
+    if (!b) { if (g.name !== 'space' && g.u.length && !g.u.includes(32) && !g.u.includes(160)) add('NOTE', 16, lab, 'Empty: nothing drawn yet.'); continue; }
+    if (g.name !== '.notdef') { const rsb = g.adv - b[2]; if (b[0] !== I.sb || rsb !== I.sb) add('FAIL', 13, lab, 'Gaps are ' + b[0] + ' and ' + rsb + '; the font\'s standard is ' + I.sb + '.'); }
+    const L = linesFor(font, g); if (L) { if (L[0] !== null && b[1] !== L[0]) add('FAIL', 12, lab, 'Bottom is at ' + b[1] + ', its line is ' + L[0] + '.'); if (L[1] !== null && b[3] !== L[1]) add('FAIL', 12, lab, 'Top is at ' + b[3] + ', its line is ' + L[1] + '.'); }
+    g.c.forEach((c, ci) => { if (c.length < 3) add('FAIL', 14, lab, 'A contour has only ' + c.length + ' point(s).');
+      for (let k = 0; k < c.length; k++) { const p = c[k], o = c[(k + c.length - 1) % c.length]; if (p[0] === o[0] && p[1] === o[1] && c.length > 1) { add('FAIL', 14, lab, 'Two points sit on the same spot (' + p[0] + ', ' + p[1] + ').'); break; } }
+      if (c.some(p => p[0] !== Math.round(p[0]) || p[1] !== Math.round(p[1]))) add('FAIL', 14, lab, 'A point is not on a whole unit.'); });
+  }
+  return out;
+}
+function sitOnLines(font, g) {
+  const L = linesFor(font, g), b = bounds(g); if (!L || !b) return false;
+  const lo = L[0], hi = L[1];
+  if (lo !== null && hi !== null && b[3] > b[1]) { const k = (hi - lo) / (b[3] - b[1]); for (const c of g.c) for (const p of c) { p[0] = Math.round(b[0] + (p[0] - b[0]) * k); p[1] = Math.round(lo + (p[1] - b[1]) * k); }
+    const nb = bounds(g); for (const c of g.c) for (const p of c) { if (p[1] === nb[1]) p[1] = lo; if (p[1] === nb[3]) p[1] = hi; } }
+  else { const dy = lo !== null ? lo - b[1] : hi - b[3]; for (const c of g.c) for (const p of c) p[1] += dy; }
+  const nb = bounds(g); g.adv = Math.round(g.adv + (nb[2] - b[2])); return true;
+}
+function respace(font, g, sb) { const b = bounds(g); if (!b) return; const dx = sb - b[0]; for (const c of g.c) for (const p of c) p[0] += dx; g.adv = b[2] + dx + sb; }
+if (typeof module !== 'undefined') module.exports = { parseTTF, writeTTF, runChecks, newFont, licenseVerdict, bounds, respace, sitOnLines };
+
+// ------------------------------------------------------------ app state
+const $ = id => document.getElementById(id);
+const LS = 'nitecorp-fontkit-project';
+let font = null, cur = 0, sel = new Set(), tool = 'sel', dirty = false, view = { s: .5, ox: 200, oy: 600 }, clip = null, pen = null;
+let undoS = [], redoS = [], lastChecks = [], rulesText = null, rulesKey = null;
+const TABS = [['t-glyphs', 'Glyphs'], ['t-edit', 'Edit glyph'], ['t-spacing', 'Spacing'], ['t-preview', 'Preview'], ['t-info', 'Font info'], ['t-checks', 'Checks'], ['t-license', 'License'], ['t-help', 'Help']];
+function toast(m, ms = 2600) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', ms); }
+function ask(html, buttons) { return new Promise(res => { $('dlg-body').innerHTML = html; const b = $('dlg-btns'); b.innerHTML = '';
+  buttons.forEach(([v, l, pri]) => { const e = document.createElement('button'); e.value = v; e.textContent = l; if (pri) e.className = 'pri'; b.appendChild(e); });
+  const d = $('dlg'); d.onclose = () => res(d.returnValue); d.returnValue = ''; d.showModal(); }); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+// ------------------------------------------------------------ undo / autosave
+function snap() { undoS.push(JSON.stringify(font)); if (undoS.length > 80) undoS.shift(); redoS = []; }
+function changed(redrawGrid = true) { dirty = true; save(); if (redrawGrid) drawCell(cur); refreshSide(); draw(); status(); }
+function undo() { if (!undoS.length) return; redoS.push(JSON.stringify(font)); font = JSON.parse(undoS.pop()); sel.clear(); afterLoad(false); toast('Undone'); }
+function redo() { if (!redoS.length) return; undoS.push(JSON.stringify(font)); font = JSON.parse(redoS.pop()); sel.clear(); afterLoad(false); toast('Redone'); }
+let saveT; function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS, JSON.stringify({ font, cur })); $('st-c').textContent = 'Saved in this browser'; } catch (e) { $('st-c').textContent = 'Not saved in the browser (use Save project)'; } }, 400); }
+
+// ------------------------------------------------------------ tabs
+function buildTabs() { const n = $('tabs'); n.innerHTML = '';
+  const list = TABS.concat(rulesText !== null ? [['t-rules', 'Rules']] : []);
+  for (const [id, l] of list) { const b = document.createElement('button'); b.role = 'tab'; b.textContent = l; b.dataset.t = id; b.onclick = () => showTab(id); n.appendChild(b); } }
+function showTab(id) { document.querySelectorAll('section').forEach(s => s.classList.toggle('show', s.id === id));
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === id));
+  if (id === 't-edit') { fitSoon(); } if (id === 't-preview') drawPreview(); if (id === 't-spacing') fillSpacing(); if (id === 't-checks') doChecks(); if (id === 't-info') fillInfo(); if (id === 't-glyphs') filterGrid(); showTab.cur = id; }
+
+// ------------------------------------------------------------ geometry
+function pathOf(ctx, c, T) {
+  const n = c.length; if (n < 2) return; const P = k => c[(k + n) % n];
+  const on = k => P(k)[2] ? P(k) : (P(k - 1)[2] ? P(k - 1) : [(P(k - 1)[0] + P(k)[0]) / 2, (P(k - 1)[1] + P(k)[1]) / 2]);
+  let st = c.findIndex(p => p[2]); let start;
+  if (st < 0) { start = [(c[n - 1][0] + c[0][0]) / 2, (c[n - 1][1] + c[0][1]) / 2]; st = 0; } else { start = c[st]; st = st + 1; }
+  ctx.moveTo(...T(start)); let k = st;
+  for (let i = 0; i < n; i++, k++) { const p = P(k);
+    if (p[2]) { ctx.lineTo(...T(p)); continue; }
+    const nx = P(k + 1); const end = nx[2] ? nx : [(p[0] + nx[0]) / 2, (p[1] + nx[1]) / 2]; const [cx, cy] = T(p), [ex, ey] = T(end); ctx.quadraticCurveTo(cx, cy, ex, ey); if (nx[2]) { k++; i++; } }
+  ctx.closePath();
+}
+function glyphPath(ctx, g, T) { ctx.beginPath(); for (const c of g.c) pathOf(ctx, c, T); }
+
+// ------------------------------------------------------------ glyph grid
+function cellCanvas(g, cv) { const ctx = cv.getContext('2d'), W = cv.width, H = cv.height; ctx.clearRect(0, 0, W, H);
+  const I = font.info, span = I.hasc - I.hdesc, k = (H - 8) / span, w = Math.max(g.adv, 1) * k, x0 = (W - w) / 2;
+  ctx.fillStyle = '#e6e2d3'; glyphPath(ctx, g, p => [x0 + p[0] * k, 4 + (I.hasc - p[1]) * k]); ctx.fill('nonzero'); }
+function buildGrid() { const grid = $('grid'); grid.innerHTML = '';
+  font.glyphs.forEach((g, i) => { const d = document.createElement('div'); d.className = 'cell'; d.dataset.i = i; d.title = glyphTitle(g);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 144; const sp = document.createElement('span'); sp.textContent = glyphLabel(g) === ' ' ? 'space' : glyphLabel(g);
+    d.append(cv, sp); d.onclick = () => { cur = i; sel.clear(); markCur(); showTab('t-edit'); }; grid.appendChild(d); cellCanvas(g, cv); });
+  markCur(); markBad(); $('g-count').textContent = font.glyphs.length + ' glyphs'; }
+function glyphTitle(g) { return (g.u.length ? 'U+' + g.u[0].toString(16).toUpperCase().padStart(4, '0') + ' ' : '') + g.name; }
+function drawCell(i) { const d = document.querySelector('.cell[data-i="' + i + '"]'); if (d) cellCanvas(font.glyphs[i], d.querySelector('canvas')); }
+function markCur() { document.querySelectorAll('.cell').forEach(c => c.classList.toggle('cur', +c.dataset.i === cur)); }
+function markBad() { const bad = new Set(runChecks(font).filter(c => c.lvl === 'FAIL').map(c => c.glyph)); document.querySelectorAll('.cell').forEach(c => c.classList.toggle('bad', bad.has(glyphLabel(font.glyphs[+c.dataset.i])))); }
+function filterGrid() { const q = $('g-find').value; document.querySelectorAll('.cell').forEach(c => { const g = font.glyphs[+c.dataset.i]; c.style.display = !q || glyphLabel(g).includes(q) || g.name.toLowerCase().includes(q.toLowerCase()) ? '' : 'none'; }); markBad(); }
+
+// ------------------------------------------------------------ editor canvas
+const ed = $('ed'); let ectx = ed.getContext('2d'), dpr = 1;
+function sizeEd() { const r = $('edwrap').getBoundingClientRect(); dpr = window.devicePixelRatio || 1; ed.width = Math.max(1, r.width * dpr); ed.height = Math.max(1, r.height * dpr); draw(); }
+const T = p => [view.ox + p[0] * view.s, view.oy - p[1] * view.s];
+const U = (x, y) => [(x - view.ox) / view.s, (view.oy - y) / view.s];
+function fit() { if (!font) return; const r = $('edwrap').getBoundingClientRect(), I = font.info, g = font.glyphs[cur];
+  const w = Math.max(g.adv, I.upm * .6), h = I.hasc - I.hdesc; view.s = Math.min(r.width / (w * 1.3), r.height / (h * 1.15)); view.ox = (r.width - w * view.s) / 2; view.oy = (r.height - h * view.s) / 2 + I.hasc * view.s; draw(); }
+function fitSoon() { requestAnimationFrame(() => { sizeEd(); fit(); refreshSide(); }); }
+function draw() {
+  if (!font) return; const g = font.glyphs[cur], I = font.info, W = ed.width / dpr, H = ed.height / dpr; ectx.setTransform(dpr, 0, 0, dpr, 0, 0); ectx.clearRect(0, 0, W, H);
+  ectx.fillStyle = '#0b1220'; ectx.fillRect(0, 0, W, H);
+  const hl = (y, col, lab) => { const sy = T([0, y])[1]; ectx.strokeStyle = col; ectx.lineWidth = 1; ectx.beginPath(); ectx.moveTo(0, sy + .5); ectx.lineTo(W, sy + .5); ectx.stroke(); ectx.fillStyle = col; ectx.font = '11px system-ui'; ectx.fillText(lab + ' ' + y, 6, sy - 3); };
+  hl(I.asc, '#3b4a66', 'ascender'); hl(I.cap, '#5a6c8f', 'cap'); hl(I.xh, '#3b4a66', 'x-height'); hl(0, '#8193b5', 'baseline'); hl(I.desc2, '#3b4a66', 'descender');
+  for (const x of [0, g.adv]) { const sx = T([x, 0])[0]; ectx.strokeStyle = '#5a6c8f'; ectx.setLineDash([4, 4]); ectx.beginPath(); ectx.moveTo(sx + .5, 0); ectx.lineTo(sx + .5, H); ectx.stroke(); ectx.setLineDash([]); }
+  const L = linesFor(font, g); if (L) { ectx.fillStyle = '#d4af3722'; for (const y of L) if (y !== null) { const sy = T([0, y])[1]; ectx.fillRect(0, sy - 2, W, 4); } }
+  glyphPath(ectx, g, T); if ($('e-fill').checked) { ectx.fillStyle = '#e6e2d333'; ectx.fill('nonzero'); } ectx.strokeStyle = '#e6e2d3'; ectx.lineWidth = 1.2; ectx.stroke();
+  ectx.strokeStyle = '#58a6ff88'; ectx.lineWidth = 1;
+  g.c.forEach((c, ci) => c.forEach((p, pi) => { if (!p[2]) { const a = c[(pi + c.length - 1) % c.length], b = c[(pi + 1) % c.length]; ectx.beginPath(); ectx.moveTo(...T(a)); ectx.lineTo(...T(p)); ectx.lineTo(...T(b)); ectx.stroke(); } }));
+  g.c.forEach((c, ci) => c.forEach((p, pi) => { const [x, y] = T(p), s = sel.has(ci + ':' + pi); ectx.fillStyle = s ? '#d4af37' : p[2] ? '#e6e2d3' : '#58a6ff';
+    if (p[2]) ectx.fillRect(x - 3.5, y - 3.5, 7, 7); else { ectx.beginPath(); ectx.arc(x, y, 3.5, 0, 7); ectx.fill(); }
+    if (pi === 0) { ectx.strokeStyle = '#6fbf73'; ectx.strokeRect(x - 6, y - 6, 12, 12); } }));
+  if (pen && pen.length) { ectx.strokeStyle = '#d4af37'; ectx.beginPath(); ectx.moveTo(...T(pen[0])); for (const p of pen) ectx.lineTo(...T(p)); if (drag && drag.mouse) ectx.lineTo(drag.mouse[0], drag.mouse[1]); ectx.stroke();
+    for (const p of pen) { const [x, y] = T(p); ectx.fillStyle = '#d4af37'; ectx.fillRect(x - 3, y - 3, 6, 6); } }
+  if (drag && drag.box) { const [a, b] = drag.box; ectx.strokeStyle = '#d4af37'; ectx.setLineDash([3, 3]); ectx.strokeRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])); ectx.setLineDash([]); }
+}
+function hit(x, y) { const g = font.glyphs[cur]; let best = null, bd = 8;
+  g.c.forEach((c, ci) => c.forEach((p, pi) => { const [px, py] = T(p), d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = ci + ':' + pi; } })); return best; }
+function contourAt(x, y) { const g = font.glyphs[cur]; for (let ci = g.c.length - 1; ci >= 0; ci--) { ectx.beginPath(); pathOf(ectx, g.c[ci], T); ectx.setTransform(1, 0, 0, 1, 0, 0); if (ectx.isPointInPath(x * dpr, y * dpr)) { ectx.setTransform(dpr, 0, 0, dpr, 0, 0); return ci; } ectx.setTransform(dpr, 0, 0, dpr, 0, 0); } return -1; }
+function snapY(y) { if (!$('e-snap').checked) return y; const I = font.info; for (const l of [0, I.xh, I.cap, I.asc, I.desc2]) if (Math.abs((y - l) * view.s) < 6) return l; return y; }
+let drag = null, space = false;
+ed.addEventListener('pointerdown', e => {
+  if (!font) return; ed.setPointerCapture(e.pointerId); const r = ed.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (tool === 'pan' || space || e.button === 1) { drag = { pan: [x, y, view.ox, view.oy] }; return; }
+  if (tool === 'pen') { const [ux, uy] = U(x, y); if (!pen) pen = []; const p = [Math.round(ux), Math.round(snapY(uy)), e.shiftKey ? 0 : 1];
+    if (pen.length > 2) { const [fx, fy] = T(pen[0]); if (Math.hypot(fx - x, fy - y) < 8) { closePen(); return; } } pen.push(p); draw(); return; }
+  const h = hit(x, y);
+  if (h) { if (e.shiftKey) { sel.has(h) ? sel.delete(h) : sel.add(h); } else if (!sel.has(h)) { sel.clear(); sel.add(h); } snap(); drag = { move: [x, y], moved: false }; refreshSide(); draw(); return; }
+  const ci = contourAt(x, y);
+  if (ci >= 0) { if (!e.shiftKey) sel.clear(); font.glyphs[cur].c[ci].forEach((p, pi) => sel.add(ci + ':' + pi)); snap(); drag = { move: [x, y], moved: false }; refreshSide(); draw(); return; }
+  if (!e.shiftKey) sel.clear(); drag = { box: [[x, y], [x, y]], add: e.shiftKey }; draw(); refreshSide();
+});
+ed.addEventListener('pointermove', e => {
+  const r = ed.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; const [ux, uy] = U(x, y); $('st-b').textContent = 'x ' + Math.round(ux) + '  y ' + Math.round(uy);
+  if (pen) { drag = drag || {}; drag.mouse = [x, y]; draw(); }
+  if (!drag) return;
+  if (drag.pan) { view.ox = drag.pan[2] + x - drag.pan[0]; view.oy = drag.pan[3] + y - drag.pan[1]; draw(); return; }
+  if (drag.box) { drag.box[1] = [x, y]; draw(); return; }
+  if (drag.move) { const g = font.glyphs[cur]; const dx = Math.round((x - drag.move[0]) / view.s), dy = Math.round(-(y - drag.move[1]) / view.s); if (!dx && !dy) return;
+    for (const k of sel) { const [ci, pi] = k.split(':').map(Number); const p = g.c[ci][pi]; p[0] += dx; p[1] += dy; }
+    if (sel.size === 1) { const [ci, pi] = [...sel][0].split(':').map(Number); const p = g.c[ci][pi], sy = snapY(p[1]); p[1] = sy; }
+    drag.move = [drag.move[0] + dx * view.s, drag.move[1] - dy * view.s]; drag.moved = true; draw(); refreshSide(false); }
+});
+ed.addEventListener('pointerup', e => {
+  if (!drag) return;
+  if (drag.box) { const [a, b] = drag.box, x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
+    font.glyphs[cur].c.forEach((c, ci) => c.forEach((p, pi) => { const [px, py] = T(p); if (px >= x0 && px <= x1 && py >= y0 && py <= y1) sel.add(ci + ':' + pi); })); drag = null; draw(); refreshSide(); return; }
+  if (drag.move) { if (drag.moved) changed(); else undoS.pop(); }
+  drag = pen ? { mouse: drag.mouse } : null;
+});
+ed.addEventListener('dblclick', e => {
+  const r = ed.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (pen) { pen.pop(); closePen(); return; }
+  const g = font.glyphs[cur]; let best = null, bd = 10;
+  g.c.forEach((c, ci) => c.forEach((p, pi) => { const q = c[(pi + 1) % c.length], [ax, ay] = T(p), [bx, by] = T(q); const L2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L2)); const d = Math.hypot(ax + t * (bx - ax) - x, ay + t * (by - ay) - y); if (d < bd) { bd = d; best = [ci, pi, t]; } }));
+  if (!best) return; snap(); const [ci, pi, t] = best, c = g.c[ci], p = c[pi], q = c[(pi + 1) % c.length];
+  c.splice(pi + 1, 0, [Math.round(p[0] + (q[0] - p[0]) * t), Math.round(p[1] + (q[1] - p[1]) * t), 1]); sel.clear(); sel.add(ci + ':' + (pi + 1)); changed(); toast('Point added');
+});
+ed.addEventListener('wheel', e => { e.preventDefault(); const r = ed.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, [ux, uy] = U(x, y);
+  view.s = Math.max(.02, Math.min(20, view.s * Math.exp(-e.deltaY * .0015))); view.ox = x - ux * view.s; view.oy = y + uy * view.s; draw(); status(); }, { passive: false });
+function closePen() { if (pen && pen.length >= 3) { snap(); font.glyphs[cur].c.push(pen); sel.clear(); pen = null; drag = null; changed(); toast('Contour added (use Reverse if it should cut a hole)'); } else { pen = null; drag = null; draw(); } }
+function setTool(t) { tool = t; pen = null; ['sel', 'pen', 'pan'].forEach(k => $('tool-' + k).classList.toggle('on', k === t)); ed.style.cursor = t === 'pan' ? 'grab' : 'crosshair'; draw(); }
+
+// ------------------------------------------------------------ side panel
+function selPts() { const g = font.glyphs[cur]; return [...sel].map(k => k.split(':').map(Number)).filter(([ci, pi]) => g.c[ci] && g.c[ci][pi]).map(([ci, pi]) => g.c[ci][pi]); }
+function selContours() { return [...new Set([...sel].map(k => +k.split(':')[0]))]; }
+function refreshSide() { if (!font) return; const g = font.glyphs[cur], b = bounds(g);
+  $('e-name').textContent = (glyphLabel(g) === ' ' ? 'space' : glyphLabel(g)) + '  ' + glyphTitle(g); $('e-adv').value = g.adv; $('e-lsb').value = b ? b[0] : ''; $('e-rsb').value = b ? g.adv - b[2] : '';
+  const ps = selPts(); $('e-x').value = ps.length === 1 ? ps[0][0] : ''; $('e-y').value = ps.length === 1 ? ps[0][1] : ''; $('e-x').placeholder = ps.length > 1 ? ps.length + ' points' : '';
+  const ch = runChecks(font).filter(c => c.glyph === glyphLabel(g)); $('e-checks').innerHTML = ch.length ? ch.map(c => '<div class="' + c.lvl + '">' + c.lvl + ' rule ' + c.rule + ': ' + esc(c.msg) + '</div>').join('') : '<span class="OK">All checks pass</span>'; status(); }
+function status() { if (!font) return; $('st-a').textContent = font.info.family + ' ' + font.info.version + ' | glyph ' + (cur + 1) + ' of ' + font.glyphs.length + ' | zoom ' + Math.round(view.s * 100) + '%' + (dirty ? ' | unsaved changes' : ''); $('fontname').textContent = fullName(font.info) + ' ' + font.info.version; }
+function opSel(fn, msg) { const ps = selPts(); const g = font.glyphs[cur]; const pts = ps.length ? ps : g.c.flat(); if (!pts.length) return; snap(); fn(pts, g); changed(); if (msg) toast(msg); }
+function bbox(pts) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+function bindSide() {
+  $('e-prev').onclick = () => go(-1); $('e-next').onclick = () => go(1);
+  $('e-adv').onchange = e => { snap(); font.glyphs[cur].adv = Math.round(+e.target.value); changed(); };
+  $('e-lsb').onchange = e => { const g = font.glyphs[cur], b = bounds(g); if (!b) return; snap(); const dx = Math.round(+e.target.value) - b[0]; g.c.forEach(c => c.forEach(p => p[0] += dx)); g.adv += dx; changed(); };
+  $('e-rsb').onchange = e => { const g = font.glyphs[cur], b = bounds(g); if (!b) return; snap(); g.adv = b[2] + Math.round(+e.target.value); changed(); };
+  $('e-x').onchange = e => { const ps = selPts(); if (ps.length !== 1) return; snap(); ps[0][0] = Math.round(+e.target.value); changed(); };
+  $('e-y').onchange = e => { const ps = selPts(); if (ps.length !== 1) return; snap(); ps[0][1] = Math.round(+e.target.value); changed(); };
+  $('e-toggle').onclick = () => { const ps = selPts(); if (!ps.length) return toast('Select points first'); snap(); ps.forEach(p => p[2] = p[2] ? 0 : 1); changed(); };
+  $('e-delpt').onclick = delPts;
+  $('e-fliph').onclick = () => opSel((pts, g) => { const b = bbox(pts); pts.forEach(p => p[0] = b[0] + b[2] - p[0]); reverseSel(); }, 'Flipped left-right');
+  $('e-flipv').onclick = () => opSel((pts, g) => { const b = bbox(pts); pts.forEach(p => p[1] = b[1] + b[3] - p[1]); reverseSel(); }, 'Flipped top-bottom');
+  $('e-rev').onclick = () => { const cs = selContours(); const g = font.glyphs[cur]; const list = cs.length ? cs : g.c.map((_, i) => i); snap(); list.forEach(ci => g.c[ci].reverse()); sel.clear(); changed(); toast('Direction reversed'); };
+  $('e-doscale').onclick = () => { const k = +$('e-scale').value / 100; if (!(k > 0)) return; opSel(pts => { const b = bbox(pts), cx = b[0], cy = b[1]; pts.forEach(p => { p[0] = Math.round(cx + (p[0] - cx) * k); p[1] = Math.round(cy + (p[1] - cy) * k); }); }, 'Scaled'); };
+  $('e-lines').onclick = () => { const g = font.glyphs[cur]; if (!linesFor(font, g)) return toast('This glyph keeps its own place (no set lines)'); snap(); sitOnLines(font, g); changed(); toast('Sitting on its lines'); };
+  $('e-delc').onclick = () => { const cs = selContours().sort((a, b) => b - a); if (!cs.length) return toast('Click inside a shape to select it'); snap(); cs.forEach(ci => font.glyphs[cur].c.splice(ci, 1)); sel.clear(); changed(); };
+  $('e-copy').onclick = copy; $('e-paste').onclick = paste; $('e-fit').onclick = fit;
+  $('e-fill').onchange = draw;
+  $('tool-sel').onclick = () => setTool('sel'); $('tool-pen').onclick = () => setTool('pen'); $('tool-pan').onclick = () => setTool('pan');
+}
+function reverseSel() { const g = font.glyphs[cur]; const cs = selContours(); (cs.length ? cs : g.c.map((_, i) => i)).forEach(ci => g.c[ci].reverse()); sel.clear(); }
+function delPts() { const g = font.glyphs[cur]; if (!sel.size) return toast('Select points first'); snap(); const by = {};
+  for (const k of sel) { const [ci, pi] = k.split(':').map(Number); (by[ci] = by[ci] || []).push(pi); }
+  Object.keys(by).map(Number).sort((a, b) => b - a).forEach(ci => { by[ci].sort((a, b) => b - a).forEach(pi => g.c[ci].splice(pi, 1)); if (g.c[ci].length < 3) g.c.splice(ci, 1); }); sel.clear(); changed(); }
+function copy() { const g = font.glyphs[cur]; const cs = selContours(); clip = JSON.stringify((cs.length ? cs.map(ci => g.c[ci]) : g.c)); toast('Copied ' + (cs.length || g.c.length) + ' contour(s)'); }
+function paste() { if (!clip) return toast('Nothing copied'); snap(); const g = font.glyphs[cur]; const add = JSON.parse(clip); sel.clear(); add.forEach(c => { g.c.push(c); c.forEach((p, pi) => sel.add((g.c.length - 1) + ':' + pi)); }); changed(); toast('Pasted'); }
+function go(d) { cur = (cur + d + font.glyphs.length) % font.glyphs.length; sel.clear(); pen = null; markCur(); refreshSide(); draw(); }
+
+// ------------------------------------------------------------ keyboard
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.altKey && e.shiftKey && e.code === 'KeyK') { e.preventDefault(); unlockRules(); return; }
+  const inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveProject(); return; }
+  if (mod && e.key.toLowerCase() === 'o') { e.preventDefault(); $('file').click(); return; }
+  if (mod && e.key.toLowerCase() === 'e') { e.preventDefault(); exportTTF(); return; }
+  if (inField) return;
+  if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+  if (showTab.cur !== 't-edit' || !font) return;
+  if (mod && e.key.toLowerCase() === 'a') { e.preventDefault(); font.glyphs[cur].c.forEach((c, ci) => c.forEach((p, pi) => sel.add(ci + ':' + pi))); draw(); refreshSide(); return; }
+  if (mod && e.key.toLowerCase() === 'c') { e.preventDefault(); copy(); return; }
+  if (mod && e.key.toLowerCase() === 'v') { e.preventDefault(); paste(); return; }
+  if (e.key === ' ') { space = true; ed.style.cursor = 'grab'; e.preventDefault(); return; }
+  if (e.key === 'Enter' && pen) { closePen(); return; }
+  if (e.key === 'Escape') { pen = null; drag = null; sel.clear(); draw(); refreshSide(); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); delPts(); return; }
+  if (e.key.startsWith('Arrow') && sel.size) { e.preventDefault(); const n = e.shiftKey ? 10 : 1, dx = e.key === 'ArrowLeft' ? -n : e.key === 'ArrowRight' ? n : 0, dy = e.key === 'ArrowUp' ? n : e.key === 'ArrowDown' ? -n : 0;
+    if (!e.repeat || !nudgeSnapped) { snap(); nudgeSnapped = true; } selPts().forEach(p => { p[0] += dx; p[1] += dy; }); changed(false); return; }
+  const k = e.key.toLowerCase(); if (k === 'v') setTool('sel'); else if (k === 'p') setTool('pen'); else if (k === 'f') fit(); else if (k === 't') $('e-toggle').click(); else if (k === 'h') $('e-fliph').click(); else if (e.key === '[') go(-1); else if (e.key === ']') go(1);
+});
+let nudgeSnapped = false;
+document.addEventListener('keyup', e => { if (e.key === ' ') { space = false; ed.style.cursor = tool === 'pan' ? 'grab' : 'crosshair'; } if (e.key.startsWith('Arrow')) { nudgeSnapped = false; drawCell(cur); } });
+
+// ------------------------------------------------------------ files
+function download(name, data, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+function fileBase() { return fullName(font.info).replace(/[^A-Za-z0-9 _.-]/g, '').replace(/ /g, ''); }
+function saveProject() { if (!font) return; download(fileBase() + '-fontkit-project.json', JSON.stringify({ fontkit: KIT_VERSION, font }, null, 1), 'application/json'); dirty = false; status(); toast('Project file saved'); }
+async function openFile(f) {
+  if (!f) return; if (dirty && await ask('<p>Open another font? Unsaved changes in this one will be lost (the browser copy is replaced).</p>', [['no', 'Cancel'], ['yes', 'Open', 1]]) !== 'yes') return;
+  const buf = await f.arrayBuffer();
+  try {
+    if (/\.json$/i.test(f.name)) { const j = JSON.parse(new TextDecoder().decode(buf)); if (!j.font || !j.font.glyphs) throw new Error('This is not a fontkit project file.'); font = j.font; }
+    else {
+      const r = parseTTF(buf); let v = licenseVerdict(r.licText, r.fsType);
+      if (v.ok === false) { await ask('<h3 style="margin-top:0">Not opened</h3><p>' + esc(v.why) + '</p><p style="color:var(--mut)">The kit is CC BY and only opens fonts under CC BY, CC0 or public domain, so nothing in it can undo that.</p>', [['ok', 'OK', 1]]); return; }
+      if (v.ok === null) { const a = await ask('<h3 style="margin-top:0">License not found in the font</h3><p>' + esc(f.name) + ' does not say its license. Open it only if its license file says one of these:</p>', [['no', 'Cancel'], ['cc0', 'CC0'], ['pd', 'Public domain'], ['ccby', 'CC BY 4.0', 1]]); if (!['cc0', 'pd', 'ccby'].includes(a)) return; v = { ok: true, src: a }; }
+      font = r.font;
+      if (v.src !== 'nitecorp') { font.info.base = 'Based on ' + r.srcFamily + (r.licText.trim() ? ' (' + r.licText.trim().slice(0, 160) + ')' : '') + ', ' + ({ cc0: 'CC0', pd: 'public domain', ccby: 'CC BY 4.0, credit kept' }[v.src]);
+        font.info.copyright = (v.src === 'ccby' ? (font.info.copyright ? font.info.copyright + '; modifications ' : '') : '') + 'Copyright (c) ' + new Date().getFullYear() + ' NiteCorp, LLC'; font.info.named = false; }
+    }
+  } catch (err) { await ask('<h3 style="margin-top:0">Could not open the file</h3><p>' + esc(err.message) + '</p>', [['ok', 'OK', 1]]); return; }
+  cur = Math.max(0, font.glyphs.findIndex(g => g.u.includes(65))); undoS = []; redoS = []; dirty = false; afterLoad(true); toast('Opened ' + fullName(font.info));
+}
+async function exportTTF() { if (!font) return; const ch = runChecks(font), fails = ch.filter(c => c.lvl === 'FAIL');
+  if (fails.length) { lastChecks = ch; const a = await ask('<h3 style="margin-top:0">Not exported</h3><p>' + fails.length + ' check(s) fail. The font is exported only when every check passes.</p>', [['ok', 'Close'], ['go', 'Show the checks', 1]]); if (a === 'go') showTab('t-checks'); return; }
+  const bytes = writeTTF(font); download(fileBase() + '.ttf', bytes, 'font/ttf'); toast('Exported ' + fileBase() + '.ttf (' + Math.round(bytes.length / 1024) + ' KB)' + (font.info.named ? '' : ' - working name')); }
+async function newProject() { if (dirty && await ask('<p>Start a new font? Unsaved changes in this one will be lost.</p>', [['no', 'Cancel'], ['yes', 'New font', 1]]) !== 'yes') return;
+  const n = await ask('<h3 style="margin-top:0">New font</h3><p>Working name:</p><input id="nf-name" value="WorkingName" style="width:100%">', [['no', 'Cancel'], ['yes', 'Create', 1]]); if (n !== 'yes') return;
+  const name = (document.getElementById('nf-name').value || 'WorkingName').trim(); if (NO_FONTS.some(b => name.toLowerCase().includes(b))) return toast('That name holds a font name NiteCorp does not use');
+  font = newFont(name); cur = 2; undoS = []; redoS = []; dirty = true; afterLoad(true); }
+function afterLoad(full) { buildGrid(); fillInfo(); if (full) showTab('t-glyphs'); else { refreshSide(); draw(); } save(); status(); if (showTab.cur === 't-edit') fitSoon(); }
+
+// ------------------------------------------------------------ spacing, info, checks
+function fillSpacing() { if (!font) return; $('s-gap').value = font.info.sb * 2; $('s-space').value = (font.glyphs.find(g => g.u.includes(32)) || {}).adv || font.info.space;
+  const tb = $('s-table').tBodies[0]; tb.innerHTML = '';
+  font.glyphs.forEach((g, i) => { const b = bounds(g); if (!b || g.name === '.notdef') return; const tr = document.createElement('tr'), l = b[0], r = g.adv - b[2], off = l !== font.info.sb || r !== font.info.sb;
+    tr.innerHTML = '<td><a href="#" data-i="' + i + '" style="color:var(--gold)">' + esc(glyphLabel(g)) + '</a></td><td class="' + (l !== font.info.sb ? 'FAIL' : '') + '">' + l + '</td><td class="' + (r !== font.info.sb ? 'FAIL' : '') + '">' + r + '</td><td>' + g.adv + '</td><td>' + (b[2] - b[0]) + '</td>'; tb.appendChild(tr); });
+  tb.querySelectorAll('a').forEach(a => a.onclick = ev => { ev.preventDefault(); cur = +a.dataset.i; sel.clear(); markCur(); showTab('t-edit'); }); }
+function bindSpacing() {
+  $('s-apply').onclick = () => { const gap = Math.round(+$('s-gap').value); if (!(gap >= 0) || gap % 2) return toast('Use an even number'); snap(); font.info.sb = gap / 2; let n = 0;
+    font.glyphs.forEach(g => { if (g.name !== '.notdef' && bounds(g)) { respace(font, g, font.info.sb); n++; } }); dirty = true; save(); buildGrid(); fillSpacing(); $('s-msg').textContent = n + ' glyphs now have a ' + gap + '-unit gap.'; };
+  $('s-setspace').onclick = () => { const g = font.glyphs.find(g => g.u.includes(32)); if (!g) return; snap(); g.adv = font.info.space = Math.round(+$('s-space').value); dirty = true; save(); toast('Word space set'); };
+}
+const INFO = { 'i-family': 'family', 'i-style': 'style', 'i-version': 'version', 'i-desc': 'desc', 'i-base': 'base', 'i-weight': 'weight', 'i-upm': 'upm', 'i-cap': 'cap', 'i-xh': 'xh', 'i-asc': 'asc', 'i-desc2': 'desc2', 'i-hasc': 'hasc', 'i-hdesc': 'hdesc', 'i-nsearch': 'nsearch', 'i-nresult': 'nresult' };
+function fillInfo() { if (!font) return; for (const [id, k] of Object.entries(INFO)) $(id).value = font.info[k]; $('i-named').checked = !!font.info.named; }
+function bindInfo() { for (const [id, k] of Object.entries(INFO)) $(id).onchange = e => { snap(); font.info[k] = e.target.type === 'number' ? Math.round(+e.target.value) : e.target.value.trim(); dirty = true; save(); status(); draw(); };
+  $('i-named').onchange = e => { snap(); font.info.named = e.target.checked; dirty = true; save(); }; }
+function doChecks() { if (!font) return; lastChecks = runChecks(font); const tb = $('c-table').tBodies[0]; tb.innerHTML = ''; const f = lastChecks.filter(c => c.lvl === 'FAIL').length;
+  $('c-sum').innerHTML = f ? '<span class="FAIL">' + f + ' fail</span>, ' + (lastChecks.length - f) + ' note' : '<span class="OK">Every check passes</span>' + (lastChecks.length ? ', ' + lastChecks.length + ' note' : '');
+  lastChecks.forEach(c => { const tr = document.createElement('tr'); tr.innerHTML = '<td class="' + c.lvl + '">' + c.lvl + '</td><td>' + c.rule + '</td><td>' + esc(c.glyph) + '</td><td>' + esc(c.msg) + '</td>';
+    if (c.glyph) { tr.style.cursor = 'pointer'; tr.onclick = () => { const i = font.glyphs.findIndex(g => glyphLabel(g) === c.glyph); if (i >= 0) { cur = i; sel.clear(); markCur(); showTab('t-edit'); } }; } tb.appendChild(tr); }); markBad(); }
+
+// ------------------------------------------------------------ preview and specimen
+function drawText(ctx, text, x, y, size, track, color) { const I = font.info, k = size / I.upm; ctx.fillStyle = color; let pen = x;
+  for (const ch of text) { const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))) || font.glyphs[0]; const px = pen; glyphPath(ctx, g, p => [px + p[0] * k, y - p[1] * k]); ctx.fill('nonzero'); pen += g.adv * k + track * k; } return pen - x; }
+function textW(text, size, track) { const k = size / font.info.upm; let w = 0; for (const ch of text) { const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))) || font.glyphs[0]; w += (g.adv + track) * k; } return w - track * k; }
+const THEMES = { navy: ['#0b1628', '#d4af37'], light: ['#ffffff', '#111111'], dark: ['#000000', '#ffffff'] };
+function drawPreview() { if (!font) return; const cv = $('pv'), w = cv.clientWidth; cv.width = w * (window.devicePixelRatio || 1); cv.height = 420 * (window.devicePixelRatio || 1);
+  const ctx = cv.getContext('2d'); ctx.setTransform(cv.width / w, 0, 0, cv.width / w, 0, 0); const [bg, fg] = THEMES[$('p-theme').value]; ctx.fillStyle = bg; ctx.fillRect(0, 0, w, 420);
+  const size = +$('p-size').value, tr = +$('p-track').value, lines = null; let y = 30 + size * font.info.hasc / font.info.upm;
+  for (const l of [$('p-text').value, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz 0123456789']) { drawText(ctx, l, 20, y, l === $('p-text').value ? size : Math.min(size, 60), tr, fg); y += (l === $('p-text').value ? size : Math.min(size, 60)) * 1.3; } }
+function specimen() { const W = 2400, H = 1800, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d'), NAVY = '#0b1628', GOLD = '#d4af37', PALE = '#e2d6b4';
+  ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = GOLD; ctx.lineWidth = 4; ctx.strokeRect(40, 40, W - 80, H - 80); ctx.lineWidth = 1; ctx.strokeRect(56, 56, W - 112, H - 112);
+  const line = (t, y, sz, col, tr = 0) => { while (textW(t, sz, tr) > W - 200 && sz > 20) sz -= 4; drawText(ctx, t, (W - textW(t, sz, tr)) / 2, y + sz * .8, sz, tr, col); };
+  const I = font.info; line(I.family.toUpperCase(), 110, 230, GOLD, 60); ctx.fillStyle = GOLD; ctx.fillRect(300, 440, W - 600, 3);
+  line(fullName(I).toUpperCase() + (I.named ? '' : ' (WORKING NAME)') + '  ' + I.version, 475, 62, PALE, 160);
+  line('ABCDEFGHIJKLM', 610, 150, PALE, 26); line('NOPQRSTUVWXYZ', 790, 150, PALE, 26); line('abcdefghijklmnopqrstuvwxyz', 980, 112, PALE, 18); line('0123456789  &  @  $  %  #', 1135, 124, PALE, 16);
+  line('. , : ; ! ?  ( ) [ ]  - / \\  + = *', 1300, 84, PALE, 0); ctx.fillRect(300, 1590, W - 600, 3); line('PRODUCT OF NITECORP, LLC', 1620, 56, GOLD, 180); line('Licensed CC BY 4.0  Attribution: NiteCorp, LLC', 1695, 40, PALE, 40);
+  cv.toBlob(b => download(fileBase() + '-specimen.png', b, 'image/png')); toast('Specimen saved'); }
+
+// ------------------------------------------------------------ locked rules (hidden: Ctrl+Alt+Shift+K)
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), tob64 = a => btoa(String.fromCharCode(...a));
+async function keyFrom(pass, salt, iter) { const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+async function unlockRules() { if (!crypto.subtle) return toast('This browser cannot unlock the rules here');
+  const a = await ask('<p>Password</p><input type="password" id="rk" style="width:100%" autocomplete="off">', [['no', 'Cancel'], ['yes', 'Unlock', 1]]); if (a !== 'yes') return;
+  const pass = document.getElementById('rk').value; const L = RULES_LOCK;
+  try { const key = await keyFrom(pass, b64(L.salt), L.iter); const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(L.iv) }, key, b64(L.ct)); rulesText = new TextDecoder().decode(pt); rulesKey = pass; }
+  catch (e) { toast('Wrong password'); return; }
+  buildTabs(); $('r-list').innerHTML = rulesText.split('\n').filter(Boolean).map(l => '<p style="margin:4px 0">' + esc(l) + '</p>').join(''); $('r-edit').value = rulesText; showTab('t-rules'); }
+async function sealRules() { if (rulesKey === null) return; const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = RULES_LOCK.iter;
+  const key = await keyFrom(rulesKey, salt, iter); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode($('r-edit').value)));
+  download('rules.lock', JSON.stringify({ v: 1, kdf: 'PBKDF2-SHA256', iter, salt: tob64(salt), iv: tob64(iv), ct: tob64(ct) }), 'application/json'); toast('rules.lock saved: put it in the kit folder and in this file'); }
+function lockRules() { rulesText = null; rulesKey = null; $('r-list').innerHTML = ''; $('r-edit').value = ''; buildTabs(); showTab('t-glyphs'); }
+
+// ------------------------------------------------------------ start
+function init() {
+  buildTabs(); bindSide(); bindSpacing(); bindInfo();
+  $('b-new').onclick = newProject; $('b-open').onclick = () => $('file').click(); $('file').onchange = e => { openFile(e.target.files[0]); e.target.value = ''; };
+  $('b-save').onclick = saveProject; $('b-export').onclick = exportTTF; $('b-undo').onclick = undo; $('b-redo').onclick = redo;
+  $('g-find').oninput = filterGrid; $('c-run').onclick = doChecks; $('r-seal').onclick = sealRules; $('r-lock').onclick = lockRules;
+  $('g-add').onclick = async () => { const a = await ask('<p>Character to add (type it, or U+0041):</p><input id="ga" style="width:100%">', [['no', 'Cancel'], ['yes', 'Add', 1]]); if (a !== 'yes') return;
+    let v = document.getElementById('ga').value.trim(); const cp = /^u\+[0-9a-f]+$/i.test(v) ? parseInt(v.slice(2), 16) : v.codePointAt(0); if (!cp) return;
+    if (font.glyphs.some(g => g.u.includes(cp))) return toast('That character is already in the font'); snap();
+    font.glyphs.push({ u: [cp], name: 'uni' + cp.toString(16).toUpperCase().padStart(4, '0'), adv: font.info.sb * 2, c: [] }); cur = font.glyphs.length - 1; dirty = true; buildGrid(); save(); showTab('t-edit'); };
+  $('g-del').onclick = async () => { const g = font.glyphs[cur]; if (g.name === '.notdef') return toast('.notdef stays'); if (await ask('<p>Delete the glyph "' + esc(glyphLabel(g)) + '"?</p>', [['no', 'Cancel'], ['yes', 'Delete', 1]]) !== 'yes') return;
+    snap(); font.glyphs.splice(cur, 1); cur = Math.max(0, cur - 1); dirty = true; buildGrid(); save(); };
+  $('g-dup').onclick = async () => { const a = await ask('<p>Copy every shape from which character into "' + esc(glyphLabel(font.glyphs[cur])) + '"?</p><input id="gd" style="width:100%">', [['no', 'Cancel'], ['yes', 'Copy', 1]]); if (a !== 'yes') return;
+    const ch = document.getElementById('gd').value; const src = font.glyphs.find(g => g.u.includes((ch || ' ').codePointAt(0))); if (!src) return toast('Not found'); snap(); const g = font.glyphs[cur];
+    g.c = JSON.parse(JSON.stringify(src.c)); g.adv = src.adv; dirty = true; drawCell(cur); save(); toast('Copied from ' + ch); };
+  ['p-text', 'p-size', 'p-track', 'p-theme'].forEach(id => $(id).oninput = drawPreview); $('p-spec').onclick = specimen;
+  $('p-png').onclick = () => $('pv').toBlob(b => download(fileBase() + '-preview.png', b, 'image/png'));
+  window.addEventListener('resize', () => { if (showTab.cur === 't-edit') sizeEd(); if (showTab.cur === 't-preview') drawPreview(); });
+  window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+  document.addEventListener('dragover', e => { e.preventDefault(); $('drop').style.display = 'flex'; });
+  $('drop').addEventListener('dragleave', () => $('drop').style.display = 'none');
+  document.addEventListener('drop', e => { e.preventDefault(); $('drop').style.display = 'none'; openFile(e.dataTransfer.files[0]); });
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { }
+  if (saved && saved.font) { font = saved.font; cur = saved.cur || 0; toast('Picked up where you left off'); } else { font = newFont('WorkingName'); cur = 2; }
+  buildGrid(); fillInfo(); showTab('t-glyphs'); status();
+}
+init();
+
+</script>
+</body>
+</html>
