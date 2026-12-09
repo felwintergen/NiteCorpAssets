@@ -10,7 +10,3 @@ Licenses may vary, but everything is free of charge. No payment is expected for 
 This info is subject to change and may change in the future.
 
 © 2026 NiteCorp, LLC. All rights reserved.
-
-## Contents
-
-- [fontkit](fontkit/): nc-fontkit, a command-line kit to create, edit and work with fonts. CC BY 4.0, attribution NiteCorp, LLC. First font: Valorious.
