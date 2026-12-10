@@ -35,6 +35,10 @@ section.show{display:block}
 #side h3:first-child{margin-top:0}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
 .row label{color:var(--mut);min-width:64px}
+.bar{display:inline-flex;gap:3px;flex-wrap:wrap;align-items:center}
+.bar button{padding:2px 7px;font-size:12px;border-radius:5px}
+.bar button.on{border-color:var(--gold);color:var(--gold)}
+.setbar{margin:6px 0}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
 .cell{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px;text-align:center;cursor:pointer}
 .cell:hover,.cell.cur{border-color:var(--gold)}
@@ -71,6 +75,8 @@ dialog::backdrop{background:#000a}
 <main>
 <section id="t-glyphs">
   <div class="row"><input id="g-find" placeholder="Find a character" style="width:160px"><button id="g-add">Add glyph</button><button id="g-dup">Copy shape from...</button><button id="g-del">Delete glyph</button><span id="g-count" style="color:var(--mut)"></span></div>
+  <div class="row setbar"><label>Show</label><span class="bar" id="g-sets"></span></div>
+  <div class="row"><button id="g-addset" class="pri" style="display:none"></button><span id="g-setinfo" style="color:var(--mut)"></span></div>
   <div id="grid"></div>
 </section>
 <section id="t-edit">
@@ -79,14 +85,17 @@ dialog::backdrop{background:#000a}
     <h3>Glyph</h3>
     <div class="row"><button id="e-prev" title="Previous glyph ([)">&lsaquo; Prev</button><b id="e-name" style="flex:1;text-align:center"></b><button id="e-next" title="Next glyph (])">Next &rsaquo;</button></div>
     <div class="row"><label>Advance</label><input type="number" id="e-adv"></div>
-    <div class="row"><label>Left gap</label><input type="number" id="e-lsb"><label style="min-width:0">Right</label><input type="number" id="e-rsb" style="width:70px"></div>
+    <div class="row"><label>Left gap</label><input type="number" id="e-lsb"></div>
+    <div class="row"><label>Right gap</label><input type="number" id="e-rsb"></div>
     <h3>Tool</h3>
     <div class="row"><button id="tool-sel" class="on" title="Select and move points (V)">Select</button><button id="tool-pen" title="Draw a new contour: click points, Enter to close (P)">Pen</button><button id="tool-pan" title="Drag the view (hold Space)">Pan</button></div>
     <h3>Point</h3>
-    <div class="row"><label>X</label><input type="number" id="e-x"><label style="min-width:0">Y</label><input type="number" id="e-y" style="width:70px"></div>
+    <div class="row"><label>X</label><input type="number" id="e-x"></div>
+    <div class="row"><label>Y</label><input type="number" id="e-y"></div>
     <div class="row"><button id="e-toggle" title="Corner or curve point (T)">Corner / curve</button><button id="e-delpt" title="Delete selected points (Delete)">Delete</button></div>
     <h3>Shape</h3>
     <div class="row"><button id="e-fliph" title="Flip left-right (H)">Flip H</button><button id="e-flipv" title="Flip top-bottom">Flip V</button><button id="e-rev" title="Reverse the contour direction">Reverse</button></div>
+    <div class="row"><label>Z (rotate)</label><input type="number" id="e-rot" value="0" style="width:70px"><button id="e-dorot" title="Rotate the selected points, or the whole glyph, about their middle (degrees; plus turns left)">Apply</button></div>
     <div class="row"><label>Scale %</label><input type="number" id="e-scale" value="100"><button id="e-doscale">Apply</button></div>
     <div class="row"><button id="e-lines" title="Move and scale the glyph so it sits exactly on its bottom and top lines">Sit on its lines</button><button id="e-delc" title="Delete the selected contour">Delete contour</button></div>
     <div class="row"><button id="e-copy" title="Ctrl+C">Copy</button><button id="e-paste" title="Ctrl+V">Paste</button><button id="e-fit" title="Fit the glyph in view (F)">Fit view</button></div>
@@ -99,6 +108,26 @@ dialog::backdrop{background:#000a}
     <div class="row"><label>Gap</label><input type="number" id="s-gap"> <span style="color:var(--mut)">units between every pair of glyphs</span><button id="s-apply" class="pri">Apply to every glyph</button></div>
     <div class="row"><label>Word space</label><input type="number" id="s-space"><button id="s-setspace">Set</button></div>
     <div id="s-msg" style="color:var(--mut)"></div></div>
+  <div class="cardbox"><h2>Change the glyphs you choose</h2>
+    <div class="row"><label>Glyphs</label><input id="k-glyphs" placeholder="Type them, e.g. AVTWYLo" style="width:260px"><label style="min-width:0"><input type="checkbox" id="k-every"> All glyphs</label></div>
+    <div class="row"><label>Add a set</label><span class="bar" id="k-sets"></span></div>
+    <h3>Line up</h3>
+    <div class="row"><label>Bottom</label><select id="k-lo"><option value="">Its own line</option><option value="base">Baseline</option><option value="xh">x-height</option><option value="cap">Cap height</option><option value="asc">Ascender</option><option value="desc">Descender</option><option value="none">Leave</option></select>
+</div>
+    <div class="row"><label>Top</label><select id="k-hi"><option value="">Its own line</option><option value="base">Baseline</option><option value="xh">x-height</option><option value="cap">Cap height</option><option value="asc">Ascender</option><option value="desc">Descender</option><option value="none">Leave</option></select>
+      <button id="k-lineup" class="pri" title="Stretch each glyph up or down so its bottom and top sit exactly on the lines; widths and gaps stay">Line up</button></div>
+    <h3>Move, rotate, scale</h3>
+    <div class="row"><label>X</label><input type="number" id="k-dx" value="0" style="width:80px"><span style="color:var(--mut)">units, plus moves right</span></div>
+    <div class="row"><label>Y</label><input type="number" id="k-dy" value="0" style="width:80px"><span style="color:var(--mut)">units, plus moves up</span></div>
+    <div class="row"><label>Z</label><input type="number" id="k-rot" value="0" style="width:80px"><span style="color:var(--mut)">degrees, plus turns left</span></div>
+    <div class="row"><label>Scale %</label><input type="number" id="k-scale" value="100" style="width:80px"></div>
+    <div class="row"><label style="min-width:0"><input type="checkbox" id="k-keepgap" checked> Keep the standard gap after rotate or scale</label><button id="k-xform" class="pri">Apply</button></div>
+    <h3>Kerning</h3>
+    <div class="row"><label>Strength %</label><input type="number" id="k-str" value="100" style="width:80px"><button id="k-auto" class="pri" title="Kern every pair among these glyphs so each pair looks as far apart as H H">Auto-kern pairs</button></div>
+    <div class="row"><label>Kerning</label><input type="number" id="k-val" value="0" style="width:80px"><button id="k-set" title="Give every pair among these glyphs this kerning (units; minus pulls closer)">Set for every pair</button><button id="k-clear">Clear their kerning</button></div>
+    <div class="row"><label>Pair</label><input id="k-pair" placeholder="e.g. AV" style="width:70px"><input type="number" id="k-pval" value="0" style="width:80px"><button id="k-pset">Set pair</button></div>
+    <div id="k-msg" style="color:var(--mut)"></div>
+    <details><summary>Kerning pairs</summary><table id="k-table"><thead><tr><th>Pair</th><th>Kern</th><th></th></tr></thead><tbody></tbody></table></details></div>
   <table id="s-table"><thead><tr><th>Glyph</th><th>Left gap</th><th>Right gap</th><th>Advance</th><th>Width</th></tr></thead><tbody></tbody></table>
 </section>
 <section id="t-preview">
@@ -139,6 +168,7 @@ dialog::backdrop{background:#000a}
   Pen: click to place points, <kbd>Enter</kbd> or double-click to close, <kbd>Esc</kbd> to cancel.<br>
   <kbd>[</kbd> <kbd>]</kbd> previous / next glyph &nbsp; <kbd>Ctrl</kbd>+<kbd>A</kbd> select all &nbsp; <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd> copy / paste shapes<br>
   <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo &nbsp; <kbd>Ctrl</kbd>+<kbd>Y</kbd> redo &nbsp; <kbd>Ctrl</kbd>+<kbd>S</kbd> save project &nbsp; <kbd>Ctrl</kbd>+<kbd>O</kbd> open &nbsp; <kbd>Ctrl</kbd>+<kbd>E</kbd> export</p></div>
+  <div class="cardbox"><h2>Changing many glyphs at once</h2><p>On the Spacing tab, type the glyphs you want, or tick <b>All glyphs</b>; every option there works on those glyphs. <b>X</b> and <b>Y</b> move them in units, <b>Z</b> rotates each about its middle (degrees), <b>Scale %</b> sizes each about its middle (the standard gap is kept unless you untick it). <b>Set for every pair</b> gives every pair among them one kerning value; <b>Set pair</b> sets one pair (e.g. AV). Kerning is saved in the .ttf as a kern table and a GPOS kern feature. Every number can be typed or picked from the buttons beside it. The Glyphs tab's <b>Show</b> bar lists every standard world keyboard set and every emoji; <b>Add the missing</b> puts empty glyphs in the font for you to draw. <b>Line up</b> stretches each one up or down so its bottom and top sit exactly on their lines (its own lines, or the ones you pick); widths and gaps stay. <b>Auto-kern pairs</b> measures every pair among those glyphs and kerns it so it looks as far apart as H H; Strength scales the result. Kerning is saved in the project, shown in Preview and written to the exported .ttf (kern table). Both can be undone.</p></div>
   <div class="cardbox"><h2>Checks</h2><p>The Checks tab tests the font against the kit's rules: every glyph on its lines, the same gap everywhere, clean outlines, embedding, license and name. Export is held back while any check fails.</p></div>
 </section>
 <section id="t-rules"><div class="cardbox" style="max-width:none"><h2>Rules (unlocked)</h2><div id="r-list"></div><h3 class="h3">Edit and seal</h3><textarea id="r-edit" style="width:100%;height:240px;font:12px ui-monospace,monospace"></textarea><div class="row"><button id="r-seal">Seal and save rules.lock</button><button id="r-lock">Lock again</button></div></div></section>
@@ -148,14 +178,25 @@ dialog::backdrop{background:#000a}
 <dialog id="dlg"><form method="dialog"><div id="dlg-body"></div><div class="row" style="justify-content:flex-end;margin-top:12px" id="dlg-btns"></div></form></dialog>
 <script>
 const RULES_LOCK = {"v": 1, "kdf": "PBKDF2-SHA256", "iter": 310000, "salt": "N8mPD7gSjnVXEwC/vTEmIA==", "iv": "WzNKmlB709sS78Fp", "ct": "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"};
+const CHARSETS = {"unicode":"17.0","sets":[{"id":"latin","name":"Latin","about":"English, Western, Central and Eastern European, Turkish, Baltic, Nordic, African and American Latin keyboards","count":336,"ranges":[[32,126],[160,383],[399,399],[402,402],[536,539],[601,601],[700,700],[710,711],[728,733],[7838,7838]]},{"id":"vietnamese","name":"Vietnamese","about":"Vietnamese keyboard","count":100,"ranges":[[416,417],[431,432],[768,769],[771,771],[777,777],[803,803],[7840,7929],[8363,8363]]},{"id":"symbols","name":"Punctuation and symbols","about":"Dashes, quotes, bullets, currency signs and keyboard symbols","count":94,"ranges":[[8208,8231],[8240,8250],[8252,8252],[8260,8260],[8265,8265],[8352,8384],[8451,8451],[8457,8457],[8470,8470],[8482,8482],[8592,8597],[8706,8706],[8710,8710],[8719,8719],[8721,8722],[8730,8730],[8734,8734],[8747,8747],[8776,8776],[8800,8800],[8804,8805],[9674,9674]]},{"id":"greek","name":"Greek","about":"Greek keyboard","count":72,"ranges":[[900,906],[908,908],[910,929],[931,974]]},{"id":"cyrillic","name":"Cyrillic","about":"Russian, Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian, Kazakh and other Cyrillic keyboards","count":256,"ranges":[[1024,1279]]},{"id":"armenian","name":"Armenian","about":"Armenian keyboard","count":91,"ranges":[[1329,1366],[1369,1418],[1421,1423]]},{"id":"georgian","name":"Georgian","about":"Georgian keyboard","count":48,"ranges":[[4304,4351]]},{"id":"hebrew","name":"Hebrew","about":"Hebrew keyboard (letters, vowel points, punctuation)","count":58,"ranges":[[1456,1479],[1488,1514],[1519,1524],[8362,8362]]},{"id":"arabic","name":"Arabic","about":"Arabic, Persian and Urdu keyboards (letters, marks, digits, joined forms)","count":396,"ranges":[[1536,1791],[65136,65140],[65142,65276]]},{"id":"devanagari","name":"Devanagari","about":"Hindi, Marathi and Nepali keyboards","count":129,"ranges":[[2304,2431],[8377,8377]]},{"id":"bengali","name":"Bengali","about":"Bengali keyboard","count":96,"ranges":[[2432,2435],[2437,2444],[2447,2448],[2451,2472],[2474,2480],[2482,2482],[2486,2489],[2492,2500],[2503,2504],[2507,2510],[2519,2519],[2524,2525],[2527,2531],[2534,2558]]},{"id":"tamil","name":"Tamil","about":"Tamil keyboard","count":72,"ranges":[[2946,2947],[2949,2954],[2958,2960],[2962,2965],[2969,2970],[2972,2972],[2974,2975],[2979,2980],[2984,2986],[2990,3001],[3006,3010],[3014,3016],[3018,3021],[3024,3024],[3031,3031],[3046,3066]]},{"id":"thai","name":"Thai","about":"Thai keyboard","count":87,"ranges":[[3585,3642],[3647,3675]]},{"id":"korean","name":"Korean letters","about":"Korean keyboard letters (jamo)","count":94,"ranges":[[12593,12686]]},{"id":"japanese","name":"Japanese kana","about":"Japanese keyboard kana, punctuation and full-width forms","count":412,"ranges":[[12288,12351],[12353,12438],[12441,12543],[65281,65439]]},{"id":"emoji","name":"Emoji","about":"Every emoji character, with skin tones, flag letters, keycap and joiner marks","count":1525,"ranges":[[169,169],[174,174],[8205,8205],[8252,8252],[8265,8265],[8419,8419],[8482,8482],[8505,8505],[8596,8601],[8617,8618],[8986,8987],[9000,9000],[9167,9167],[9193,9203],[9208,9210],[9410,9410],[9642,9643],[9654,9654],[9664,9664],[9723,9726],[9728,9732],[9742,9742],[9745,9745],[9748,9749],[9752,9752],[9757,9757],[9760,9760],[9762,9763],[9766,9766],[9770,9770],[9774,9775],[9784,9786],[9792,9792],[9794,9794],[9800,9811],[9823,9824],[9827,9827],[9829,9830],[9832,9832],[9851,9851],[9854,9855],[9874,9879],[9881,9881],[9883,9884],[9888,9889],[9895,9895],[9898,9899],[9904,9905],[9917,9918],[9924,9925],[9928,9928],[9934,9935],[9937,9937],[9939,9940],[9961,9962],[9968,9973],[9975,9978],[9981,9981],[9986,9986],[9989,9989],[9992,9997],[9999,9999],[10002,10002],[10004,10004],[10006,10006],[10013,10013],[10017,10017],[10024,10024],[10035,10036],[10052,10052],[10055,10055],[10060,10060],[10062,10062],[10067,10069],[10071,10071],[10083,10084],[10133,10135],[10145,10145],[10160,10160],[10175,10175],[10548,10549],[11013,11015],[11035,11036],[11088,11088],[11093,11093],[12336,12336],[12349,12349],[12951,12951],[12953,12953],[65039,65039],[126980,126980],[127183,127183],[127344,127345],[127358,127359],[127374,127374],[127377,127386],[127462,127487],[127489,127490],[127514,127514],[127535,127535],[127538,127546],[127568,127569],[127744,127777],[127780,127891],[127894,127895],[127897,127899],[127902,127984],[127987,127989],[127991,128253],[128255,128317],[128329,128334],[128336,128359],[128367,128368],[128371,128378],[128391,128391],[128394,128397],[128400,128400],[128405,128406],[128420,128421],[128424,128424],[128433,128434],[128444,128444],[128450,128452],[128465,128467],[128476,128478],[128481,128481],[128483,128483],[128488,128488],[128495,128495],[128499,128499],[128506,128591],[128640,128709],[128715,128722],[128725,128728],[128732,128741],[128745,128745],[128747,128748],[128752,128752],[128755,128764],[128992,129003],[129008,129008],[129292,129338],[129340,129349],[129351,129535],[129648,129660],[129664,129674],[129678,129734],[129736,129736],[129741,129756],[129759,129770],[129775,129784],[917536,917631]]}]};
 'use strict';
-const KIT_VERSION = '2.0.0';
+const KIT_VERSION = '2.3.0';
 const CC_URL = 'https://creativecommons.org/licenses/by/4.0/';
 const CC_TEXT = 'This Font Software is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0). Attribution: NiteCorp, LLC.';
 const KEPT_OUT = ['open font license', 'sil ofl', 'ofl', 'gust', 'freeware', 'cc by-sa', 'by-sa', 'sharealike', 'share alike', 'cc by-nd', 'by-nd', 'cc by-nc', 'by-nc', 'gpl', 'apache', '1001fonts', 'all rights reserved', 'eula', 'personal use'];
 const NO_FONTS = ['dejavu', 'bitstream', 'mangabey', 'wkwk', 'national first font', 'essai', 'aiozbrush', 'freedom', 'novedosa stick', 'really free', 'comic sans'];
 const LINES = [['ABCDEFGHIJKLMNOPRSTUVWXYZ0123456789!?&%#©®', 'base', 'cap'], ['Q', null, 'cap'], ['acemnorsuvwxz', 'base', 'xh'],
   ['bdfhkli', 'base', 'asc'], ['gpqy', 'desc', 'xh'], ['j', 'desc', 'asc'], ['t', 'base', null]];
+// Character sets: the standard world keyboards plus every emoji (app/charsets.json, made by fktool/make_charsets.js).
+const CSETS = (typeof CHARSETS !== 'undefined') ? CHARSETS : require('./charsets.json');
+function setChars(ids) { const want = ids === 'keyboards' ? CSETS.sets.filter(s => s.id !== 'emoji').map(s => s.id) : ids === 'all' ? CSETS.sets.map(s => s.id) : [].concat(ids);
+  const out = new Set(); for (const s of CSETS.sets) if (want.includes(s.id)) for (const [a, b] of s.ranges) for (let c = a; c <= b; c++) out.add(c); return [...out].sort((a, b) => a - b); }
+function glyphNameFor(cp) { return cp > 0xFFFF ? 'u' + cp.toString(16).toUpperCase() : 'uni' + cp.toString(16).toUpperCase().padStart(4, '0'); }
+// Add an empty glyph for every character of the sets that the font does not have yet. Returns how many were added.
+function addSet(font, ids) { const have = new Set(); for (const g of font.glyphs) for (const u of g.u) have.add(u); let n = 0;
+  for (const cp of setChars(ids)) if (!have.has(cp)) { const ws = cp === 0x20 || cp === 0xA0 || cp === 0x3000; font.glyphs.push({ u: [cp], name: cp === 0x20 ? 'space' : glyphNameFor(cp), adv: ws ? (cp === 0x3000 ? font.info.upm : Math.round(font.info.upm / 4)) : font.info.sb * 2, c: [] }); n++; }
+  return n; }
+function coverage(font, id) { const have = new Set(); for (const g of font.glyphs) if (g.u.length) for (const u of g.u) have.add(u); const all = setChars(id); return [all.filter(c => have.has(c)).length, all.length]; }
 const BASIC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?\'"()-/&';
 
 // ------------------------------------------------------------ binary
@@ -268,9 +309,10 @@ function parseTTF(buf) {
   let fsType = 0, cap = 0, xh = 0, weight = 400;
   if (T['OS/2']) { q = at('OS/2'); const ov = q.u16(); q.i16(); weight = q.u16(); q.u16(); fsType = q.u16(); if (ov >= 2 && T['OS/2'][1] >= 90) { q.p = T['OS/2'][0] + 86; xh = q.i16(); cap = q.i16(); } }
   const byG = {}; for (const c of Object.keys(map)) (byG[map[c]] = byG[map[c]] || []).push(+c);
-  const glyphs = [];
+  const glyphs = [], nameOf = {};
   for (let i = 0; i < ng; i++) { const u = (byG[i] || []).sort((a, b) => a - b); const c = glyph(i);
     if (i && !u.length && !c.length) continue;
+    nameOf[i] = i === 0 ? '.notdef' : u.length ? (u[0] === 32 ? 'space' : 'uni' + u[0].toString(16).toUpperCase().padStart(4, '0')) : 'glyph' + i;
     glyphs.push({ u, name: i === 0 ? '.notdef' : u.length ? (u[0] === 32 ? 'space' : 'uni' + u[0].toString(16).toUpperCase().padStart(4, '0')) : 'glyph' + i, adv: adv[i], c: c.map(cc => cc.map(p => p.slice())) }); }
   const find = ch => glyphs.find(g => g.u.includes(ch.codePointAt(0))); const top = ch => { const g = find(ch), b = g && bounds(g); return b ? b[3] : 0; }; const bot = ch => { const g = find(ch), b = g && bounds(g); return b ? b[1] : 0; };
   const family = nm[16] || nm[1] || 'Untitled', style = nm[17] || (nm[16] ? nm[2] : 'Regular') || 'Regular';
@@ -278,7 +320,12 @@ function parseTTF(buf) {
   const info = { family: nm[16] ? family : family.replace(new RegExp(' ' + style + '$'), ''), style, version: ((nm[5] || '').match(/(\d+\.\d+)/) || [0, '1.000'])[1], desc: nm[10] || '', base: '', upm,
     cap: cap || top('H') || Math.round(upm * .7), xh: xh || top('x') || Math.round(upm * .5), asc: top('l') || top('b') || Math.round(upm * .74), desc2: bot('p') || -Math.round(upm * .21), hasc, hdesc, weight,
     sb: hb ? hb[0] : 40, space: (find(' ') || { adv: Math.round(upm / 4) }).adv, nsearch: '', nresult: '', named: false, copyright: nm[0] || '' };
-  return { font: { info, glyphs }, licText: [nm[0], nm[13], nm[14]].join(' '), fsType, srcFamily: family };
+  const kern = {};  // legacy 'kern' table, format 0 pairs only
+  if (T.kern) { try { q = at('kern'); q.u16(); const nk = q.u16();
+    for (let t = 0; t < nk; t++) { const st = q.p; q.u16(); const len = q.u16(), cov = q.u16();
+      if ((cov >> 8) === 0 && (cov & 1)) { const np = q.u16(); q.p += 6; for (let k = 0; k < np; k++) { const L = q.u16(), R = q.u16(), v = q.i16(); if (nameOf[L] && nameOf[R] && v) kern[nameOf[L] + ',' + nameOf[R]] = v; } }
+      q.p = st + len; } } catch (e) { } }
+  return { font: { info, glyphs, kern }, licText: [nm[0], nm[13], nm[14]].join(' '), fsType, srcFamily: family };
 }
 
 // ------------------------------------------------------------ write .ttf
@@ -294,6 +341,32 @@ function encodeGlyph(g) {
   w.bytes(fl).bytes(xs.a).bytes(ys.a); while (w.length % 4) w.u8(0); return w.a;
 }
 function fullName(i) { return i.style && i.style !== 'Regular' ? i.family + ' ' + i.style : i.family; }
+// GPOS 'kern' feature (DFLT and latn), pair adjustment format 1; same pairs as the kern table, no pair limit.
+function gposKern(kp) {
+  const by = new Map(); for (const [a, b, v] of kp) { if (!by.has(a)) by.set(a, []); by.get(a).push([b, v]); }
+  const firsts = [...by.keys()].sort((x, y) => x - y), subs = []; let cur = [], size = 10;
+  const flush = () => { if (!cur.length) return; const w = new Wr(), n = cur.length, cov = 10 + 2 * n; let off = cov + 4 + 2 * n;
+    w.u16(1).u16(cov).u16(4).u16(0).u16(n); for (const a of cur) { w.u16(off); off += 2 + 4 * by.get(a).length; }
+    w.u16(1).u16(n); for (const a of cur) w.u16(a); for (const a of cur) { const ps = by.get(a); w.u16(ps.length); for (const [b, v] of ps) w.u16(b).i16(v); }
+    subs.push(w.a); cur = []; size = 10; };
+  for (const a of firsts) { const add = 6 + 4 * by.get(a).length; if (size + add > 60000) flush(); cur.push(a); size += add; } flush();
+  const big = 6 + 2 * subs.length + subs.reduce((t, x) => t + x.length, 0) > 65535, lk = new Wr();
+  lk.u16(big ? 9 : 2).u16(0).u16(subs.length); let o = 6 + 2 * subs.length;
+  if (big) { for (const x of subs) { lk.u16(o); o += 8; } let o2 = o; subs.forEach((x, k) => { lk.u16(1).u16(2).u32(o2 - (6 + 2 * subs.length + 8 * k)); o2 += x.length; }); }
+  else for (const x of subs) { lk.u16(o); o += x.length; }
+  for (const x of subs) lk.bytes(x);
+  const w = new Wr(); // header 10, ScriptList at 10 (2 scripts), FeatureList, LookupList
+  const sl = new Wr(); sl.u16(2).tag('DFLT').u16(14).tag('latn').u16(26); for (let k = 0; k < 2; k++) sl.u16(4).u16(0).u16(0).u16(0xFFFF).u16(1).u16(0);
+  const fl = new Wr(); fl.u16(1).tag('kern').u16(8).u16(0).u16(1).u16(0);
+  const ll = new Wr(); ll.u16(1).u16(4).bytes(lk.a);
+  w.u32(0x00010000).u16(10).u16(10 + sl.length).u16(10 + sl.length + fl.length).bytes(sl.a).bytes(fl.a).bytes(ll.a); return w.a;
+}
+// OS/2 Unicode range bits for the scripts the font holds.
+function unicodeRanges(codes) { const R = [[0, 0x20, 0x7E], [1, 0x80, 0xFF], [2, 0x100, 0x17F], [3, 0x180, 0x24F], [6, 0x300, 0x36F], [7, 0x370, 0x3FF], [9, 0x400, 0x52F], [10, 0x530, 0x58F], [11, 0x590, 0x5FF], [13, 0x600, 0x6FF],
+  [15, 0x900, 0x97F], [16, 0x980, 0x9FF], [20, 0xB80, 0xBFF], [24, 0xE00, 0xE7F], [26, 0x10A0, 0x10FF], [29, 0x1E00, 0x1EFF], [31, 0x2000, 0x206F], [33, 0x20A0, 0x20CF], [35, 0x2100, 0x214F], [36, 0x2190, 0x21FF],
+  [37, 0x2200, 0x22FF], [38, 0x2300, 0x23FF], [45, 0x2500, 0x257F], [46, 0x25A0, 0x25FF], [46, 0x2600, 0x26FF], [47, 0x2700, 0x27BF], [48, 0x3000, 0x303F], [49, 0x3040, 0x309F], [50, 0x30A0, 0x30FF], [52, 0x3130, 0x318F],
+  [56, 0xAC00, 0xD7AF], [57, 0x10000, 0x10FFFF], [67, 0xFE70, 0xFEFF], [68, 0xFF00, 0xFFEF]];
+  const u = [0, 0, 0, 0]; for (const c of codes) for (const [bit, a, b] of R) if (c >= a && c <= b) u[bit >> 5] |= (1 << (bit & 31)); return u.map(x => x >>> 0); }
 function writeTTF(font) {
   const I = font.info; let gl = font.glyphs.slice(); const nd = gl.findIndex(g => g.name === '.notdef');
   if (nd > 0) gl.unshift(gl.splice(nd, 1)[0]); if (nd < 0) gl.unshift(newFont('x').glyphs[0]);
@@ -310,11 +383,18 @@ function writeTTF(font) {
   let w = new Wr(); w.u32(0x00010000).u32(Math.round(parseFloat(I.version || '1') * 65536)).u32(0).u32(0x5F0F3CF5).u16(3).u16(I.upm).u32(hi).u32(lo).u32(hi).u32(lo).i16(X0).i16(Y0).i16(X1).i16(Y1).u16(0).u16(8).i16(2).i16(1).i16(0); tables.head = w.a;
   w = new Wr(); w.u32(0x00010000).i16(I.hasc).i16(I.hdesc).i16(0).u16(advMax).i16(minL).i16(minR).i16(maxExt).i16(1).i16(0).i16(0).i16(0).i16(0).i16(0).i16(0).i16(0).u16(ng); tables.hhea = w.a;
   w = new Wr(); w.u32(0x00010000).u16(ng).u16(maxP).u16(maxC).u16(0).u16(0).u16(1).u16(0).u16(0).u16(0).u16(0).u16(0).u16(0).u16(0).u16(0); tables.maxp = w.a;
-  const pairs = []; gl.forEach((g, gi) => g.u.forEach(c => { if (c < 0xFFFF) pairs.push([c, gi]); })); pairs.sort((a, b) => a[0] - b[0]);
-  const segs = []; for (const [c, gi] of pairs) { const L = segs[segs.length - 1]; if (L && c === L.e + 1 && gi - c === L.d) L.e = c; else segs.push({ s: c, e: c, d: gi - c }); }
+  const pairs = [], seenCp = new Set(); gl.forEach((g, gi) => g.u.forEach(c => { if (c !== 0xFFFF && c <= 0x10FFFF && !seenCp.has(c)) { seenCp.add(c); pairs.push([c, gi]); } })); pairs.sort((a, b) => a[0] - b[0]);
+  const segs = []; for (const [c, gi] of pairs) { if (c > 0xFFFF) break; const L = segs[segs.length - 1]; if (L && c === L.e + 1 && gi - c === L.d) L.e = c; else segs.push({ s: c, e: c, d: gi - c }); }
   segs.push({ s: 0xFFFF, e: 0xFFFF, d: 1 }); const sc = segs.length, es = Math.floor(Math.log2(sc)), sr = 2 * Math.pow(2, es);
-  w = new Wr(); w.u16(0).u16(2).u16(0).u16(3).u32(20).u16(3).u16(1).u32(20); w.u16(4).u16(16 + 8 * sc).u16(0).u16(sc * 2).u16(sr).u16(es).u16(2 * sc - sr);
-  for (const s of segs) w.u16(s.e); w.u16(0); for (const s of segs) w.u16(s.s); for (const s of segs) w.u16(s.d & 0xFFFF); for (const s of segs) w.u16(0); tables.cmap = w.a;
+  const f4 = new Wr(); f4.u16(4).u16(16 + 8 * sc).u16(0).u16(sc * 2).u16(sr).u16(es).u16(2 * sc - sr);
+  for (const s of segs) f4.u16(s.e); f4.u16(0); for (const s of segs) f4.u16(s.s); for (const s of segs) f4.u16(s.d & 0xFFFF); for (const s of segs) f4.u16(0);
+  w = new Wr();
+  if (pairs.some(p => p[0] > 0xFFFF)) { // characters past U+FFFF (emoji) need a format 12 map as well
+    const grp = []; for (const [c, gi] of pairs) { const L = grp[grp.length - 1]; if (L && c === L[1] + 1 && gi === L[2] + (c - L[0])) L[1] = c; else grp.push([c, c, gi]); }
+    const f12 = new Wr(); f12.u16(12).u16(0).u32(16 + 12 * grp.length).u32(0).u32(grp.length); for (const [a, b, g0] of grp) f12.u32(a).u32(b).u32(g0);
+    const o4 = 4 + 8 * 4, o12 = o4 + f4.length; w.u16(0).u16(4).u16(0).u16(3).u32(o4).u16(0).u16(4).u32(o12).u16(3).u16(1).u32(o4).u16(3).u16(10).u32(o12).bytes(f4.a).bytes(f12.a);
+  } else w.u16(0).u16(2).u16(0).u16(3).u32(20).u16(3).u16(1).u32(20).bytes(f4.a);
+  tables.cmap = w.a;
   const full = fullName(I), reg = !I.style || I.style === 'Regular';
   const N = { 0: I.copyright || 'Copyright (c) ' + new Date().getFullYear() + ' NiteCorp, LLC', 1: full, 2: 'Regular', 3: 'NiteCorp, LLC: ' + full + ': ' + I.version, 4: full, 5: 'Version ' + I.version,
     6: reg ? I.family.replace(/ /g, '') + '-Regular' : full.replace(/ /g, '-'), 8: 'NiteCorp, LLC', 9: 'NiteCorp, LLC', 10: I.desc || '', 13: CC_TEXT, 14: CC_URL };
@@ -323,11 +403,17 @@ function writeTTF(font) {
     const u = []; for (let k = 0; k < s.length; k++) { const cc = s.charCodeAt(k); u.push(cc >> 8, cc & 255); } recs.push([3, 1, 0x409, id, u]); }
   recs.sort((a, b) => a[0] - b[0] || a[3] - b[3]); w = new Wr(); w.u16(0).u16(recs.length).u16(6 + 12 * recs.length); let so = 0; const str = [];
   for (const [pl, en, la, id, b] of recs) { w.u16(pl).u16(en).u16(la).u16(id).u16(b.length).u16(so); so += b.length; str.push(...b); } w.bytes(str); tables.name = w.a;
-  const codes = pairs.map(p => p[0]);
+  const codes = pairs.map(p => p[0]), ur = unicodeRanges(codes);
   w = new Wr(); w.u16(4).i16(Math.round(advSum / ng)).u16(I.weight || 400).u16(5).u16(0).i16(650).i16(600).i16(0).i16(75).i16(650).i16(600).i16(0).i16(350).i16(50).i16(250).i16(0);
-  for (let k = 0; k < 10; k++) w.u8(0); w.u32(3).u32(0).u32(0).u32(0).tag('NITE').u16(0x40).u16(codes.length ? codes[0] : 0).u16(codes.length ? codes[codes.length - 1] : 0)
+  for (let k = 0; k < 10; k++) w.u8(0); w.u32(ur[0]).u32(ur[1]).u32(ur[2]).u32(ur[3]).tag('NITE').u16(0x40).u16(codes.length ? Math.min(codes[0], 0xFFFF) : 0).u16(codes.length ? Math.min(codes[codes.length - 1], 0xFFFF) : 0)
     .i16(I.hasc).i16(I.hdesc).i16(0).u16(I.hasc + 20).u16(-I.hdesc + 20).u32(1).u32(0).i16(I.xh).i16(I.cap).u16(0).u16(32).u16(0); tables['OS/2'] = w.a;
   w = new Wr(); w.u32(0x00030000).u32(0).i16(-100).i16(50).u32(0).u32(0).u32(0).u32(0).u32(0); tables.post = w.a;
+  const gix = {}; gl.forEach((g, gi) => { gix[g.name] = gi; });
+  const kp = Object.entries(font.kern || {}).map(([k, v]) => { const [a, b] = k.split(','); return [gix[a], gix[b], Math.round(v)]; })
+    .filter(p => p[0] !== undefined && p[1] !== undefined && p[2]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (kp.length) { const n = Math.min(kp.length, 10920), e = Math.floor(Math.log2(n)), sr = 6 * Math.pow(2, e);
+    w = new Wr(); w.u16(0).u16(1).u16(0).u16(14 + 6 * n).u16(1).u16(n).u16(sr).u16(e).u16(6 * n - sr);
+    for (const [a, b, v] of kp.slice(0, n)) w.u16(a).u16(b).i16(v); tables.kern = w.a; tables.GPOS = gposKern(kp); }
   const tags = Object.keys(tables).sort(), nT = tags.length, e2 = Math.floor(Math.log2(nT)), srr = 16 * Math.pow(2, e2);
   const sum = a => { let s = 0; for (let k = 0; k < a.length; k += 4) s = (s + ((a[k] << 24 >>> 0) + ((a[k + 1] || 0) << 16) + ((a[k + 2] || 0) << 8) + (a[k + 3] || 0))) >>> 0; return s; };
   const out = new Wr(); out.u32(0x00010000).u16(nT).u16(srr).u16(e2).u16(nT * 16 - srr); let off = 12 + 16 * nT; const offs = {};
@@ -367,8 +453,60 @@ function sitOnLines(font, g) {
   else { const dy = lo !== null ? lo - b[1] : hi - b[3]; for (const c of g.c) for (const p of c) p[1] += dy; }
   const nb = bounds(g); g.adv = Math.round(g.adv + (nb[2] - b[2])); return true;
 }
+// Line up a glyph you choose: its bottom on line `lo`, its top on line `hi` (null = the glyph's own line from LINES).
+// Only heights change: the outline is stretched up or down between the two lines; widths and gaps stay.
+function lineUp(font, g, lo, hi) {
+  const b = bounds(g); if (!b) return false; const L = linesFor(font, g) || [null, null];
+  lo = lo === undefined || lo === null ? L[0] : lo; hi = hi === undefined || hi === null ? L[1] : hi;
+  if (lo === null && hi === null) return false;
+  if (lo !== null && hi !== null && b[3] > b[1]) { const k = (hi - lo) / (b[3] - b[1]); for (const c of g.c) for (const p of c) p[1] = Math.round(lo + (p[1] - b[1]) * k);
+    const nb = bounds(g); for (const c of g.c) for (const p of c) { if (p[1] === nb[1]) p[1] = lo; if (p[1] === nb[3]) p[1] = hi; } }
+  else { const dy = lo !== null ? lo - b[1] : hi - b[3]; for (const c of g.c) for (const p of c) p[1] += dy; }
+  return true;
+}
+// Outline edges: for each height band, the leftmost and rightmost ink of a glyph.
+function flatten(c) { const out = [], n = c.length; if (!n) return out;
+  let s = c.findIndex(p => p[2]); const pts = s < 0 ? c.map(p => [p[0], p[1], 0]) : c.slice(s).concat(c.slice(0, s));
+  if (s < 0) { const m = [(pts[0][0] + pts[n - 1][0]) / 2, (pts[0][1] + pts[n - 1][1]) / 2, 1]; pts.unshift(m); }
+  const N = pts.length; let prev = pts[0]; out.push([prev[0], prev[1]]);
+  for (let i = 1; i <= N; i++) { const p = pts[i % N];
+    if (p[2]) { out.push([p[0], p[1]]); prev = p; continue; }
+    const nx = pts[(i + 1) % N], end = nx[2] ? nx : [(p[0] + nx[0]) / 2, (p[1] + nx[1]) / 2, 1];
+    for (let t = 1; t <= 8; t++) { const u = t / 8, a = (1 - u) * (1 - u), bq = 2 * u * (1 - u), cq = u * u; out.push([a * prev[0] + bq * p[0] + cq * end[0], a * prev[1] + bq * p[1] + cq * end[1]]); }
+    prev = end; if (nx[2]) i++; }
+  return out; }
+function edges(g, ys) { const polys = g.c.map(flatten); return ys.map(y => { let lo = Infinity, hi = -Infinity;
+  for (const P of polys) for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length];
+    if ((a[1] <= y && b[1] > y) || (b[1] <= y && a[1] > y)) { const x = a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]); if (x < lo) lo = x; if (x > hi) hi = x; } }
+  return lo === Infinity ? null : [lo, hi]; }); }
+// How far apart two glyphs look side by side: the average gap over the heights both cover, capped so open shapes don't count as huge gaps.
+function lookGap(font, gl, gr, kern = 0) { const I = font.info, ys = []; for (let k = 0; k < 40; k++) ys.push(I.desc2 + (k + .5) * (I.asc - I.desc2) / 40);
+  const el = edges(gl, ys), er = edges(gr, ys), cap = I.sb * 2 * 2.5; let sum = 0, n = 0;
+  ys.forEach((y, k) => { if (!el[k] && !er[k]) return; let d;
+    if (el[k] && er[k]) d = gl.adv + kern + er[k][0] - el[k][1];
+    else { const bl = bounds(gl), br = bounds(gr); d = gl.adv + kern + (er[k] ? er[k][0] : br[0]) - (el[k] ? el[k][1] : bl[2]); d = Math.max(d, cap * .8); }
+    sum += Math.min(d, cap); n++; });
+  return n ? sum / n : I.sb * 2; }
+// Kern the glyphs you choose so every pair among them looks as far apart as two straight letters (H H).
+function autoKern(font, gs, strength = 1) {
+  font.kern = font.kern || {}; const ref = font.glyphs.find(g => g.u.includes(72)) || font.glyphs.find(g => g.u.includes(73));
+  const target = ref && bounds(ref) ? lookGap(font, ref, ref) : font.info.sb * 2; let n = 0;
+  for (const a of gs) for (const b of gs) { if (!bounds(a) || !bounds(b)) continue; const key = a.name + ',' + b.name;
+    let v = Math.round((target - lookGap(font, a, b)) * strength); v = Math.max(-Math.round(font.info.upm * .12), Math.min(Math.round(font.info.upm * .05), v));
+    if (Math.abs(v) < 4) delete font.kern[key]; else { font.kern[key] = v; n++; } }
+  return n; }
+// Move, rotate (degrees, about the glyph's middle) and scale (%) a glyph; dx/dy in font units. Points stay on whole units.
+function transformGlyph(g, o) { const b = bounds(g); if (!b) return false; const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  const k = (o.scale || 100) / 100, a = (o.rot || 0) * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+  for (const c of g.c) for (const p of c) { let x = (p[0] - cx) * k, y = (p[1] - cy) * k; const xr = x * cs - y * sn, yr = x * sn + y * cs;
+    p[0] = Math.round(cx + xr + (o.dx || 0)); p[1] = Math.round(cy + yr + (o.dy || 0)); }
+  if (k !== 1 && !o.keepAdv) g.adv = Math.round(g.adv * k); return true; }
+// Give every pair among the glyphs you choose the same kerning value (0 removes it).
+function setKern(font, gs, v) { font.kern = font.kern || {}; v = Math.round(v); let n = 0;
+  for (const a of gs) for (const b of gs) { if (!bounds(a) || !bounds(b)) continue; const key = a.name + ',' + b.name; if (v) font.kern[key] = v; else delete font.kern[key]; n++; } return n; }
+function kernOf(font, a, b) { return (font.kern && font.kern[a.name + ',' + b.name]) || 0; }
 function respace(font, g, sb) { const b = bounds(g); if (!b) return; const dx = sb - b[0]; for (const c of g.c) for (const p of c) p[0] += dx; g.adv = b[2] + dx + sb; }
-if (typeof module !== 'undefined') module.exports = { parseTTF, writeTTF, runChecks, newFont, licenseVerdict, bounds, respace, sitOnLines };
+if (typeof module !== 'undefined') module.exports = { parseTTF, writeTTF, runChecks, newFont, licenseVerdict, bounds, respace, sitOnLines, lineUp, autoKern, lookGap, kernOf, transformGlyph, setKern, setChars, addSet, coverage, glyphNameFor, CSETS };
 
 // ------------------------------------------------------------ app state
 const $ = id => document.getElementById(id);
@@ -415,16 +553,36 @@ function glyphPath(ctx, g, T) { ctx.beginPath(); for (const c of g.c) pathOf(ctx
 function cellCanvas(g, cv) { const ctx = cv.getContext('2d'), W = cv.width, H = cv.height; ctx.clearRect(0, 0, W, H);
   const I = font.info, span = I.hasc - I.hdesc, k = (H - 8) / span, w = Math.max(g.adv, 1) * k, x0 = (W - w) / 2;
   ctx.fillStyle = '#e6e2d3'; glyphPath(ctx, g, p => [x0 + p[0] * k, 4 + (I.hasc - p[1]) * k]); ctx.fill('nonzero'); }
-function buildGrid() { const grid = $('grid'); grid.innerHTML = '';
+// Cells draw only while on screen, so fonts with thousands of glyphs stay quick.
+const cellObs = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => { for (const e of es) { const d = e.target, g = font.glyphs[+d.dataset.i]; let cv = d.querySelector('canvas');
+  if (e.isIntersecting) { if (!cv && g) { cv = document.createElement('canvas'); cv.width = cv.height = 144; d.prepend(cv); cellCanvas(g, cv); } } else if (cv) cv.remove(); } }, { rootMargin: '300px' }) : null;
+function buildGrid() { const grid = $('grid'); grid.innerHTML = ''; if (cellObs) cellObs.disconnect();
   font.glyphs.forEach((g, i) => { const d = document.createElement('div'); d.className = 'cell'; d.dataset.i = i; d.title = glyphTitle(g);
-    const cv = document.createElement('canvas'); cv.width = cv.height = 144; const sp = document.createElement('span'); sp.textContent = glyphLabel(g) === ' ' ? 'space' : glyphLabel(g);
-    d.append(cv, sp); d.onclick = () => { cur = i; sel.clear(); markCur(); showTab('t-edit'); }; grid.appendChild(d); cellCanvas(g, cv); });
-  markCur(); markBad(); $('g-count').textContent = font.glyphs.length + ' glyphs'; }
+    const sp = document.createElement('span'); sp.textContent = glyphLabel(g) === ' ' ? 'space' : glyphLabel(g);
+    d.append(sp); d.onclick = () => { cur = i; sel.clear(); markCur(); showTab('t-edit'); }; grid.appendChild(d);
+    if (cellObs) cellObs.observe(d); else { const cv = document.createElement('canvas'); cv.width = cv.height = 144; d.prepend(cv); cellCanvas(g, cv); } });
+  markCur(); markBad(); $('g-count').textContent = font.glyphs.length + ' glyphs'; fillSets(); filterGrid(); }
+// ------------------------------------------------------------ character sets (Glyphs tab Show bar, Spacing tab Add a set bar)
+let showSet = '', setCache = {};
+function setOf(id) { return setCache[id] || (setCache[id] = new Set(setChars(id))); }
+function fillSets() { const bar = $('g-sets'); bar.innerHTML = ''; const have = new Set(); for (const g of font.glyphs) for (const u of g.u) have.add(u);
+  const opts = [['', 'In the font']].concat(CSETS.sets.map(s => [s.id, s.name]), [['keyboards', 'Every keyboard'], ['all', 'Everything']]);
+  for (const [id, name] of opts) { const b = document.createElement('button'); let n = '';
+    if (id) { const S = setOf(id); let k = 0; for (const c of S) if (have.has(c)) k++; n = ' ' + k + '/' + S.size; b.title = (CSETS.sets.find(s => s.id === id) || {}).about || ''; }
+    b.textContent = name + n; b.className = showSet === id ? 'on' : ''; b.onclick = () => { showSet = id; fillSets(); filterGrid(); }; bar.appendChild(b); }
+  const add = $('g-addset'); if (!showSet) { add.style.display = 'none'; $('g-setinfo').textContent = ''; return; }
+  let miss = 0; for (const c of setOf(showSet)) if (!have.has(c)) miss++;
+  add.style.display = miss ? '' : 'none'; add.textContent = 'Add the ' + miss + ' missing as empty glyphs'; $('g-setinfo').textContent = miss ? miss + ' character(s) of this set are not in the font yet.' : 'Every character of this set is in the font.'; }
+function fillKSets() { const bar = $('k-sets'); bar.innerHTML = ''; const add = (l, t, fn) => { const b = document.createElement('button'); b.textContent = l; if (t) b.title = t; b.onclick = fn; bar.appendChild(b); };
+  add('Letters and figures', 'A-Z a-z 0-9', () => { $('k-glyphs').value += 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; });
+  for (const s of CSETS.sets) add(s.name, s.about, () => { $('k-glyphs').value += String.fromCodePoint(...setChars(s.id).filter(c => c > 32)); });
+  add('Clear', '', () => { $('k-glyphs').value = ''; }); }
 function glyphTitle(g) { return (g.u.length ? 'U+' + g.u[0].toString(16).toUpperCase().padStart(4, '0') + ' ' : '') + g.name; }
-function drawCell(i) { const d = document.querySelector('.cell[data-i="' + i + '"]'); if (d) cellCanvas(font.glyphs[i], d.querySelector('canvas')); }
+function drawCell(i) { const d = document.querySelector('.cell[data-i="' + i + '"]'), cv = d && d.querySelector('canvas'); if (cv) cellCanvas(font.glyphs[i], cv); }
 function markCur() { document.querySelectorAll('.cell').forEach(c => c.classList.toggle('cur', +c.dataset.i === cur)); }
 function markBad() { const bad = new Set(runChecks(font).filter(c => c.lvl === 'FAIL').map(c => c.glyph)); document.querySelectorAll('.cell').forEach(c => c.classList.toggle('bad', bad.has(glyphLabel(font.glyphs[+c.dataset.i])))); }
-function filterGrid() { const q = $('g-find').value; document.querySelectorAll('.cell').forEach(c => { const g = font.glyphs[+c.dataset.i]; c.style.display = !q || glyphLabel(g).includes(q) || g.name.toLowerCase().includes(q.toLowerCase()) ? '' : 'none'; }); markBad(); }
+function filterGrid() { const q = $('g-find').value, S = showSet ? setOf(showSet) : null; document.querySelectorAll('.cell').forEach(c => { const g = font.glyphs[+c.dataset.i];
+  c.style.display = (!S || g.u.some(u => S.has(u))) && (!q || glyphLabel(g).includes(q) || g.name.toLowerCase().includes(q.toLowerCase())) ? '' : 'none'; }); markBad(); }
 
 // ------------------------------------------------------------ editor canvas
 const ed = $('ed'); let ectx = ed.getContext('2d'), dpr = 1;
@@ -591,12 +749,50 @@ async function newProject() { if (dirty && await ask('<p>Start a new font? Unsav
 function afterLoad(full) { buildGrid(); fillInfo(); if (full) showTab('t-glyphs'); else { refreshSide(); draw(); } save(); status(); if (showTab.cur === 't-edit') fitSoon(); }
 
 // ------------------------------------------------------------ spacing, info, checks
-function fillSpacing() { if (!font) return; $('s-gap').value = font.info.sb * 2; $('s-space').value = (font.glyphs.find(g => g.u.includes(32)) || {}).adv || font.info.space;
+function fillSpacing() { if (!font) return; fillKern(); $('s-gap').value = font.info.sb * 2; $('s-space').value = (font.glyphs.find(g => g.u.includes(32)) || {}).adv || font.info.space;
   const tb = $('s-table').tBodies[0]; tb.innerHTML = '';
   font.glyphs.forEach((g, i) => { const b = bounds(g); if (!b || g.name === '.notdef') return; const tr = document.createElement('tr'), l = b[0], r = g.adv - b[2], off = l !== font.info.sb || r !== font.info.sb;
     tr.innerHTML = '<td><a href="#" data-i="' + i + '" style="color:var(--gold)">' + esc(glyphLabel(g)) + '</a></td><td class="' + (l !== font.info.sb ? 'FAIL' : '') + '">' + l + '</td><td class="' + (r !== font.info.sb ? 'FAIL' : '') + '">' + r + '</td><td>' + g.adv + '</td><td>' + (b[2] - b[0]) + '</td>'; tb.appendChild(tr); });
   tb.querySelectorAll('a').forEach(a => a.onclick = ev => { ev.preventDefault(); cur = +a.dataset.i; sel.clear(); markCur(); showTab('t-edit'); }); }
-function bindSpacing() {
+function chosenGlyphs() { if ($('k-every').checked) return font.glyphs.filter(g => g.name !== '.notdef' && bounds(g)); const t = $('k-glyphs').value, out = [], seen = new Set();
+  for (const ch of t) { if (ch === ' ') continue; const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))); if (g && !seen.has(g)) { seen.add(g); out.push(g); } } return out; }
+function fillKern() { if (!font) return; const tb = $('k-table').tBodies[0]; tb.innerHTML = ''; const byN = {}; font.glyphs.forEach(g => byN[g.name] = g);
+  const ks = Object.entries(font.kern || {}).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  for (const [k, v] of ks) { const [a, b] = k.split(','); if (!byN[a] || !byN[b]) continue; const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + esc(glyphLabel(byN[a]) + glyphLabel(byN[b])) + '</td><td><input type="number" value="' + v + '" style="width:80px"></td><td><button>Remove</button></td>';
+    tr.querySelector('input').onchange = e => { snap(); const n = Math.round(+e.target.value); if (n) font.kern[k] = n; else delete font.kern[k]; dirty = true; save(); fillKern(); };
+    tr.querySelector('button').onclick = () => { snap(); delete font.kern[k]; dirty = true; save(); fillKern(); };
+    tb.appendChild(tr); }
+  $('k-table').closest('details').querySelector('summary').textContent = 'Kerning pairs (' + ks.length + ')'; }
+function bindKern() {
+  const lineVal = v => v === '' ? null : v === 'none' ? undefined : v === 'desc' ? font.info.desc2 : lineOf(font, v);
+  $('k-lineup').onclick = () => { const gs = chosenGlyphs(); if (!gs.length) return toast('Type the glyphs, or tick All glyphs');
+    const lo = $('k-lo').value, hi = $('k-hi').value; snap(); let n = 0, skip = [];
+    for (const g of gs) { const L = linesFor(font, g) || [null, null];
+      const l = lo === 'none' ? null : lo === '' ? L[0] : lineVal(lo), h = hi === 'none' ? null : hi === '' ? L[1] : lineVal(hi);
+      if ((l === null && h === null) || !bounds(g)) { skip.push(glyphLabel(g)); continue; }
+      if (l !== null && h !== null && l >= h) { skip.push(glyphLabel(g)); continue; }
+      lineUp(font, g, l, h); respace(font, g, font.info.sb); n++; }
+    dirty = true; save(); buildGrid(); fillSpacing(); $('k-msg').textContent = n + ' glyph(s) lined up' + (skip.length ? '; left as they were (no lines to use): ' + skip.join(' ') : '') + '.'; };
+  $('k-auto').onclick = () => { const gs = chosenGlyphs(); if (gs.length < 1) return toast('Type the glyphs, or tick All glyphs'); snap();
+    const n = autoKern(font, gs, Math.max(0, +$('k-str').value || 0) / 100); dirty = true; save(); fillKern(); if (showTab.cur === 't-preview') drawPreview();
+    $('k-msg').textContent = n + ' pair(s) kerned among ' + gs.length + ' glyph(s); pairs that already look right have no kerning.'; };
+  $('k-xform').onclick = () => { const gs = chosenGlyphs(); if (!gs.length) return toast('Type the glyphs, or tick All glyphs');
+    const o = { dx: Math.round(+$('k-dx').value || 0), dy: Math.round(+$('k-dy').value || 0), rot: +$('k-rot').value || 0, scale: +$('k-scale').value || 100 };
+    if (!o.dx && !o.dy && !o.rot && o.scale === 100) return toast('Nothing to change'); if (o.scale <= 0) return toast('Scale must be above 0');
+    snap(); let n = 0; for (const g of gs) { if (transformGlyph(g, o)) { if ((o.rot || o.scale !== 100) && $('k-keepgap').checked) { const dx = o.dx; respace(font, g, font.info.sb); if (dx) { for (const c of g.c) for (const p of c) p[0] += dx; } } n++; } }
+    dirty = true; save(); buildGrid(); fillSpacing(); if (showTab.cur === 't-preview') drawPreview(); $('k-msg').textContent = n + ' glyph(s) changed.'; };
+  $('k-set').onclick = () => { const gs = chosenGlyphs(); if (!gs.length) return toast('Type the glyphs, or tick All glyphs'); snap(); const n = setKern(font, gs, +$('k-val').value || 0);
+    dirty = true; save(); fillKern(); $('k-msg').textContent = n + ' pair(s) set to ' + Math.round(+$('k-val').value || 0) + '.'; };
+  $('k-pset').onclick = () => { const t = [...$('k-pair').value.replace(/ /g, '')]; if (t.length !== 2) return toast('Type two characters, e.g. AV');
+    const G = ch => font.glyphs.find(g => g.u.includes(ch.codePointAt(0))), a = G(t[0]), b = G(t[1]); if (!a || !b) return toast('Both characters must be in the font');
+    snap(); font.kern = font.kern || {}; const v = Math.round(+$('k-pval').value || 0); if (v) font.kern[a.name + ',' + b.name] = v; else delete font.kern[a.name + ',' + b.name];
+    dirty = true; save(); fillKern(); if (showTab.cur === 't-preview') drawPreview(); $('k-msg').textContent = 'Pair ' + t.join('') + ' set to ' + v + '.'; };
+  $('k-clear').onclick = () => { const gs = chosenGlyphs(); if (!gs.length) return toast('Type the glyphs, or tick All glyphs'); snap(); const names = new Set(gs.map(g => g.name)); let n = 0;
+    for (const k of Object.keys(font.kern || {})) { const [a, b] = k.split(','); if (names.has(a) || names.has(b)) { delete font.kern[k]; n++; } }
+    dirty = true; save(); fillKern(); $('k-msg').textContent = n + ' pair(s) cleared.'; };
+}
+function bindSpacing() { bindKern();
   $('s-apply').onclick = () => { const gap = Math.round(+$('s-gap').value); if (!(gap >= 0) || gap % 2) return toast('Use an even number'); snap(); font.info.sb = gap / 2; let n = 0;
     font.glyphs.forEach(g => { if (g.name !== '.notdef' && bounds(g)) { respace(font, g, font.info.sb); n++; } }); dirty = true; save(); buildGrid(); fillSpacing(); $('s-msg').textContent = n + ' glyphs now have a ' + gap + '-unit gap.'; };
   $('s-setspace').onclick = () => { const g = font.glyphs.find(g => g.u.includes(32)); if (!g) return; snap(); g.adv = font.info.space = Math.round(+$('s-space').value); dirty = true; save(); toast('Word space set'); };
@@ -612,8 +808,8 @@ function doChecks() { if (!font) return; lastChecks = runChecks(font); const tb 
 
 // ------------------------------------------------------------ preview and specimen
 function drawText(ctx, text, x, y, size, track, color) { const I = font.info, k = size / I.upm; ctx.fillStyle = color; let pen = x;
-  for (const ch of text) { const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))) || font.glyphs[0]; const px = pen; glyphPath(ctx, g, p => [px + p[0] * k, y - p[1] * k]); ctx.fill('nonzero'); pen += g.adv * k + track * k; } return pen - x; }
-function textW(text, size, track) { const k = size / font.info.upm; let w = 0; for (const ch of text) { const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))) || font.glyphs[0]; w += (g.adv + track) * k; } return w - track * k; }
+  let prev = null; for (const ch of text) { const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))) || font.glyphs[0]; if (prev) pen += kernOf(font, prev, g) * k; const px = pen; glyphPath(ctx, g, p => [px + p[0] * k, y - p[1] * k]); ctx.fill('nonzero'); pen += g.adv * k + track * k; prev = g; } return pen - x; }
+function textW(text, size, track) { const k = size / font.info.upm; let w = 0, prev = null; for (const ch of text) { const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))) || font.glyphs[0]; w += (g.adv + track + (prev ? kernOf(font, prev, g) : 0)) * k; prev = g; } return w - track * k; }
 const THEMES = { navy: ['#0b1628', '#d4af37'], light: ['#ffffff', '#111111'], dark: ['#000000', '#ffffff'] };
 function drawPreview() { if (!font) return; const cv = $('pv'), w = cv.clientWidth; cv.width = w * (window.devicePixelRatio || 1); cv.height = 420 * (window.devicePixelRatio || 1);
   const ctx = cv.getContext('2d'); ctx.setTransform(cv.width / w, 0, 0, cv.width / w, 0, 0); const [bg, fg] = THEMES[$('p-theme').value]; ctx.fillStyle = bg; ctx.fillRect(0, 0, w, 420);
@@ -648,11 +844,17 @@ function init() {
   buildTabs(); bindSide(); bindSpacing(); bindInfo();
   $('b-new').onclick = newProject; $('b-open').onclick = () => $('file').click(); $('file').onchange = e => { openFile(e.target.files[0]); e.target.value = ''; };
   $('b-save').onclick = saveProject; $('b-export').onclick = exportTTF; $('b-undo').onclick = undo; $('b-redo').onclick = redo;
-  $('g-find').oninput = filterGrid; $('c-run').onclick = doChecks; $('r-seal').onclick = sealRules; $('r-lock').onclick = lockRules;
+  $('g-find').oninput = filterGrid;
+  $('g-addset').onclick = async () => { const miss = setChars(showSet).length - coverage(font, showSet)[0];
+    if (await ask('<p>Add ' + miss + ' empty glyphs to the font? You draw them on the Edit glyph tab; empty ones export as blanks.</p>', [['no', 'Cancel'], ['yes', 'Add', 1]]) !== 'yes') return;
+    snap(); const n = addSet(font, showSet); dirty = true; buildGrid(); save(); status(); toast(n + ' glyphs added'); };
+  $('e-dorot').onclick = () => { const a = (+$('e-rot').value || 0) * Math.PI / 180; if (!a) return; const cs = Math.cos(a), sn = Math.sin(a);
+    opSel(pts => { const b = bbox(pts), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; pts.forEach(p => { const x = p[0] - cx, y = p[1] - cy; p[0] = Math.round(cx + x * cs - y * sn); p[1] = Math.round(cy + x * sn + y * cs); }); }, 'Rotated'); };
+  fillKSets(); barify(); $('c-run').onclick = doChecks; $('r-seal').onclick = sealRules; $('r-lock').onclick = lockRules;
   $('g-add').onclick = async () => { const a = await ask('<p>Character to add (type it, or U+0041):</p><input id="ga" style="width:100%">', [['no', 'Cancel'], ['yes', 'Add', 1]]); if (a !== 'yes') return;
     let v = document.getElementById('ga').value.trim(); const cp = /^u\+[0-9a-f]+$/i.test(v) ? parseInt(v.slice(2), 16) : v.codePointAt(0); if (!cp) return;
     if (font.glyphs.some(g => g.u.includes(cp))) return toast('That character is already in the font'); snap();
-    font.glyphs.push({ u: [cp], name: 'uni' + cp.toString(16).toUpperCase().padStart(4, '0'), adv: font.info.sb * 2, c: [] }); cur = font.glyphs.length - 1; dirty = true; buildGrid(); save(); showTab('t-edit'); };
+    font.glyphs.push({ u: [cp], name: glyphNameFor(cp), adv: font.info.sb * 2, c: [] }); cur = font.glyphs.length - 1; dirty = true; buildGrid(); save(); showTab('t-edit'); };
   $('g-del').onclick = async () => { const g = font.glyphs[cur]; if (g.name === '.notdef') return toast('.notdef stays'); if (await ask('<p>Delete the glyph "' + esc(glyphLabel(g)) + '"?</p>', [['no', 'Cancel'], ['yes', 'Delete', 1]]) !== 'yes') return;
     snap(); font.glyphs.splice(cur, 1); cur = Math.max(0, cur - 1); dirty = true; buildGrid(); save(); };
   $('g-dup').onclick = async () => { const a = await ask('<p>Copy every shape from which character into "' + esc(glyphLabel(font.glyphs[cur])) + '"?</p><input id="gd" style="width:100%">', [['no', 'Cancel'], ['yes', 'Copy', 1]]); if (a !== 'yes') return;
@@ -668,6 +870,35 @@ function init() {
   let saved = null; try { saved = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { }
   if (saved && saved.font) { font = saved.font; cur = saved.cur || 0; toast('Picked up where you left off'); } else { font = newFont('WorkingName'); cur = 2; }
   buildGrid(); fillInfo(); showTab('t-glyphs'); status();
+}
+
+// ------------------------------------------------------------ button bars: every number can be typed or picked; every list is a row of buttons
+const BARS = { 'e-adv': { n: [-50, -10, -1, 1, 10, 50] }, 'e-lsb': { n: [-10, -1, 1, 10] }, 'e-rsb': { n: [-10, -1, 1, 10] }, 'e-x': { n: [-10, -1, 1, 10] }, 'e-y': { n: [-10, -1, 1, 10] },
+  'e-rot': { v: [-90, -45, -15, 15, 45, 90, 180] }, 'e-scale': { v: [50, 75, 90, 110, 125, 150, 200] },
+  's-gap': { v: [20, 40, 60, 80, 100, 120], n: [-2, 2] }, 's-space': { v: [200, 250, 300, 350], n: [-10, 10] },
+  'k-dx': { v: [0], n: [-100, -50, -10, -1, 1, 10, 50, 100] }, 'k-dy': { v: [0], n: [-100, -50, -10, -1, 1, 10, 50, 100] },
+  'k-rot': { v: [-90, -45, -30, -15, -5, 0, 5, 15, 30, 45, 90, 180] }, 'k-scale': { v: [50, 75, 90, 100, 110, 125, 150, 200] },
+  'k-str': { v: [25, 50, 75, 100, 125, 150] }, 'k-val': { v: [-100, -60, -40, -20, -10, 0, 10, 20] }, 'k-pval': { v: [-100, -60, -40, -20, -10, 0, 10, 20] },
+  'p-size': { v: [36, 48, 72, 96, 120, 160, 200, 260] }, 'p-track': { v: [-50, -20, 0, 20, 50, 100] },
+  'i-weight': { v: [100, 200, 300, 400, 500, 600, 700, 800, 900] }, 'i-upm': { v: [1000, 1024, 2048] },
+  'i-style': { t: ['Regular', 'Bold', 'Italic', 'Bold Italic', 'Light', 'Black', 'Condensed'] }, 'i-version': { t: ['1.000'], bump: 1 },
+  'p-text': { t: ['VERIDIAN POLICE', 'The quick brown fox jumps over the lazy dog', 'AVATAR WAVY TOYOTA', 'Ελληνικά Кириллица עברית العربية हिन्दी ไทย 한글 かな', '😀👮🚓🔫🚨'] },
+  'k-pair': { t: ['AV', 'AW', 'AY', 'AT', 'LT', 'LV', 'TA', 'Te', 'To', 'VA', 'Va', 'WA', 'Yo', 'FA', 'PA', 'r.', 'y.'] } };
+function fire(el) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+function barify() {
+  document.querySelectorAll('input[type=number], input[type=range], input[type=text]:not([type=file]), input:not([type])').forEach(el => {
+    if (el.dataset.barred || el.closest('dialog')) return; const cfg = BARS[el.id] || (el.type === 'number' ? { n: [-10, -1, 1, 10] } : null); if (!cfg) return; el.dataset.barred = 1;
+    const bar = document.createElement('span'); bar.className = 'bar'; const B = (l, t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; if (t) b.title = t; b.onclick = fn; bar.appendChild(b); };
+    for (const v of cfg.v || []) B(String(v), 'Set to ' + v, () => { el.value = v; fire(el); });
+    for (const d of cfg.n || []) B((d > 0 ? '+' : '\u2212') + Math.abs(d), (d > 0 ? 'Add ' : 'Take off ') + Math.abs(d), () => { el.value = Math.round(((+el.value || 0) + d) * 1000) / 1000; fire(el); });
+    for (const t of cfg.t || []) B(t.length > 18 ? t.slice(0, 16) + '\u2026' : t, t, () => { el.value = t; fire(el); });
+    if (cfg.bump) B('+0.001', 'Next version', () => { el.value = ((parseFloat(el.value) || 1) + .001).toFixed(3); fire(el); });
+    el.after(bar); });
+  document.querySelectorAll('select').forEach(el => { if (el.dataset.barred) return; el.dataset.barred = 1; el.style.display = 'none';
+    const bar = document.createElement('span'); bar.className = 'bar';
+    const mark = () => bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.value === el.value));
+    for (const o of el.options) { const b = document.createElement('button'); b.type = 'button'; b.value = o.value; b.textContent = o.textContent; b.onclick = () => { el.value = o.value; fire(el); mark(); }; bar.appendChild(b); }
+    el.addEventListener('change', mark); el.after(bar); mark(); });
 }
 init();
 

@@ -1,11 +1,21 @@
 'use strict';
-const KIT_VERSION = '2.0.0';
+const KIT_VERSION = '2.3.0';
 const CC_URL = 'https://creativecommons.org/licenses/by/4.0/';
 const CC_TEXT = 'This Font Software is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0). Attribution: NiteCorp, LLC.';
 const KEPT_OUT = ['open font license', 'sil ofl', 'ofl', 'gust', 'freeware', 'cc by-sa', 'by-sa', 'sharealike', 'share alike', 'cc by-nd', 'by-nd', 'cc by-nc', 'by-nc', 'gpl', 'apache', '1001fonts', 'all rights reserved', 'eula', 'personal use'];
 const NO_FONTS = ['dejavu', 'bitstream', 'mangabey', 'wkwk', 'national first font', 'essai', 'aiozbrush', 'freedom', 'novedosa stick', 'really free', 'comic sans'];
 const LINES = [['ABCDEFGHIJKLMNOPRSTUVWXYZ0123456789!?&%#©®', 'base', 'cap'], ['Q', null, 'cap'], ['acemnorsuvwxz', 'base', 'xh'],
   ['bdfhkli', 'base', 'asc'], ['gpqy', 'desc', 'xh'], ['j', 'desc', 'asc'], ['t', 'base', null]];
+// Character sets: the standard world keyboards plus every emoji (app/charsets.json, made by fktool/make_charsets.js).
+const CSETS = (typeof CHARSETS !== 'undefined') ? CHARSETS : require('./charsets.json');
+function setChars(ids) { const want = ids === 'keyboards' ? CSETS.sets.filter(s => s.id !== 'emoji').map(s => s.id) : ids === 'all' ? CSETS.sets.map(s => s.id) : [].concat(ids);
+  const out = new Set(); for (const s of CSETS.sets) if (want.includes(s.id)) for (const [a, b] of s.ranges) for (let c = a; c <= b; c++) out.add(c); return [...out].sort((a, b) => a - b); }
+function glyphNameFor(cp) { return cp > 0xFFFF ? 'u' + cp.toString(16).toUpperCase() : 'uni' + cp.toString(16).toUpperCase().padStart(4, '0'); }
+// Add an empty glyph for every character of the sets that the font does not have yet. Returns how many were added.
+function addSet(font, ids) { const have = new Set(); for (const g of font.glyphs) for (const u of g.u) have.add(u); let n = 0;
+  for (const cp of setChars(ids)) if (!have.has(cp)) { const ws = cp === 0x20 || cp === 0xA0 || cp === 0x3000; font.glyphs.push({ u: [cp], name: cp === 0x20 ? 'space' : glyphNameFor(cp), adv: ws ? (cp === 0x3000 ? font.info.upm : Math.round(font.info.upm / 4)) : font.info.sb * 2, c: [] }); n++; }
+  return n; }
+function coverage(font, id) { const have = new Set(); for (const g of font.glyphs) if (g.u.length) for (const u of g.u) have.add(u); const all = setChars(id); return [all.filter(c => have.has(c)).length, all.length]; }
 const BASIC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?\'"()-/&';
 
 // ------------------------------------------------------------ binary
@@ -118,9 +128,10 @@ function parseTTF(buf) {
   let fsType = 0, cap = 0, xh = 0, weight = 400;
   if (T['OS/2']) { q = at('OS/2'); const ov = q.u16(); q.i16(); weight = q.u16(); q.u16(); fsType = q.u16(); if (ov >= 2 && T['OS/2'][1] >= 90) { q.p = T['OS/2'][0] + 86; xh = q.i16(); cap = q.i16(); } }
   const byG = {}; for (const c of Object.keys(map)) (byG[map[c]] = byG[map[c]] || []).push(+c);
-  const glyphs = [];
+  const glyphs = [], nameOf = {};
   for (let i = 0; i < ng; i++) { const u = (byG[i] || []).sort((a, b) => a - b); const c = glyph(i);
     if (i && !u.length && !c.length) continue;
+    nameOf[i] = i === 0 ? '.notdef' : u.length ? (u[0] === 32 ? 'space' : 'uni' + u[0].toString(16).toUpperCase().padStart(4, '0')) : 'glyph' + i;
     glyphs.push({ u, name: i === 0 ? '.notdef' : u.length ? (u[0] === 32 ? 'space' : 'uni' + u[0].toString(16).toUpperCase().padStart(4, '0')) : 'glyph' + i, adv: adv[i], c: c.map(cc => cc.map(p => p.slice())) }); }
   const find = ch => glyphs.find(g => g.u.includes(ch.codePointAt(0))); const top = ch => { const g = find(ch), b = g && bounds(g); return b ? b[3] : 0; }; const bot = ch => { const g = find(ch), b = g && bounds(g); return b ? b[1] : 0; };
   const family = nm[16] || nm[1] || 'Untitled', style = nm[17] || (nm[16] ? nm[2] : 'Regular') || 'Regular';
@@ -128,7 +139,12 @@ function parseTTF(buf) {
   const info = { family: nm[16] ? family : family.replace(new RegExp(' ' + style + '$'), ''), style, version: ((nm[5] || '').match(/(\d+\.\d+)/) || [0, '1.000'])[1], desc: nm[10] || '', base: '', upm,
     cap: cap || top('H') || Math.round(upm * .7), xh: xh || top('x') || Math.round(upm * .5), asc: top('l') || top('b') || Math.round(upm * .74), desc2: bot('p') || -Math.round(upm * .21), hasc, hdesc, weight,
     sb: hb ? hb[0] : 40, space: (find(' ') || { adv: Math.round(upm / 4) }).adv, nsearch: '', nresult: '', named: false, copyright: nm[0] || '' };
-  return { font: { info, glyphs }, licText: [nm[0], nm[13], nm[14]].join(' '), fsType, srcFamily: family };
+  const kern = {};  // legacy 'kern' table, format 0 pairs only
+  if (T.kern) { try { q = at('kern'); q.u16(); const nk = q.u16();
+    for (let t = 0; t < nk; t++) { const st = q.p; q.u16(); const len = q.u16(), cov = q.u16();
+      if ((cov >> 8) === 0 && (cov & 1)) { const np = q.u16(); q.p += 6; for (let k = 0; k < np; k++) { const L = q.u16(), R = q.u16(), v = q.i16(); if (nameOf[L] && nameOf[R] && v) kern[nameOf[L] + ',' + nameOf[R]] = v; } }
+      q.p = st + len; } } catch (e) { } }
+  return { font: { info, glyphs, kern }, licText: [nm[0], nm[13], nm[14]].join(' '), fsType, srcFamily: family };
 }
 
 // ------------------------------------------------------------ write .ttf
@@ -144,6 +160,32 @@ function encodeGlyph(g) {
   w.bytes(fl).bytes(xs.a).bytes(ys.a); while (w.length % 4) w.u8(0); return w.a;
 }
 function fullName(i) { return i.style && i.style !== 'Regular' ? i.family + ' ' + i.style : i.family; }
+// GPOS 'kern' feature (DFLT and latn), pair adjustment format 1; same pairs as the kern table, no pair limit.
+function gposKern(kp) {
+  const by = new Map(); for (const [a, b, v] of kp) { if (!by.has(a)) by.set(a, []); by.get(a).push([b, v]); }
+  const firsts = [...by.keys()].sort((x, y) => x - y), subs = []; let cur = [], size = 10;
+  const flush = () => { if (!cur.length) return; const w = new Wr(), n = cur.length, cov = 10 + 2 * n; let off = cov + 4 + 2 * n;
+    w.u16(1).u16(cov).u16(4).u16(0).u16(n); for (const a of cur) { w.u16(off); off += 2 + 4 * by.get(a).length; }
+    w.u16(1).u16(n); for (const a of cur) w.u16(a); for (const a of cur) { const ps = by.get(a); w.u16(ps.length); for (const [b, v] of ps) w.u16(b).i16(v); }
+    subs.push(w.a); cur = []; size = 10; };
+  for (const a of firsts) { const add = 6 + 4 * by.get(a).length; if (size + add > 60000) flush(); cur.push(a); size += add; } flush();
+  const big = 6 + 2 * subs.length + subs.reduce((t, x) => t + x.length, 0) > 65535, lk = new Wr();
+  lk.u16(big ? 9 : 2).u16(0).u16(subs.length); let o = 6 + 2 * subs.length;
+  if (big) { for (const x of subs) { lk.u16(o); o += 8; } let o2 = o; subs.forEach((x, k) => { lk.u16(1).u16(2).u32(o2 - (6 + 2 * subs.length + 8 * k)); o2 += x.length; }); }
+  else for (const x of subs) { lk.u16(o); o += x.length; }
+  for (const x of subs) lk.bytes(x);
+  const w = new Wr(); // header 10, ScriptList at 10 (2 scripts), FeatureList, LookupList
+  const sl = new Wr(); sl.u16(2).tag('DFLT').u16(14).tag('latn').u16(26); for (let k = 0; k < 2; k++) sl.u16(4).u16(0).u16(0).u16(0xFFFF).u16(1).u16(0);
+  const fl = new Wr(); fl.u16(1).tag('kern').u16(8).u16(0).u16(1).u16(0);
+  const ll = new Wr(); ll.u16(1).u16(4).bytes(lk.a);
+  w.u32(0x00010000).u16(10).u16(10 + sl.length).u16(10 + sl.length + fl.length).bytes(sl.a).bytes(fl.a).bytes(ll.a); return w.a;
+}
+// OS/2 Unicode range bits for the scripts the font holds.
+function unicodeRanges(codes) { const R = [[0, 0x20, 0x7E], [1, 0x80, 0xFF], [2, 0x100, 0x17F], [3, 0x180, 0x24F], [6, 0x300, 0x36F], [7, 0x370, 0x3FF], [9, 0x400, 0x52F], [10, 0x530, 0x58F], [11, 0x590, 0x5FF], [13, 0x600, 0x6FF],
+  [15, 0x900, 0x97F], [16, 0x980, 0x9FF], [20, 0xB80, 0xBFF], [24, 0xE00, 0xE7F], [26, 0x10A0, 0x10FF], [29, 0x1E00, 0x1EFF], [31, 0x2000, 0x206F], [33, 0x20A0, 0x20CF], [35, 0x2100, 0x214F], [36, 0x2190, 0x21FF],
+  [37, 0x2200, 0x22FF], [38, 0x2300, 0x23FF], [45, 0x2500, 0x257F], [46, 0x25A0, 0x25FF], [46, 0x2600, 0x26FF], [47, 0x2700, 0x27BF], [48, 0x3000, 0x303F], [49, 0x3040, 0x309F], [50, 0x30A0, 0x30FF], [52, 0x3130, 0x318F],
+  [56, 0xAC00, 0xD7AF], [57, 0x10000, 0x10FFFF], [67, 0xFE70, 0xFEFF], [68, 0xFF00, 0xFFEF]];
+  const u = [0, 0, 0, 0]; for (const c of codes) for (const [bit, a, b] of R) if (c >= a && c <= b) u[bit >> 5] |= (1 << (bit & 31)); return u.map(x => x >>> 0); }
 function writeTTF(font) {
   const I = font.info; let gl = font.glyphs.slice(); const nd = gl.findIndex(g => g.name === '.notdef');
   if (nd > 0) gl.unshift(gl.splice(nd, 1)[0]); if (nd < 0) gl.unshift(newFont('x').glyphs[0]);
@@ -160,11 +202,18 @@ function writeTTF(font) {
   let w = new Wr(); w.u32(0x00010000).u32(Math.round(parseFloat(I.version || '1') * 65536)).u32(0).u32(0x5F0F3CF5).u16(3).u16(I.upm).u32(hi).u32(lo).u32(hi).u32(lo).i16(X0).i16(Y0).i16(X1).i16(Y1).u16(0).u16(8).i16(2).i16(1).i16(0); tables.head = w.a;
   w = new Wr(); w.u32(0x00010000).i16(I.hasc).i16(I.hdesc).i16(0).u16(advMax).i16(minL).i16(minR).i16(maxExt).i16(1).i16(0).i16(0).i16(0).i16(0).i16(0).i16(0).i16(0).u16(ng); tables.hhea = w.a;
   w = new Wr(); w.u32(0x00010000).u16(ng).u16(maxP).u16(maxC).u16(0).u16(0).u16(1).u16(0).u16(0).u16(0).u16(0).u16(0).u16(0).u16(0).u16(0); tables.maxp = w.a;
-  const pairs = []; gl.forEach((g, gi) => g.u.forEach(c => { if (c < 0xFFFF) pairs.push([c, gi]); })); pairs.sort((a, b) => a[0] - b[0]);
-  const segs = []; for (const [c, gi] of pairs) { const L = segs[segs.length - 1]; if (L && c === L.e + 1 && gi - c === L.d) L.e = c; else segs.push({ s: c, e: c, d: gi - c }); }
+  const pairs = [], seenCp = new Set(); gl.forEach((g, gi) => g.u.forEach(c => { if (c !== 0xFFFF && c <= 0x10FFFF && !seenCp.has(c)) { seenCp.add(c); pairs.push([c, gi]); } })); pairs.sort((a, b) => a[0] - b[0]);
+  const segs = []; for (const [c, gi] of pairs) { if (c > 0xFFFF) break; const L = segs[segs.length - 1]; if (L && c === L.e + 1 && gi - c === L.d) L.e = c; else segs.push({ s: c, e: c, d: gi - c }); }
   segs.push({ s: 0xFFFF, e: 0xFFFF, d: 1 }); const sc = segs.length, es = Math.floor(Math.log2(sc)), sr = 2 * Math.pow(2, es);
-  w = new Wr(); w.u16(0).u16(2).u16(0).u16(3).u32(20).u16(3).u16(1).u32(20); w.u16(4).u16(16 + 8 * sc).u16(0).u16(sc * 2).u16(sr).u16(es).u16(2 * sc - sr);
-  for (const s of segs) w.u16(s.e); w.u16(0); for (const s of segs) w.u16(s.s); for (const s of segs) w.u16(s.d & 0xFFFF); for (const s of segs) w.u16(0); tables.cmap = w.a;
+  const f4 = new Wr(); f4.u16(4).u16(16 + 8 * sc).u16(0).u16(sc * 2).u16(sr).u16(es).u16(2 * sc - sr);
+  for (const s of segs) f4.u16(s.e); f4.u16(0); for (const s of segs) f4.u16(s.s); for (const s of segs) f4.u16(s.d & 0xFFFF); for (const s of segs) f4.u16(0);
+  w = new Wr();
+  if (pairs.some(p => p[0] > 0xFFFF)) { // characters past U+FFFF (emoji) need a format 12 map as well
+    const grp = []; for (const [c, gi] of pairs) { const L = grp[grp.length - 1]; if (L && c === L[1] + 1 && gi === L[2] + (c - L[0])) L[1] = c; else grp.push([c, c, gi]); }
+    const f12 = new Wr(); f12.u16(12).u16(0).u32(16 + 12 * grp.length).u32(0).u32(grp.length); for (const [a, b, g0] of grp) f12.u32(a).u32(b).u32(g0);
+    const o4 = 4 + 8 * 4, o12 = o4 + f4.length; w.u16(0).u16(4).u16(0).u16(3).u32(o4).u16(0).u16(4).u32(o12).u16(3).u16(1).u32(o4).u16(3).u16(10).u32(o12).bytes(f4.a).bytes(f12.a);
+  } else w.u16(0).u16(2).u16(0).u16(3).u32(20).u16(3).u16(1).u32(20).bytes(f4.a);
+  tables.cmap = w.a;
   const full = fullName(I), reg = !I.style || I.style === 'Regular';
   const N = { 0: I.copyright || 'Copyright (c) ' + new Date().getFullYear() + ' NiteCorp, LLC', 1: full, 2: 'Regular', 3: 'NiteCorp, LLC: ' + full + ': ' + I.version, 4: full, 5: 'Version ' + I.version,
     6: reg ? I.family.replace(/ /g, '') + '-Regular' : full.replace(/ /g, '-'), 8: 'NiteCorp, LLC', 9: 'NiteCorp, LLC', 10: I.desc || '', 13: CC_TEXT, 14: CC_URL };
@@ -173,11 +222,17 @@ function writeTTF(font) {
     const u = []; for (let k = 0; k < s.length; k++) { const cc = s.charCodeAt(k); u.push(cc >> 8, cc & 255); } recs.push([3, 1, 0x409, id, u]); }
   recs.sort((a, b) => a[0] - b[0] || a[3] - b[3]); w = new Wr(); w.u16(0).u16(recs.length).u16(6 + 12 * recs.length); let so = 0; const str = [];
   for (const [pl, en, la, id, b] of recs) { w.u16(pl).u16(en).u16(la).u16(id).u16(b.length).u16(so); so += b.length; str.push(...b); } w.bytes(str); tables.name = w.a;
-  const codes = pairs.map(p => p[0]);
+  const codes = pairs.map(p => p[0]), ur = unicodeRanges(codes);
   w = new Wr(); w.u16(4).i16(Math.round(advSum / ng)).u16(I.weight || 400).u16(5).u16(0).i16(650).i16(600).i16(0).i16(75).i16(650).i16(600).i16(0).i16(350).i16(50).i16(250).i16(0);
-  for (let k = 0; k < 10; k++) w.u8(0); w.u32(3).u32(0).u32(0).u32(0).tag('NITE').u16(0x40).u16(codes.length ? codes[0] : 0).u16(codes.length ? codes[codes.length - 1] : 0)
+  for (let k = 0; k < 10; k++) w.u8(0); w.u32(ur[0]).u32(ur[1]).u32(ur[2]).u32(ur[3]).tag('NITE').u16(0x40).u16(codes.length ? Math.min(codes[0], 0xFFFF) : 0).u16(codes.length ? Math.min(codes[codes.length - 1], 0xFFFF) : 0)
     .i16(I.hasc).i16(I.hdesc).i16(0).u16(I.hasc + 20).u16(-I.hdesc + 20).u32(1).u32(0).i16(I.xh).i16(I.cap).u16(0).u16(32).u16(0); tables['OS/2'] = w.a;
   w = new Wr(); w.u32(0x00030000).u32(0).i16(-100).i16(50).u32(0).u32(0).u32(0).u32(0).u32(0); tables.post = w.a;
+  const gix = {}; gl.forEach((g, gi) => { gix[g.name] = gi; });
+  const kp = Object.entries(font.kern || {}).map(([k, v]) => { const [a, b] = k.split(','); return [gix[a], gix[b], Math.round(v)]; })
+    .filter(p => p[0] !== undefined && p[1] !== undefined && p[2]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (kp.length) { const n = Math.min(kp.length, 10920), e = Math.floor(Math.log2(n)), sr = 6 * Math.pow(2, e);
+    w = new Wr(); w.u16(0).u16(1).u16(0).u16(14 + 6 * n).u16(1).u16(n).u16(sr).u16(e).u16(6 * n - sr);
+    for (const [a, b, v] of kp.slice(0, n)) w.u16(a).u16(b).i16(v); tables.kern = w.a; tables.GPOS = gposKern(kp); }
   const tags = Object.keys(tables).sort(), nT = tags.length, e2 = Math.floor(Math.log2(nT)), srr = 16 * Math.pow(2, e2);
   const sum = a => { let s = 0; for (let k = 0; k < a.length; k += 4) s = (s + ((a[k] << 24 >>> 0) + ((a[k + 1] || 0) << 16) + ((a[k + 2] || 0) << 8) + (a[k + 3] || 0))) >>> 0; return s; };
   const out = new Wr(); out.u32(0x00010000).u16(nT).u16(srr).u16(e2).u16(nT * 16 - srr); let off = 12 + 16 * nT; const offs = {};
@@ -217,5 +272,57 @@ function sitOnLines(font, g) {
   else { const dy = lo !== null ? lo - b[1] : hi - b[3]; for (const c of g.c) for (const p of c) p[1] += dy; }
   const nb = bounds(g); g.adv = Math.round(g.adv + (nb[2] - b[2])); return true;
 }
+// Line up a glyph you choose: its bottom on line `lo`, its top on line `hi` (null = the glyph's own line from LINES).
+// Only heights change: the outline is stretched up or down between the two lines; widths and gaps stay.
+function lineUp(font, g, lo, hi) {
+  const b = bounds(g); if (!b) return false; const L = linesFor(font, g) || [null, null];
+  lo = lo === undefined || lo === null ? L[0] : lo; hi = hi === undefined || hi === null ? L[1] : hi;
+  if (lo === null && hi === null) return false;
+  if (lo !== null && hi !== null && b[3] > b[1]) { const k = (hi - lo) / (b[3] - b[1]); for (const c of g.c) for (const p of c) p[1] = Math.round(lo + (p[1] - b[1]) * k);
+    const nb = bounds(g); for (const c of g.c) for (const p of c) { if (p[1] === nb[1]) p[1] = lo; if (p[1] === nb[3]) p[1] = hi; } }
+  else { const dy = lo !== null ? lo - b[1] : hi - b[3]; for (const c of g.c) for (const p of c) p[1] += dy; }
+  return true;
+}
+// Outline edges: for each height band, the leftmost and rightmost ink of a glyph.
+function flatten(c) { const out = [], n = c.length; if (!n) return out;
+  let s = c.findIndex(p => p[2]); const pts = s < 0 ? c.map(p => [p[0], p[1], 0]) : c.slice(s).concat(c.slice(0, s));
+  if (s < 0) { const m = [(pts[0][0] + pts[n - 1][0]) / 2, (pts[0][1] + pts[n - 1][1]) / 2, 1]; pts.unshift(m); }
+  const N = pts.length; let prev = pts[0]; out.push([prev[0], prev[1]]);
+  for (let i = 1; i <= N; i++) { const p = pts[i % N];
+    if (p[2]) { out.push([p[0], p[1]]); prev = p; continue; }
+    const nx = pts[(i + 1) % N], end = nx[2] ? nx : [(p[0] + nx[0]) / 2, (p[1] + nx[1]) / 2, 1];
+    for (let t = 1; t <= 8; t++) { const u = t / 8, a = (1 - u) * (1 - u), bq = 2 * u * (1 - u), cq = u * u; out.push([a * prev[0] + bq * p[0] + cq * end[0], a * prev[1] + bq * p[1] + cq * end[1]]); }
+    prev = end; if (nx[2]) i++; }
+  return out; }
+function edges(g, ys) { const polys = g.c.map(flatten); return ys.map(y => { let lo = Infinity, hi = -Infinity;
+  for (const P of polys) for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length];
+    if ((a[1] <= y && b[1] > y) || (b[1] <= y && a[1] > y)) { const x = a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]); if (x < lo) lo = x; if (x > hi) hi = x; } }
+  return lo === Infinity ? null : [lo, hi]; }); }
+// How far apart two glyphs look side by side: the average gap over the heights both cover, capped so open shapes don't count as huge gaps.
+function lookGap(font, gl, gr, kern = 0) { const I = font.info, ys = []; for (let k = 0; k < 40; k++) ys.push(I.desc2 + (k + .5) * (I.asc - I.desc2) / 40);
+  const el = edges(gl, ys), er = edges(gr, ys), cap = I.sb * 2 * 2.5; let sum = 0, n = 0;
+  ys.forEach((y, k) => { if (!el[k] && !er[k]) return; let d;
+    if (el[k] && er[k]) d = gl.adv + kern + er[k][0] - el[k][1];
+    else { const bl = bounds(gl), br = bounds(gr); d = gl.adv + kern + (er[k] ? er[k][0] : br[0]) - (el[k] ? el[k][1] : bl[2]); d = Math.max(d, cap * .8); }
+    sum += Math.min(d, cap); n++; });
+  return n ? sum / n : I.sb * 2; }
+// Kern the glyphs you choose so every pair among them looks as far apart as two straight letters (H H).
+function autoKern(font, gs, strength = 1) {
+  font.kern = font.kern || {}; const ref = font.glyphs.find(g => g.u.includes(72)) || font.glyphs.find(g => g.u.includes(73));
+  const target = ref && bounds(ref) ? lookGap(font, ref, ref) : font.info.sb * 2; let n = 0;
+  for (const a of gs) for (const b of gs) { if (!bounds(a) || !bounds(b)) continue; const key = a.name + ',' + b.name;
+    let v = Math.round((target - lookGap(font, a, b)) * strength); v = Math.max(-Math.round(font.info.upm * .12), Math.min(Math.round(font.info.upm * .05), v));
+    if (Math.abs(v) < 4) delete font.kern[key]; else { font.kern[key] = v; n++; } }
+  return n; }
+// Move, rotate (degrees, about the glyph's middle) and scale (%) a glyph; dx/dy in font units. Points stay on whole units.
+function transformGlyph(g, o) { const b = bounds(g); if (!b) return false; const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  const k = (o.scale || 100) / 100, a = (o.rot || 0) * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+  for (const c of g.c) for (const p of c) { let x = (p[0] - cx) * k, y = (p[1] - cy) * k; const xr = x * cs - y * sn, yr = x * sn + y * cs;
+    p[0] = Math.round(cx + xr + (o.dx || 0)); p[1] = Math.round(cy + yr + (o.dy || 0)); }
+  if (k !== 1 && !o.keepAdv) g.adv = Math.round(g.adv * k); return true; }
+// Give every pair among the glyphs you choose the same kerning value (0 removes it).
+function setKern(font, gs, v) { font.kern = font.kern || {}; v = Math.round(v); let n = 0;
+  for (const a of gs) for (const b of gs) { if (!bounds(a) || !bounds(b)) continue; const key = a.name + ',' + b.name; if (v) font.kern[key] = v; else delete font.kern[key]; n++; } return n; }
+function kernOf(font, a, b) { return (font.kern && font.kern[a.name + ',' + b.name]) || 0; }
 function respace(font, g, sb) { const b = bounds(g); if (!b) return; const dx = sb - b[0]; for (const c of g.c) for (const p of c) p[0] += dx; g.adv = b[2] + dx + sb; }
-if (typeof module !== 'undefined') module.exports = { parseTTF, writeTTF, runChecks, newFont, licenseVerdict, bounds, respace, sitOnLines };
+if (typeof module !== 'undefined') module.exports = { parseTTF, writeTTF, runChecks, newFont, licenseVerdict, bounds, respace, sitOnLines, lineUp, autoKern, lookGap, kernOf, transformGlyph, setKern, setChars, addSet, coverage, glyphNameFor, CSETS };

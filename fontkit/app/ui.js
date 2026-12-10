@@ -43,16 +43,36 @@ function glyphPath(ctx, g, T) { ctx.beginPath(); for (const c of g.c) pathOf(ctx
 function cellCanvas(g, cv) { const ctx = cv.getContext('2d'), W = cv.width, H = cv.height; ctx.clearRect(0, 0, W, H);
   const I = font.info, span = I.hasc - I.hdesc, k = (H - 8) / span, w = Math.max(g.adv, 1) * k, x0 = (W - w) / 2;
   ctx.fillStyle = '#e6e2d3'; glyphPath(ctx, g, p => [x0 + p[0] * k, 4 + (I.hasc - p[1]) * k]); ctx.fill('nonzero'); }
-function buildGrid() { const grid = $('grid'); grid.innerHTML = '';
+// Cells draw only while on screen, so fonts with thousands of glyphs stay quick.
+const cellObs = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => { for (const e of es) { const d = e.target, g = font.glyphs[+d.dataset.i]; let cv = d.querySelector('canvas');
+  if (e.isIntersecting) { if (!cv && g) { cv = document.createElement('canvas'); cv.width = cv.height = 144; d.prepend(cv); cellCanvas(g, cv); } } else if (cv) cv.remove(); } }, { rootMargin: '300px' }) : null;
+function buildGrid() { const grid = $('grid'); grid.innerHTML = ''; if (cellObs) cellObs.disconnect();
   font.glyphs.forEach((g, i) => { const d = document.createElement('div'); d.className = 'cell'; d.dataset.i = i; d.title = glyphTitle(g);
-    const cv = document.createElement('canvas'); cv.width = cv.height = 144; const sp = document.createElement('span'); sp.textContent = glyphLabel(g) === ' ' ? 'space' : glyphLabel(g);
-    d.append(cv, sp); d.onclick = () => { cur = i; sel.clear(); markCur(); showTab('t-edit'); }; grid.appendChild(d); cellCanvas(g, cv); });
-  markCur(); markBad(); $('g-count').textContent = font.glyphs.length + ' glyphs'; }
+    const sp = document.createElement('span'); sp.textContent = glyphLabel(g) === ' ' ? 'space' : glyphLabel(g);
+    d.append(sp); d.onclick = () => { cur = i; sel.clear(); markCur(); showTab('t-edit'); }; grid.appendChild(d);
+    if (cellObs) cellObs.observe(d); else { const cv = document.createElement('canvas'); cv.width = cv.height = 144; d.prepend(cv); cellCanvas(g, cv); } });
+  markCur(); markBad(); $('g-count').textContent = font.glyphs.length + ' glyphs'; fillSets(); filterGrid(); }
+// ------------------------------------------------------------ character sets (Glyphs tab Show bar, Spacing tab Add a set bar)
+let showSet = '', setCache = {};
+function setOf(id) { return setCache[id] || (setCache[id] = new Set(setChars(id))); }
+function fillSets() { const bar = $('g-sets'); bar.innerHTML = ''; const have = new Set(); for (const g of font.glyphs) for (const u of g.u) have.add(u);
+  const opts = [['', 'In the font']].concat(CSETS.sets.map(s => [s.id, s.name]), [['keyboards', 'Every keyboard'], ['all', 'Everything']]);
+  for (const [id, name] of opts) { const b = document.createElement('button'); let n = '';
+    if (id) { const S = setOf(id); let k = 0; for (const c of S) if (have.has(c)) k++; n = ' ' + k + '/' + S.size; b.title = (CSETS.sets.find(s => s.id === id) || {}).about || ''; }
+    b.textContent = name + n; b.className = showSet === id ? 'on' : ''; b.onclick = () => { showSet = id; fillSets(); filterGrid(); }; bar.appendChild(b); }
+  const add = $('g-addset'); if (!showSet) { add.style.display = 'none'; $('g-setinfo').textContent = ''; return; }
+  let miss = 0; for (const c of setOf(showSet)) if (!have.has(c)) miss++;
+  add.style.display = miss ? '' : 'none'; add.textContent = 'Add the ' + miss + ' missing as empty glyphs'; $('g-setinfo').textContent = miss ? miss + ' character(s) of this set are not in the font yet.' : 'Every character of this set is in the font.'; }
+function fillKSets() { const bar = $('k-sets'); bar.innerHTML = ''; const add = (l, t, fn) => { const b = document.createElement('button'); b.textContent = l; if (t) b.title = t; b.onclick = fn; bar.appendChild(b); };
+  add('Letters and figures', 'A-Z a-z 0-9', () => { $('k-glyphs').value += 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; });
+  for (const s of CSETS.sets) add(s.name, s.about, () => { $('k-glyphs').value += String.fromCodePoint(...setChars(s.id).filter(c => c > 32)); });
+  add('Clear', '', () => { $('k-glyphs').value = ''; }); }
 function glyphTitle(g) { return (g.u.length ? 'U+' + g.u[0].toString(16).toUpperCase().padStart(4, '0') + ' ' : '') + g.name; }
-function drawCell(i) { const d = document.querySelector('.cell[data-i="' + i + '"]'); if (d) cellCanvas(font.glyphs[i], d.querySelector('canvas')); }
+function drawCell(i) { const d = document.querySelector('.cell[data-i="' + i + '"]'), cv = d && d.querySelector('canvas'); if (cv) cellCanvas(font.glyphs[i], cv); }
 function markCur() { document.querySelectorAll('.cell').forEach(c => c.classList.toggle('cur', +c.dataset.i === cur)); }
 function markBad() { const bad = new Set(runChecks(font).filter(c => c.lvl === 'FAIL').map(c => c.glyph)); document.querySelectorAll('.cell').forEach(c => c.classList.toggle('bad', bad.has(glyphLabel(font.glyphs[+c.dataset.i])))); }
-function filterGrid() { const q = $('g-find').value; document.querySelectorAll('.cell').forEach(c => { const g = font.glyphs[+c.dataset.i]; c.style.display = !q || glyphLabel(g).includes(q) || g.name.toLowerCase().includes(q.toLowerCase()) ? '' : 'none'; }); markBad(); }
+function filterGrid() { const q = $('g-find').value, S = showSet ? setOf(showSet) : null; document.querySelectorAll('.cell').forEach(c => { const g = font.glyphs[+c.dataset.i];
+  c.style.display = (!S || g.u.some(u => S.has(u))) && (!q || glyphLabel(g).includes(q) || g.name.toLowerCase().includes(q.toLowerCase())) ? '' : 'none'; }); markBad(); }
 
 // ------------------------------------------------------------ editor canvas
 const ed = $('ed'); let ectx = ed.getContext('2d'), dpr = 1;
@@ -219,12 +239,50 @@ async function newProject() { if (dirty && await ask('<p>Start a new font? Unsav
 function afterLoad(full) { buildGrid(); fillInfo(); if (full) showTab('t-glyphs'); else { refreshSide(); draw(); } save(); status(); if (showTab.cur === 't-edit') fitSoon(); }
 
 // ------------------------------------------------------------ spacing, info, checks
-function fillSpacing() { if (!font) return; $('s-gap').value = font.info.sb * 2; $('s-space').value = (font.glyphs.find(g => g.u.includes(32)) || {}).adv || font.info.space;
+function fillSpacing() { if (!font) return; fillKern(); $('s-gap').value = font.info.sb * 2; $('s-space').value = (font.glyphs.find(g => g.u.includes(32)) || {}).adv || font.info.space;
   const tb = $('s-table').tBodies[0]; tb.innerHTML = '';
   font.glyphs.forEach((g, i) => { const b = bounds(g); if (!b || g.name === '.notdef') return; const tr = document.createElement('tr'), l = b[0], r = g.adv - b[2], off = l !== font.info.sb || r !== font.info.sb;
     tr.innerHTML = '<td><a href="#" data-i="' + i + '" style="color:var(--gold)">' + esc(glyphLabel(g)) + '</a></td><td class="' + (l !== font.info.sb ? 'FAIL' : '') + '">' + l + '</td><td class="' + (r !== font.info.sb ? 'FAIL' : '') + '">' + r + '</td><td>' + g.adv + '</td><td>' + (b[2] - b[0]) + '</td>'; tb.appendChild(tr); });
   tb.querySelectorAll('a').forEach(a => a.onclick = ev => { ev.preventDefault(); cur = +a.dataset.i; sel.clear(); markCur(); showTab('t-edit'); }); }
-function bindSpacing() {
+function chosenGlyphs() { if ($('k-every').checked) return font.glyphs.filter(g => g.name !== '.notdef' && bounds(g)); const t = $('k-glyphs').value, out = [], seen = new Set();
+  for (const ch of t) { if (ch === ' ') continue; const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))); if (g && !seen.has(g)) { seen.add(g); out.push(g); } } return out; }
+function fillKern() { if (!font) return; const tb = $('k-table').tBodies[0]; tb.innerHTML = ''; const byN = {}; font.glyphs.forEach(g => byN[g.name] = g);
+  const ks = Object.entries(font.kern || {}).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  for (const [k, v] of ks) { const [a, b] = k.split(','); if (!byN[a] || !byN[b]) continue; const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + esc(glyphLabel(byN[a]) + glyphLabel(byN[b])) + '</td><td><input type="number" value="' + v + '" style="width:80px"></td><td><button>Remove</button></td>';
+    tr.querySelector('input').onchange = e => { snap(); const n = Math.round(+e.target.value); if (n) font.kern[k] = n; else delete font.kern[k]; dirty = true; save(); fillKern(); };
+    tr.querySelector('button').onclick = () => { snap(); delete font.kern[k]; dirty = true; save(); fillKern(); };
+    tb.appendChild(tr); }
+  $('k-table').closest('details').querySelector('summary').textContent = 'Kerning pairs (' + ks.length + ')'; }
+function bindKern() {
+  const lineVal = v => v === '' ? null : v === 'none' ? undefined : v === 'desc' ? font.info.desc2 : lineOf(font, v);
+  $('k-lineup').onclick = () => { const gs = chosenGlyphs(); if (!gs.length) return toast('Type the glyphs, or tick All glyphs');
+    const lo = $('k-lo').value, hi = $('k-hi').value; snap(); let n = 0, skip = [];
+    for (const g of gs) { const L = linesFor(font, g) || [null, null];
+      const l = lo === 'none' ? null : lo === '' ? L[0] : lineVal(lo), h = hi === 'none' ? null : hi === '' ? L[1] : lineVal(hi);
+      if ((l === null && h === null) || !bounds(g)) { skip.push(glyphLabel(g)); continue; }
+      if (l !== null && h !== null && l >= h) { skip.push(glyphLabel(g)); continue; }
+      lineUp(font, g, l, h); respace(font, g, font.info.sb); n++; }
+    dirty = true; save(); buildGrid(); fillSpacing(); $('k-msg').textContent = n + ' glyph(s) lined up' + (skip.length ? '; left as they were (no lines to use): ' + skip.join(' ') : '') + '.'; };
+  $('k-auto').onclick = () => { const gs = chosenGlyphs(); if (gs.length < 1) return toast('Type the glyphs, or tick All glyphs'); snap();
+    const n = autoKern(font, gs, Math.max(0, +$('k-str').value || 0) / 100); dirty = true; save(); fillKern(); if (showTab.cur === 't-preview') drawPreview();
+    $('k-msg').textContent = n + ' pair(s) kerned among ' + gs.length + ' glyph(s); pairs that already look right have no kerning.'; };
+  $('k-xform').onclick = () => { const gs = chosenGlyphs(); if (!gs.length) return toast('Type the glyphs, or tick All glyphs');
+    const o = { dx: Math.round(+$('k-dx').value || 0), dy: Math.round(+$('k-dy').value || 0), rot: +$('k-rot').value || 0, scale: +$('k-scale').value || 100 };
+    if (!o.dx && !o.dy && !o.rot && o.scale === 100) return toast('Nothing to change'); if (o.scale <= 0) return toast('Scale must be above 0');
+    snap(); let n = 0; for (const g of gs) { if (transformGlyph(g, o)) { if ((o.rot || o.scale !== 100) && $('k-keepgap').checked) { const dx = o.dx; respace(font, g, font.info.sb); if (dx) { for (const c of g.c) for (const p of c) p[0] += dx; } } n++; } }
+    dirty = true; save(); buildGrid(); fillSpacing(); if (showTab.cur === 't-preview') drawPreview(); $('k-msg').textContent = n + ' glyph(s) changed.'; };
+  $('k-set').onclick = () => { const gs = chosenGlyphs(); if (!gs.length) return toast('Type the glyphs, or tick All glyphs'); snap(); const n = setKern(font, gs, +$('k-val').value || 0);
+    dirty = true; save(); fillKern(); $('k-msg').textContent = n + ' pair(s) set to ' + Math.round(+$('k-val').value || 0) + '.'; };
+  $('k-pset').onclick = () => { const t = [...$('k-pair').value.replace(/ /g, '')]; if (t.length !== 2) return toast('Type two characters, e.g. AV');
+    const G = ch => font.glyphs.find(g => g.u.includes(ch.codePointAt(0))), a = G(t[0]), b = G(t[1]); if (!a || !b) return toast('Both characters must be in the font');
+    snap(); font.kern = font.kern || {}; const v = Math.round(+$('k-pval').value || 0); if (v) font.kern[a.name + ',' + b.name] = v; else delete font.kern[a.name + ',' + b.name];
+    dirty = true; save(); fillKern(); if (showTab.cur === 't-preview') drawPreview(); $('k-msg').textContent = 'Pair ' + t.join('') + ' set to ' + v + '.'; };
+  $('k-clear').onclick = () => { const gs = chosenGlyphs(); if (!gs.length) return toast('Type the glyphs, or tick All glyphs'); snap(); const names = new Set(gs.map(g => g.name)); let n = 0;
+    for (const k of Object.keys(font.kern || {})) { const [a, b] = k.split(','); if (names.has(a) || names.has(b)) { delete font.kern[k]; n++; } }
+    dirty = true; save(); fillKern(); $('k-msg').textContent = n + ' pair(s) cleared.'; };
+}
+function bindSpacing() { bindKern();
   $('s-apply').onclick = () => { const gap = Math.round(+$('s-gap').value); if (!(gap >= 0) || gap % 2) return toast('Use an even number'); snap(); font.info.sb = gap / 2; let n = 0;
     font.glyphs.forEach(g => { if (g.name !== '.notdef' && bounds(g)) { respace(font, g, font.info.sb); n++; } }); dirty = true; save(); buildGrid(); fillSpacing(); $('s-msg').textContent = n + ' glyphs now have a ' + gap + '-unit gap.'; };
   $('s-setspace').onclick = () => { const g = font.glyphs.find(g => g.u.includes(32)); if (!g) return; snap(); g.adv = font.info.space = Math.round(+$('s-space').value); dirty = true; save(); toast('Word space set'); };
@@ -240,8 +298,8 @@ function doChecks() { if (!font) return; lastChecks = runChecks(font); const tb 
 
 // ------------------------------------------------------------ preview and specimen
 function drawText(ctx, text, x, y, size, track, color) { const I = font.info, k = size / I.upm; ctx.fillStyle = color; let pen = x;
-  for (const ch of text) { const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))) || font.glyphs[0]; const px = pen; glyphPath(ctx, g, p => [px + p[0] * k, y - p[1] * k]); ctx.fill('nonzero'); pen += g.adv * k + track * k; } return pen - x; }
-function textW(text, size, track) { const k = size / font.info.upm; let w = 0; for (const ch of text) { const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))) || font.glyphs[0]; w += (g.adv + track) * k; } return w - track * k; }
+  let prev = null; for (const ch of text) { const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))) || font.glyphs[0]; if (prev) pen += kernOf(font, prev, g) * k; const px = pen; glyphPath(ctx, g, p => [px + p[0] * k, y - p[1] * k]); ctx.fill('nonzero'); pen += g.adv * k + track * k; prev = g; } return pen - x; }
+function textW(text, size, track) { const k = size / font.info.upm; let w = 0, prev = null; for (const ch of text) { const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))) || font.glyphs[0]; w += (g.adv + track + (prev ? kernOf(font, prev, g) : 0)) * k; prev = g; } return w - track * k; }
 const THEMES = { navy: ['#0b1628', '#d4af37'], light: ['#ffffff', '#111111'], dark: ['#000000', '#ffffff'] };
 function drawPreview() { if (!font) return; const cv = $('pv'), w = cv.clientWidth; cv.width = w * (window.devicePixelRatio || 1); cv.height = 420 * (window.devicePixelRatio || 1);
   const ctx = cv.getContext('2d'); ctx.setTransform(cv.width / w, 0, 0, cv.width / w, 0, 0); const [bg, fg] = THEMES[$('p-theme').value]; ctx.fillStyle = bg; ctx.fillRect(0, 0, w, 420);
@@ -276,11 +334,17 @@ function init() {
   buildTabs(); bindSide(); bindSpacing(); bindInfo();
   $('b-new').onclick = newProject; $('b-open').onclick = () => $('file').click(); $('file').onchange = e => { openFile(e.target.files[0]); e.target.value = ''; };
   $('b-save').onclick = saveProject; $('b-export').onclick = exportTTF; $('b-undo').onclick = undo; $('b-redo').onclick = redo;
-  $('g-find').oninput = filterGrid; $('c-run').onclick = doChecks; $('r-seal').onclick = sealRules; $('r-lock').onclick = lockRules;
+  $('g-find').oninput = filterGrid;
+  $('g-addset').onclick = async () => { const miss = setChars(showSet).length - coverage(font, showSet)[0];
+    if (await ask('<p>Add ' + miss + ' empty glyphs to the font? You draw them on the Edit glyph tab; empty ones export as blanks.</p>', [['no', 'Cancel'], ['yes', 'Add', 1]]) !== 'yes') return;
+    snap(); const n = addSet(font, showSet); dirty = true; buildGrid(); save(); status(); toast(n + ' glyphs added'); };
+  $('e-dorot').onclick = () => { const a = (+$('e-rot').value || 0) * Math.PI / 180; if (!a) return; const cs = Math.cos(a), sn = Math.sin(a);
+    opSel(pts => { const b = bbox(pts), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; pts.forEach(p => { const x = p[0] - cx, y = p[1] - cy; p[0] = Math.round(cx + x * cs - y * sn); p[1] = Math.round(cy + x * sn + y * cs); }); }, 'Rotated'); };
+  fillKSets(); barify(); $('c-run').onclick = doChecks; $('r-seal').onclick = sealRules; $('r-lock').onclick = lockRules;
   $('g-add').onclick = async () => { const a = await ask('<p>Character to add (type it, or U+0041):</p><input id="ga" style="width:100%">', [['no', 'Cancel'], ['yes', 'Add', 1]]); if (a !== 'yes') return;
     let v = document.getElementById('ga').value.trim(); const cp = /^u\+[0-9a-f]+$/i.test(v) ? parseInt(v.slice(2), 16) : v.codePointAt(0); if (!cp) return;
     if (font.glyphs.some(g => g.u.includes(cp))) return toast('That character is already in the font'); snap();
-    font.glyphs.push({ u: [cp], name: 'uni' + cp.toString(16).toUpperCase().padStart(4, '0'), adv: font.info.sb * 2, c: [] }); cur = font.glyphs.length - 1; dirty = true; buildGrid(); save(); showTab('t-edit'); };
+    font.glyphs.push({ u: [cp], name: glyphNameFor(cp), adv: font.info.sb * 2, c: [] }); cur = font.glyphs.length - 1; dirty = true; buildGrid(); save(); showTab('t-edit'); };
   $('g-del').onclick = async () => { const g = font.glyphs[cur]; if (g.name === '.notdef') return toast('.notdef stays'); if (await ask('<p>Delete the glyph "' + esc(glyphLabel(g)) + '"?</p>', [['no', 'Cancel'], ['yes', 'Delete', 1]]) !== 'yes') return;
     snap(); font.glyphs.splice(cur, 1); cur = Math.max(0, cur - 1); dirty = true; buildGrid(); save(); };
   $('g-dup').onclick = async () => { const a = await ask('<p>Copy every shape from which character into "' + esc(glyphLabel(font.glyphs[cur])) + '"?</p><input id="gd" style="width:100%">', [['no', 'Cancel'], ['yes', 'Copy', 1]]); if (a !== 'yes') return;
@@ -296,5 +360,34 @@ function init() {
   let saved = null; try { saved = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { }
   if (saved && saved.font) { font = saved.font; cur = saved.cur || 0; toast('Picked up where you left off'); } else { font = newFont('WorkingName'); cur = 2; }
   buildGrid(); fillInfo(); showTab('t-glyphs'); status();
+}
+
+// ------------------------------------------------------------ button bars: every number can be typed or picked; every list is a row of buttons
+const BARS = { 'e-adv': { n: [-50, -10, -1, 1, 10, 50] }, 'e-lsb': { n: [-10, -1, 1, 10] }, 'e-rsb': { n: [-10, -1, 1, 10] }, 'e-x': { n: [-10, -1, 1, 10] }, 'e-y': { n: [-10, -1, 1, 10] },
+  'e-rot': { v: [-90, -45, -15, 15, 45, 90, 180] }, 'e-scale': { v: [50, 75, 90, 110, 125, 150, 200] },
+  's-gap': { v: [20, 40, 60, 80, 100, 120], n: [-2, 2] }, 's-space': { v: [200, 250, 300, 350], n: [-10, 10] },
+  'k-dx': { v: [0], n: [-100, -50, -10, -1, 1, 10, 50, 100] }, 'k-dy': { v: [0], n: [-100, -50, -10, -1, 1, 10, 50, 100] },
+  'k-rot': { v: [-90, -45, -30, -15, -5, 0, 5, 15, 30, 45, 90, 180] }, 'k-scale': { v: [50, 75, 90, 100, 110, 125, 150, 200] },
+  'k-str': { v: [25, 50, 75, 100, 125, 150] }, 'k-val': { v: [-100, -60, -40, -20, -10, 0, 10, 20] }, 'k-pval': { v: [-100, -60, -40, -20, -10, 0, 10, 20] },
+  'p-size': { v: [36, 48, 72, 96, 120, 160, 200, 260] }, 'p-track': { v: [-50, -20, 0, 20, 50, 100] },
+  'i-weight': { v: [100, 200, 300, 400, 500, 600, 700, 800, 900] }, 'i-upm': { v: [1000, 1024, 2048] },
+  'i-style': { t: ['Regular', 'Bold', 'Italic', 'Bold Italic', 'Light', 'Black', 'Condensed'] }, 'i-version': { t: ['1.000'], bump: 1 },
+  'p-text': { t: ['VERIDIAN POLICE', 'The quick brown fox jumps over the lazy dog', 'AVATAR WAVY TOYOTA', 'Ελληνικά Кириллица עברית العربية हिन्दी ไทย 한글 かな', '😀👮🚓🔫🚨'] },
+  'k-pair': { t: ['AV', 'AW', 'AY', 'AT', 'LT', 'LV', 'TA', 'Te', 'To', 'VA', 'Va', 'WA', 'Yo', 'FA', 'PA', 'r.', 'y.'] } };
+function fire(el) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+function barify() {
+  document.querySelectorAll('input[type=number], input[type=range], input[type=text]:not([type=file]), input:not([type])').forEach(el => {
+    if (el.dataset.barred || el.closest('dialog')) return; const cfg = BARS[el.id] || (el.type === 'number' ? { n: [-10, -1, 1, 10] } : null); if (!cfg) return; el.dataset.barred = 1;
+    const bar = document.createElement('span'); bar.className = 'bar'; const B = (l, t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; if (t) b.title = t; b.onclick = fn; bar.appendChild(b); };
+    for (const v of cfg.v || []) B(String(v), 'Set to ' + v, () => { el.value = v; fire(el); });
+    for (const d of cfg.n || []) B((d > 0 ? '+' : '\u2212') + Math.abs(d), (d > 0 ? 'Add ' : 'Take off ') + Math.abs(d), () => { el.value = Math.round(((+el.value || 0) + d) * 1000) / 1000; fire(el); });
+    for (const t of cfg.t || []) B(t.length > 18 ? t.slice(0, 16) + '\u2026' : t, t, () => { el.value = t; fire(el); });
+    if (cfg.bump) B('+0.001', 'Next version', () => { el.value = ((parseFloat(el.value) || 1) + .001).toFixed(3); fire(el); });
+    el.after(bar); });
+  document.querySelectorAll('select').forEach(el => { if (el.dataset.barred) return; el.dataset.barred = 1; el.style.display = 'none';
+    const bar = document.createElement('span'); bar.className = 'bar';
+    const mark = () => bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.value === el.value));
+    for (const o of el.options) { const b = document.createElement('button'); b.type = 'button'; b.value = o.value; b.textContent = o.textContent; b.onclick = () => { el.value = o.value; fire(el); mark(); }; bar.appendChild(b); }
+    el.addEventListener('change', mark); el.after(bar); mark(); });
 }
 init();
