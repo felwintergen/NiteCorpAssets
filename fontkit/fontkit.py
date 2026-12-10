@@ -21,6 +21,21 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
   edit respace <file.ttf> <gap> [--out F]         the same gap between every pair of letters
   edit center-hyphen <file.ttf> [--out F]         dashes to the middle of the capitals
   edit cc-by <file.ttf> [--out F]                 CC BY 4.0 names, embedding allowed (our own fonts only)
+  edit line-up <file.ttf> <glyphs> [--bottom L] [--top L] [--out F]
+                                     line up the glyphs you choose: bottom and top exactly on their lines
+                                     (L: base, xh, cap, asc, desc; default: each glyph's own lines); widths stay
+  edit auto-kern <file.ttf> <glyphs> [--strength 100] [--out F]
+                                     kern every pair among the glyphs you choose so each looks as far apart as H H
+  edit transform <file.ttf> <glyphs> [--dx N] [--dy N] [--rotate DEG] [--scale %] [--loose] [--out F]
+                                     move, rotate and scale the glyphs you choose (about each one's middle);
+                                     the standard gap is kept after rotate/scale unless --loose
+  edit set-kern <file.ttf> <glyphs> <value> [--out F]
+                                     one kerning value for every pair among them (two letters, e.g. AV: just that pair; 0 removes)
+  edit add-set <file.ttf> <sets> [--out F]
+                                     add empty glyphs for the characters of the sets the font lacks (e.g. greek+cyrillic, keyboards, emoji, all)
+  sets [file.ttf]                    list the character sets (every standard world keyboard and every emoji), with the font's coverage
+                                     <glyphs> may be ALL for every glyph in the font, or set:NAME (e.g. set:latin+greek, set:emoji)
+                                     kerning is written as a kern table and a GPOS 'kern' feature
                                      edits refuse any font not under CC BY, CC0 or public domain (rule 1);
                                      --source-license "CC0 1.0" when the font file itself carries no license text
   pack <font>                        the ready-to-share zip (only when every check passes and Chief has named the font)
@@ -96,7 +111,29 @@ def main(a):
         elif op == 'respace': edit.respace(path, int(rest[0]), out, sl)
         elif op == 'center-hyphen': edit.center_hyphen(path, out, sl)
         elif op == 'cc-by': edit.set_cc_by(path, out, sl)
-        else: raise SystemExit('edit: rename, version, respace, center-hyphen or cc-by')
+        elif op == 'line-up':
+            lo = rest[rest.index('--bottom') + 1] if '--bottom' in rest else None; hi = rest[rest.index('--top') + 1] if '--top' in rest else None
+            edit.line_up(path, rest[0], lo, hi, out, sl)
+        elif op == 'auto-kern':
+            st = float(rest[rest.index('--strength') + 1]) / 100 if '--strength' in rest else 1.0; edit.auto_kern(path, rest[0], st, out, sl)
+        elif op == 'transform':
+            g = lambda k, d: float(rest[rest.index(k) + 1]) if k in rest else d
+            edit.transform(path, rest[0], round(g('--dx', 0)), round(g('--dy', 0)), g('--rotate', 0.0), g('--scale', 100.0), '--loose' not in rest, out, sl)
+        elif op == 'set-kern': edit.set_kern(path, rest[0], float(rest[1]), out, sl)
+        elif op == 'add-set': edit.add_set(path, rest[0], out, sl)
+        else: raise SystemExit('edit: rename, version, respace, center-hyphen, cc-by, line-up, auto-kern, transform set-kern or add-set')
+    elif cmd == 'sets':
+        import json
+        data = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'app', 'charsets.json'), encoding='utf8'))
+        cm = None
+        if a:
+            from fontTools.ttLib import TTFont
+            cm = TTFont(a[0]).getBestCmap()
+        for st in data['sets']:
+            n = sum(b - x + 1 for x, b in st['ranges'])
+            have = sum(1 for x, b in st['ranges'] for c in range(x, b + 1) if c in cm) if cm is not None else None
+            print('%-11s %5d%s  %s' % (st['id'], n, '' if have is None else '  have %d' % have, st['about']))
+        print('also: keyboards (every set but emoji), all; Unicode', data['unicode'])
     elif cmd == 'pack':
         from fktool import pack
         pack.pack(a[0])

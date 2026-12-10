@@ -11,7 +11,7 @@ Open **`NiteCorp-Fontkit.html`** in a browser. It is one offline file, no instal
 - Open a .ttf (CC BY, CC0 or public domain only; other licenses are refused) or a saved project, or start a new font. Drag and drop works too.
 - **Glyphs**: every character at a glance; failing glyphs are outlined in red. Find, add, delete, copy shapes between glyphs.
 - **Edit glyph**: select, box-select and drag points, the pen for new shapes, double-click to add a point, corner / curve, flip, reverse, scale, "sit on its lines", copy / paste; zoom, pan, snapping to the font's lines; checks for the glyph as you work.
-- **Spacing**: one gap for every pair of glyphs, the word space, and a table of every glyph's gaps.
+- **Spacing**: one gap for every pair of glyphs, the word space, and a table of every glyph's gaps. **Line up** the glyphs you choose (bottom and top exactly on their own lines or ones you pick; widths and gaps stay) and **auto-kern** every pair among the glyphs you choose (each pair looks as far apart as H H; strength %, editable pair list). **Move and rotate** the glyphs you choose (X and Y in units, Z = rotation in degrees), **scale** them (%), **set one kerning value** for every pair among them or for one pair. Every option works on the glyphs you type or on **All glyphs**. Kerning shows in Preview and is exported in the .ttf as both a kern table and a GPOS 'kern' feature (GPOS has no pair limit).
 - **Preview**: type any text at any size and tracking; save a picture or the 4:3 specimen sheet.
 - **Font info**: name, version, lines, and the name check.
 - **Checks**: every glyph on its lines, the same gap everywhere, clean outlines, embedding, license and name. Export waits until every check passes.
@@ -20,7 +20,9 @@ Open **`NiteCorp-Fontkit.html`** in a browser. It is one offline file, no instal
 
 ## The command line
 
-For building fonts from drawing scripts and packing them: `python3 fontkit.py help`. Needs Python 3 with fontTools, NumPy, SciPy, OpenCV, scikit-image, Pillow and cryptography (installed separately, not part of the kit).
+For building fonts from drawing scripts and packing them: `python3 fontkit.py help`. `edit line-up`, `edit auto-kern`, `edit transform` and `edit set-kern` do the same on a .ttf, for the glyphs you name, ALL, or a set (set:latin+greek, set:emoji). `edit add-set` adds empty glyphs for a set; `sets` lists the sets and a font's coverage.
+
+Every number field can be typed or picked from its button bar, and every list is a button bar. The **Show** bar on the Glyphs tab has every standard world keyboard set (Latin, Vietnamese, symbols, Greek, Cyrillic, Armenian, Georgian, Hebrew, Arabic, Devanagari, Bengali, Tamil, Thai, Korean letters, Japanese kana) and every emoji (3,854 characters, from `app/charsets.json`, made by `node fktool/make_charsets.js`); **Add the missing** puts empty glyphs in to draw. Characters past U+FFFF (emoji) are saved with a format 12 character map. Needs Python 3 with fontTools, NumPy, SciPy, OpenCV, scikit-image, Pillow and cryptography (installed separately, not part of the kit).
 
 ## Rules
 

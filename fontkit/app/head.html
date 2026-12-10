@@ -35,6 +35,10 @@ section.show{display:block}
 #side h3:first-child{margin-top:0}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
 .row label{color:var(--mut);min-width:64px}
+.bar{display:inline-flex;gap:3px;flex-wrap:wrap;align-items:center}
+.bar button{padding:2px 7px;font-size:12px;border-radius:5px}
+.bar button.on{border-color:var(--gold);color:var(--gold)}
+.setbar{margin:6px 0}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
 .cell{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px;text-align:center;cursor:pointer}
 .cell:hover,.cell.cur{border-color:var(--gold)}
@@ -71,6 +75,8 @@ dialog::backdrop{background:#000a}
 <main>
 <section id="t-glyphs">
   <div class="row"><input id="g-find" placeholder="Find a character" style="width:160px"><button id="g-add">Add glyph</button><button id="g-dup">Copy shape from...</button><button id="g-del">Delete glyph</button><span id="g-count" style="color:var(--mut)"></span></div>
+  <div class="row setbar"><label>Show</label><span class="bar" id="g-sets"></span></div>
+  <div class="row"><button id="g-addset" class="pri" style="display:none"></button><span id="g-setinfo" style="color:var(--mut)"></span></div>
   <div id="grid"></div>
 </section>
 <section id="t-edit">
@@ -79,14 +85,17 @@ dialog::backdrop{background:#000a}
     <h3>Glyph</h3>
     <div class="row"><button id="e-prev" title="Previous glyph ([)">&lsaquo; Prev</button><b id="e-name" style="flex:1;text-align:center"></b><button id="e-next" title="Next glyph (])">Next &rsaquo;</button></div>
     <div class="row"><label>Advance</label><input type="number" id="e-adv"></div>
-    <div class="row"><label>Left gap</label><input type="number" id="e-lsb"><label style="min-width:0">Right</label><input type="number" id="e-rsb" style="width:70px"></div>
+    <div class="row"><label>Left gap</label><input type="number" id="e-lsb"></div>
+    <div class="row"><label>Right gap</label><input type="number" id="e-rsb"></div>
     <h3>Tool</h3>
     <div class="row"><button id="tool-sel" class="on" title="Select and move points (V)">Select</button><button id="tool-pen" title="Draw a new contour: click points, Enter to close (P)">Pen</button><button id="tool-pan" title="Drag the view (hold Space)">Pan</button></div>
     <h3>Point</h3>
-    <div class="row"><label>X</label><input type="number" id="e-x"><label style="min-width:0">Y</label><input type="number" id="e-y" style="width:70px"></div>
+    <div class="row"><label>X</label><input type="number" id="e-x"></div>
+    <div class="row"><label>Y</label><input type="number" id="e-y"></div>
     <div class="row"><button id="e-toggle" title="Corner or curve point (T)">Corner / curve</button><button id="e-delpt" title="Delete selected points (Delete)">Delete</button></div>
     <h3>Shape</h3>
     <div class="row"><button id="e-fliph" title="Flip left-right (H)">Flip H</button><button id="e-flipv" title="Flip top-bottom">Flip V</button><button id="e-rev" title="Reverse the contour direction">Reverse</button></div>
+    <div class="row"><label>Z (rotate)</label><input type="number" id="e-rot" value="0" style="width:70px"><button id="e-dorot" title="Rotate the selected points, or the whole glyph, about their middle (degrees; plus turns left)">Apply</button></div>
     <div class="row"><label>Scale %</label><input type="number" id="e-scale" value="100"><button id="e-doscale">Apply</button></div>
     <div class="row"><button id="e-lines" title="Move and scale the glyph so it sits exactly on its bottom and top lines">Sit on its lines</button><button id="e-delc" title="Delete the selected contour">Delete contour</button></div>
     <div class="row"><button id="e-copy" title="Ctrl+C">Copy</button><button id="e-paste" title="Ctrl+V">Paste</button><button id="e-fit" title="Fit the glyph in view (F)">Fit view</button></div>
@@ -99,6 +108,26 @@ dialog::backdrop{background:#000a}
     <div class="row"><label>Gap</label><input type="number" id="s-gap"> <span style="color:var(--mut)">units between every pair of glyphs</span><button id="s-apply" class="pri">Apply to every glyph</button></div>
     <div class="row"><label>Word space</label><input type="number" id="s-space"><button id="s-setspace">Set</button></div>
     <div id="s-msg" style="color:var(--mut)"></div></div>
+  <div class="cardbox"><h2>Change the glyphs you choose</h2>
+    <div class="row"><label>Glyphs</label><input id="k-glyphs" placeholder="Type them, e.g. AVTWYLo" style="width:260px"><label style="min-width:0"><input type="checkbox" id="k-every"> All glyphs</label></div>
+    <div class="row"><label>Add a set</label><span class="bar" id="k-sets"></span></div>
+    <h3>Line up</h3>
+    <div class="row"><label>Bottom</label><select id="k-lo"><option value="">Its own line</option><option value="base">Baseline</option><option value="xh">x-height</option><option value="cap">Cap height</option><option value="asc">Ascender</option><option value="desc">Descender</option><option value="none">Leave</option></select>
+</div>
+    <div class="row"><label>Top</label><select id="k-hi"><option value="">Its own line</option><option value="base">Baseline</option><option value="xh">x-height</option><option value="cap">Cap height</option><option value="asc">Ascender</option><option value="desc">Descender</option><option value="none">Leave</option></select>
+      <button id="k-lineup" class="pri" title="Stretch each glyph up or down so its bottom and top sit exactly on the lines; widths and gaps stay">Line up</button></div>
+    <h3>Move, rotate, scale</h3>
+    <div class="row"><label>X</label><input type="number" id="k-dx" value="0" style="width:80px"><span style="color:var(--mut)">units, plus moves right</span></div>
+    <div class="row"><label>Y</label><input type="number" id="k-dy" value="0" style="width:80px"><span style="color:var(--mut)">units, plus moves up</span></div>
+    <div class="row"><label>Z</label><input type="number" id="k-rot" value="0" style="width:80px"><span style="color:var(--mut)">degrees, plus turns left</span></div>
+    <div class="row"><label>Scale %</label><input type="number" id="k-scale" value="100" style="width:80px"></div>
+    <div class="row"><label style="min-width:0"><input type="checkbox" id="k-keepgap" checked> Keep the standard gap after rotate or scale</label><button id="k-xform" class="pri">Apply</button></div>
+    <h3>Kerning</h3>
+    <div class="row"><label>Strength %</label><input type="number" id="k-str" value="100" style="width:80px"><button id="k-auto" class="pri" title="Kern every pair among these glyphs so each pair looks as far apart as H H">Auto-kern pairs</button></div>
+    <div class="row"><label>Kerning</label><input type="number" id="k-val" value="0" style="width:80px"><button id="k-set" title="Give every pair among these glyphs this kerning (units; minus pulls closer)">Set for every pair</button><button id="k-clear">Clear their kerning</button></div>
+    <div class="row"><label>Pair</label><input id="k-pair" placeholder="e.g. AV" style="width:70px"><input type="number" id="k-pval" value="0" style="width:80px"><button id="k-pset">Set pair</button></div>
+    <div id="k-msg" style="color:var(--mut)"></div>
+    <details><summary>Kerning pairs</summary><table id="k-table"><thead><tr><th>Pair</th><th>Kern</th><th></th></tr></thead><tbody></tbody></table></details></div>
   <table id="s-table"><thead><tr><th>Glyph</th><th>Left gap</th><th>Right gap</th><th>Advance</th><th>Width</th></tr></thead><tbody></tbody></table>
 </section>
 <section id="t-preview">
@@ -139,6 +168,7 @@ dialog::backdrop{background:#000a}
   Pen: click to place points, <kbd>Enter</kbd> or double-click to close, <kbd>Esc</kbd> to cancel.<br>
   <kbd>[</kbd> <kbd>]</kbd> previous / next glyph &nbsp; <kbd>Ctrl</kbd>+<kbd>A</kbd> select all &nbsp; <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd> copy / paste shapes<br>
   <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo &nbsp; <kbd>Ctrl</kbd>+<kbd>Y</kbd> redo &nbsp; <kbd>Ctrl</kbd>+<kbd>S</kbd> save project &nbsp; <kbd>Ctrl</kbd>+<kbd>O</kbd> open &nbsp; <kbd>Ctrl</kbd>+<kbd>E</kbd> export</p></div>
+  <div class="cardbox"><h2>Changing many glyphs at once</h2><p>On the Spacing tab, type the glyphs you want, or tick <b>All glyphs</b>; every option there works on those glyphs. <b>X</b> and <b>Y</b> move them in units, <b>Z</b> rotates each about its middle (degrees), <b>Scale %</b> sizes each about its middle (the standard gap is kept unless you untick it). <b>Set for every pair</b> gives every pair among them one kerning value; <b>Set pair</b> sets one pair (e.g. AV). Kerning is saved in the .ttf as a kern table and a GPOS kern feature. Every number can be typed or picked from the buttons beside it. The Glyphs tab's <b>Show</b> bar lists every standard world keyboard set and every emoji; <b>Add the missing</b> puts empty glyphs in the font for you to draw. <b>Line up</b> stretches each one up or down so its bottom and top sit exactly on their lines (its own lines, or the ones you pick); widths and gaps stay. <b>Auto-kern pairs</b> measures every pair among those glyphs and kerns it so it looks as far apart as H H; Strength scales the result. Kerning is saved in the project, shown in Preview and written to the exported .ttf (kern table). Both can be undone.</p></div>
   <div class="cardbox"><h2>Checks</h2><p>The Checks tab tests the font against the kit's rules: every glyph on its lines, the same gap everywhere, clean outlines, embedding, license and name. Export is held back while any check fails.</p></div>
 </section>
 <section id="t-rules"><div class="cardbox" style="max-width:none"><h2>Rules (unlocked)</h2><div id="r-list"></div><h3 class="h3">Edit and seal</h3><textarea id="r-edit" style="width:100%;height:240px;font:12px ui-monospace,monospace"></textarea><div class="row"><button id="r-seal">Seal and save rules.lock</button><button id="r-lock">Lock again</button></div></div></section>
