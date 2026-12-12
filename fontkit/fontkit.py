@@ -10,6 +10,8 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
   new <Name>                         start a new font folder from the template (working name until Chief names it)
   build <font> [--only ABC]          draw and build the .ttf (--only redraws just those characters)
   check <font | file.ttf>            run the rule checks
+  std-check <font | file.ttf>        the standard checker (warnings only): USA keyboard characters, weight vs style,
+                                     missing settings; custom styles and the base style (Regular or first style) skip the weight check
   proof <font | file.ttf> [text ..]  a plain proof picture of the built font
   specimen <font> [--title TEXT]     the 4:3 specimen sheet
   info <file.ttf>                    names, license, sizes, embedding, characters
@@ -26,7 +28,7 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
                                      (L: base, xh, cap, asc, desc; default: each glyph's own lines); widths stay
   edit auto-kern <file.ttf> <glyphs> [--strength 100] [--out F]
                                      kern every pair among the glyphs you choose so each looks as far apart as H H
-  edit transform <file.ttf> <glyphs> [--dx N] [--dy N] [--rotate DEG] [--scale %] [--loose] [--out F]
+  edit transform <file.ttf> <glyphs> [--dx N] [--dy N] [--rotate DEG] [--scale %%] [--loose] [--out F]
                                      move, rotate and scale the glyphs you choose (about each one's middle);
                                      the standard gap is kept after rotate/scale unless --loose
   edit set-kern <file.ttf> <glyphs> <value> [--out F]
@@ -77,6 +79,9 @@ def main(a):
             f += check.check_ttf(path, c, others)
         else: f += check.check_ttf(path)
         sys.exit(1 if check.report(f) else 0)
+    elif cmd == 'std-check':
+        from fktool import stdcheck
+        path, c = resolve(a[0]); stdcheck.report(stdcheck.check(path, c))
     elif cmd == 'proof':
         from fktool import show
         path, c = resolve(a[0]); out = os.path.join(c['dir'], 'build', 'proof.png') if c else os.path.splitext(path)[0] + '-proof.png'
