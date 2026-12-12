@@ -1,5 +1,5 @@
 'use strict';
-const KIT_VERSION = '2.3.0';
+const KIT_VERSION = '2.4.0';
 const CC_URL = 'https://creativecommons.org/licenses/by/4.0/';
 const CC_TEXT = 'This Font Software is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0). Attribution: NiteCorp, LLC.';
 const KEPT_OUT = ['open font license', 'sil ofl', 'ofl', 'gust', 'freeware', 'cc by-sa', 'by-sa', 'sharealike', 'share alike', 'cc by-nd', 'by-nd', 'cc by-nc', 'by-nc', 'gpl', 'apache', '1001fonts', 'all rights reserved', 'eula', 'personal use'];
@@ -49,7 +49,7 @@ function bounds(g) {
 function glyphLabel(g) { return g.u.length ? String.fromCodePoint(g.u[0]) : g.name; }
 function newFont(family) {
   const font = { info: { family: family || 'WorkingName', style: 'Regular', version: '1.000', desc: '', base: 'Drawn from scratch by NiteCorp, no outside font data', upm: 1000, cap: 700, xh: 500,
-    asc: 740, desc2: -210, hasc: 900, hdesc: -260, weight: 400, sb: 42, space: 250, nsearch: '', nresult: '', named: false, copyright: 'Copyright (c) ' + new Date().getFullYear() + ' NiteCorp, LLC' }, glyphs: [] };
+    asc: 740, desc2: -210, hasc: 900, hdesc: -260, weight: 400, first: true, sb: 42, space: 250, nsearch: '', nresult: '', named: false, copyright: 'Copyright (c) ' + new Date().getFullYear() + ' NiteCorp, LLC' }, glyphs: [] };
   font.glyphs.push({ u: [], name: '.notdef', adv: 540, c: [[[60, 0, 1], [60, 700, 1], [480, 700, 1], [480, 0, 1]], [[110, 50, 1], [430, 50, 1], [430, 650, 1], [110, 650, 1]]] });
   font.glyphs.push({ u: [32, 160], name: 'space', adv: 250, c: [] });
   for (const ch of BASIC) font.glyphs.push({ u: [ch.codePointAt(0)], name: 'uni' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'), adv: 500, c: [] });
@@ -125,8 +125,10 @@ function parseTTF(buf) {
   const nm = {}; q = at('name'); q.u16(); const cnt = q.u16(), so = q.u16();
   for (let i = 0; i < cnt; i++) { const pl = q.u16(), en = q.u16(), la = q.u16(), id = q.u16(), len = q.u16(), off = q.u16(); const b = new Uint8Array(buf, T.name[0] + so + off, len); let s = '';
     if (pl === 3 || pl === 0) { for (let k = 0; k + 1 < len; k += 2) s += String.fromCharCode(b[k] << 8 | b[k + 1]); if (!nm[id] || pl === 3) nm[id] = s; } else if (pl === 1 && !nm[id]) { for (let k = 0; k < len; k++) s += String.fromCharCode(b[k]); nm[id] = s; } }
-  let fsType = 0, cap = 0, xh = 0, weight = 400;
-  if (T['OS/2']) { q = at('OS/2'); const ov = q.u16(); q.i16(); weight = q.u16(); q.u16(); fsType = q.u16(); if (ov >= 2 && T['OS/2'][1] >= 90) { q.p = T['OS/2'][0] + 86; xh = q.i16(); cap = q.i16(); } }
+  let fsType = 0, cap = 0, xh = 0, weight = 400, fsSel = 0, ulPos = 0, ulThick = 0;
+  if (T['OS/2']) { q = at('OS/2'); const ov = q.u16(); q.i16(); weight = q.u16(); q.u16(); fsType = q.u16(); if (T['OS/2'][1] >= 64) { q.p = T['OS/2'][0] + 62; fsSel = q.u16(); }
+    if (ov >= 2 && T['OS/2'][1] >= 90) { q.p = T['OS/2'][0] + 86; xh = q.i16(); cap = q.i16(); } }
+  if (T.post && T.post[1] >= 12) { q = at('post'); q.p += 8; ulPos = q.i16(); ulThick = q.i16(); }
   const byG = {}; for (const c of Object.keys(map)) (byG[map[c]] = byG[map[c]] || []).push(+c);
   const glyphs = [], nameOf = {};
   for (let i = 0; i < ng; i++) { const u = (byG[i] || []).sort((a, b) => a - b); const c = glyph(i);
@@ -138,7 +140,8 @@ function parseTTF(buf) {
   const H = find('H') || find('I'), hb = H && bounds(H);
   const info = { family: nm[16] ? family : family.replace(new RegExp(' ' + style + '$'), ''), style, version: ((nm[5] || '').match(/(\d+\.\d+)/) || [0, '1.000'])[1], desc: nm[10] || '', base: '', upm,
     cap: cap || top('H') || Math.round(upm * .7), xh: xh || top('x') || Math.round(upm * .5), asc: top('l') || top('b') || Math.round(upm * .74), desc2: bot('p') || -Math.round(upm * .21), hasc, hdesc, weight,
-    sb: hb ? hb[0] : 40, space: (find(' ') || { adv: Math.round(upm / 4) }).adv, nsearch: '', nresult: '', named: false, copyright: nm[0] || '' };
+    sb: hb ? hb[0] : 40, space: (find(' ') || { adv: Math.round(upm / 4) }).adv, nsearch: '', nresult: '', named: false, copyright: nm[0] || '', first: true,
+    src: { fsSel, ulPos, ulThick, cap, xh, names: [1, 2, 4, 5, 6].filter(id => !nm[id]) } };
   const kern = {};  // legacy 'kern' table, format 0 pairs only
   if (T.kern) { try { q = at('kern'); q.u16(); const nk = q.u16();
     for (let t = 0; t < nk; t++) { const st = q.p; q.u16(); const len = q.u16(), cov = q.u16();
@@ -264,6 +267,24 @@ function runChecks(font) {
   }
   return out;
 }
+// ------------------------------------------------------------ standard checker (warnings only; export never waits on it)
+// USA keyboard characters, weight vs style (custom styles and the base style - Regular or the first style - are exempt), missing settings.
+const US_KEYBOARD = Array.from({ length: 95 }, (_, k) => String.fromCharCode(32 + k)).join('');
+const STD_WEIGHTS = { thin: 100, hairline: 100, extralight: 200, ultralight: 200, light: 300, regular: 400, normal: 400, book: 400, medium: 500, semibold: 600, demibold: 600, bold: 700, extrabold: 800, ultrabold: 800, black: 900, heavy: 900 };
+function styleWeight(style) { let s = (style || 'Regular').toLowerCase().replace(/[ -]/g, ''); for (const sl of ['italic', 'oblique']) if (s.endsWith(sl)) s = s.slice(0, -sl.length) || 'regular'; return STD_WEIGHTS[s] || null; }
+function stdChecks(font) {
+  const out = [], I = font.info, add = (kind, msg) => out.push({ kind, msg });
+  const have = new Set(); for (const g of font.glyphs) for (const u of g.u) have.add(u);
+  const miss = [...US_KEYBOARD].filter(ch => !have.has(ch.codePointAt(0))); if (miss.length) add('keyboard', 'Missing USA keyboard characters: ' + miss.map(c => c === ' ' ? 'space' : c).join(' '));
+  const want = styleWeight(I.style), base = (I.style || 'Regular').trim().toLowerCase() === 'regular' || I.first !== false;
+  if (want && !base && (I.weight || 400) !== want) add('weight', 'Weight is ' + (I.weight || 400) + ' but the style "' + I.style + '" is ' + want + '.');
+  if (!I.cap) add('settings', 'No cap height.'); if (!I.xh) add('settings', 'No x-height.');
+  const S = I.src; if (S) { const lack = [];
+    if (!S.ulThick) lack.push('underline thickness'); if (!S.ulPos) lack.push('underline position'); if (!(S.fsSel & 0x61)) lack.push('style flag (Regular, Bold or Italic)');
+    if (!(S.fsSel & 0x80)) lack.push('typo metrics flag'); if (!S.cap) lack.push('cap height'); if (!S.xh) lack.push('x-height'); if (S.names.length) lack.push('name ID ' + S.names.join(', '));
+    if (lack.length) add('settings', 'The opened file has no ' + lack.join(', ') + '.'); }
+  return out;
+}
 function sitOnLines(font, g) {
   const L = linesFor(font, g), b = bounds(g); if (!L || !b) return false;
   const lo = L[0], hi = L[1];
@@ -325,4 +346,4 @@ function setKern(font, gs, v) { font.kern = font.kern || {}; v = Math.round(v); 
   for (const a of gs) for (const b of gs) { if (!bounds(a) || !bounds(b)) continue; const key = a.name + ',' + b.name; if (v) font.kern[key] = v; else delete font.kern[key]; n++; } return n; }
 function kernOf(font, a, b) { return (font.kern && font.kern[a.name + ',' + b.name]) || 0; }
 function respace(font, g, sb) { const b = bounds(g); if (!b) return; const dx = sb - b[0]; for (const c of g.c) for (const p of c) p[0] += dx; g.adv = b[2] + dx + sb; }
-if (typeof module !== 'undefined') module.exports = { parseTTF, writeTTF, runChecks, newFont, licenseVerdict, bounds, respace, sitOnLines, lineUp, autoKern, lookGap, kernOf, transformGlyph, setKern, setChars, addSet, coverage, glyphNameFor, CSETS };
+if (typeof module !== 'undefined') module.exports = { parseTTF, writeTTF, runChecks, stdChecks, styleWeight, newFont, licenseVerdict, bounds, respace, sitOnLines, lineUp, autoKern, lookGap, kernOf, transformGlyph, setKern, setChars, addSet, coverage, glyphNameFor, CSETS };

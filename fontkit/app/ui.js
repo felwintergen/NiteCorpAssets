@@ -288,13 +288,17 @@ function bindSpacing() { bindKern();
   $('s-setspace').onclick = () => { const g = font.glyphs.find(g => g.u.includes(32)); if (!g) return; snap(); g.adv = font.info.space = Math.round(+$('s-space').value); dirty = true; save(); toast('Word space set'); };
 }
 const INFO = { 'i-family': 'family', 'i-style': 'style', 'i-version': 'version', 'i-desc': 'desc', 'i-base': 'base', 'i-weight': 'weight', 'i-upm': 'upm', 'i-cap': 'cap', 'i-xh': 'xh', 'i-asc': 'asc', 'i-desc2': 'desc2', 'i-hasc': 'hasc', 'i-hdesc': 'hdesc', 'i-nsearch': 'nsearch', 'i-nresult': 'nresult' };
-function fillInfo() { if (!font) return; for (const [id, k] of Object.entries(INFO)) $(id).value = font.info[k]; $('i-named').checked = !!font.info.named; }
+function fillInfo() { if (!font) return; for (const [id, k] of Object.entries(INFO)) $(id).value = font.info[k]; $('i-named').checked = !!font.info.named; $('i-first').checked = font.info.first !== false; }
 function bindInfo() { for (const [id, k] of Object.entries(INFO)) $(id).onchange = e => { snap(); font.info[k] = e.target.type === 'number' ? Math.round(+e.target.value) : e.target.value.trim(); dirty = true; save(); status(); draw(); };
-  $('i-named').onchange = e => { snap(); font.info.named = e.target.checked; dirty = true; save(); }; }
+  $('i-named').onchange = e => { snap(); font.info.named = e.target.checked; dirty = true; save(); };
+  $('i-first').onchange = e => { snap(); font.info.first = e.target.checked; dirty = true; save(); }; }
 function doChecks() { if (!font) return; lastChecks = runChecks(font); const tb = $('c-table').tBodies[0]; tb.innerHTML = ''; const f = lastChecks.filter(c => c.lvl === 'FAIL').length;
   $('c-sum').innerHTML = f ? '<span class="FAIL">' + f + ' fail</span>, ' + (lastChecks.length - f) + ' note' : '<span class="OK">Every check passes</span>' + (lastChecks.length ? ', ' + lastChecks.length + ' note' : '');
   lastChecks.forEach(c => { const tr = document.createElement('tr'); tr.innerHTML = '<td class="' + c.lvl + '">' + c.lvl + '</td><td>' + c.rule + '</td><td>' + esc(c.glyph) + '</td><td>' + esc(c.msg) + '</td>';
-    if (c.glyph) { tr.style.cursor = 'pointer'; tr.onclick = () => { const i = font.glyphs.findIndex(g => glyphLabel(g) === c.glyph); if (i >= 0) { cur = i; sel.clear(); markCur(); showTab('t-edit'); } }; } tb.appendChild(tr); }); markBad(); }
+    if (c.glyph) { tr.style.cursor = 'pointer'; tr.onclick = () => { const i = font.glyphs.findIndex(g => glyphLabel(g) === c.glyph); if (i >= 0) { cur = i; sel.clear(); markCur(); showTab('t-edit'); } }; } tb.appendChild(tr); }); markBad();
+  const sc = stdChecks(font), sb = $('c-std').tBodies[0]; sb.innerHTML = '';
+  $('c-stdsum').innerHTML = sc.length ? '<span class="NOTE">' + sc.length + ' warning' + (sc.length === 1 ? '' : 's') + '</span>' : '<span class="OK">No warnings</span>';
+  sc.forEach(c => { const tr = document.createElement('tr'); tr.innerHTML = '<td class="NOTE">WARN</td><td>' + esc(c.kind) + '</td><td>' + esc(c.msg) + '</td>'; sb.appendChild(tr); }); }
 
 // ------------------------------------------------------------ preview and specimen
 function drawText(ctx, text, x, y, size, track, color) { const I = font.info, k = size / I.upm; ctx.fillStyle = color; let pen = x;
