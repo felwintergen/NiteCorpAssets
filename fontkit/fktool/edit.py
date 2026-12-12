@@ -105,6 +105,8 @@ def _pick(f, chars):
 def line_up(path, chars, lo=None, hi=None, out=None, sl=None):
     """stretch each chosen glyph up or down so its bottom and top sit on the lines; widths and gaps stay"""
     f = _open(path, sl); glyf = f['glyf']; cm = f.getBestCmap(); L = _lines(f); n = 0; skipped = []
+    for v in (lo, hi):
+        if v and v not in L: raise SystemExit('unknown line "%s" (lines: %s)' % (v, ', '.join(L)))
     picked = _pick(f, chars); have = {c for c, _ in picked}
     skipped = [] if chars == 'ALL' or chars.startswith('set:') else [c for c in chars if c not in have]
     for ch, gn in picked:

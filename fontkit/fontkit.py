@@ -11,7 +11,7 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
   build <font> [--only ABC]          draw and build the .ttf (--only redraws just those characters)
   check <font | file.ttf>            run the rule checks
   std-check <font | file.ttf>        the standard checker (warnings only): USA keyboard characters, weight vs style,
-                                     missing settings; custom styles and the base style (Regular or first style) skip the weight check
+                                     missing settings, metric flags; custom styles and the base style (Regular or first style) skip the weight check
   proof <font | file.ttf> [text ..]  a plain proof picture of the built font
   specimen <font> [--title TEXT]     the 4:3 specimen sheet
   info <file.ttf>                    names, license, sizes, embedding, characters
@@ -46,10 +46,26 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
 """
 
 def resolve(arg):
-    if arg.lower().endswith('.ttf'): return arg, None
-    c = common.config(arg); return common.ttf_path(c), c
+    if arg.lower().endswith('.ttf'): need(arg); return arg, None
+    c = common.config(arg); p = common.ttf_path(c)
+    if not os.path.isfile(p): raise SystemExit('nothing built yet: `fontkit.py build %s`' % arg)
+    return p, c
+
+def need(path):
+    if not os.path.isfile(path): raise SystemExit('no such file: %s' % path)
+
+# how many words each command needs, for a plain message instead of a crash
+NEEDS = {'check': 1, 'std-check': 1, 'proof': 1, 'specimen': 1, 'info': 1, 'new': 1, 'build': 1, 'pack': 1, 'license-ok': 1, 'edit': 2, '--seal-rules': 1}
+EDIT_NEEDS = {'rename': 1, 'version': 1, 'respace': 1, 'line-up': 1, 'auto-kern': 1, 'transform': 1, 'set-kern': 2, 'add-set': 1}
 
 def main(a):
+    if a and len(a) - 1 < NEEDS.get(a[0], 0): raise SystemExit('%s: missing what to work on (see `fontkit.py help`)' % a[0])
+    if a and a[0] == 'edit' and len(a) < 3: raise SystemExit('edit %s: missing the .ttf to edit (see `fontkit.py help`)' % a[1])
+    if a and a[0] == 'edit' and len([w for w in a[3:] if not w.startswith('--')]) < EDIT_NEEDS.get(a[1], 0): raise SystemExit('edit %s: missing a value (see `fontkit.py help`)' % a[1])
+    for flag in ('--out', '--title', '--only', '--bottom', '--top', '--strength', '--dx', '--dy', '--rotate', '--scale', '--source-license'):
+        if a and flag in a and a.index(flag) == len(a) - 1: raise SystemExit('%s needs a value after it' % flag)
+    if a and a[0] == 'edit' and len(a) > 2 and a[1] != 'add-set': need(a[2])
+    if a and a[0] == 'edit' and a[1] == 'add-set' and len(a) > 2: need(a[2])
     ver = open(os.path.join(common.ROOT, 'VERSION')).read().strip()
     if not a or a[0] in ('help', '-h', '--help'): print(HELP % ver); return
     cmd, a = a[0], a[1:]
@@ -85,16 +101,22 @@ def main(a):
     elif cmd == 'proof':
         from fktool import show
         path, c = resolve(a[0]); out = os.path.join(c['dir'], 'build', 'proof.png') if c else os.path.splitext(path)[0] + '-proof.png'
-        show.proof(path, out, a[1:] or None)
+        need(path); os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True); show.proof(path, out, a[1:] or None)
     elif cmd == 'specimen':
         from fktool import show
-        path, c = resolve(a[0]); title = a[a.index('--title') + 1] if '--title' in a else c['family'].upper()
+        path, c = resolve(a[0]); need(path)
+        if c is None:                       # a bare .ttf: names come from the file, the sheet goes next to it
+            from fontTools.ttLib import TTFont
+            n = {r.nameID: str(r) for r in TTFont(path)['name'].names if r.platformID == 3}
+            c = {'family': n.get(16) or n.get(1) or os.path.splitext(os.path.basename(path))[0], 'version': (n.get(5) or '').replace('Version ', ''),
+                 'chief_named': True, 'dir': os.path.dirname(os.path.abspath(path))}
+        title = a[a.index('--title') + 1] if '--title' in a else c['family'].upper()
         label = c['family'].upper() + ('' if c.get('chief_named') else ' (WORKING NAME)') + '  ' + c['version']
         lic = 'Licensed CC BY 4.0  \u2022  Attribution: NiteCorp, LLC'
         show.specimen(path, os.path.join(c['dir'], c['family'].replace(' ', '') + '-specimen.png'), title, label, lic)
     elif cmd == 'info':
         from fktool import show
-        show.info(resolve(a[0])[0])
+        p = resolve(a[0])[0]; need(p); show.info(p)
     elif cmd == 'name-check':
         from fktool import names
         p = argparse.ArgumentParser(); p.add_argument('font'); p.add_argument('name'); p.add_argument('--searched', required=True)
@@ -128,7 +150,6 @@ def main(a):
         elif op == 'add-set': edit.add_set(path, rest[0], out, sl)
         else: raise SystemExit('edit: rename, version, respace, center-hyphen, cc-by, line-up, auto-kern, transform set-kern or add-set')
     elif cmd == 'sets':
-        import json
         data = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'app', 'charsets.json'), encoding='utf8'))
         cm = None
         if a:
@@ -144,4 +165,8 @@ def main(a):
         pack.pack(a[0])
     else: raise SystemExit('unknown command "%s" (try `fontkit.py help`)' % cmd)
 
-if __name__ == '__main__': main(sys.argv[1:])
+if __name__ == '__main__':
+    try: main(sys.argv[1:])
+    except EOFError: raise SystemExit('no password given (the rules open only with the password)')
+    except KeyboardInterrupt: raise SystemExit('stopped')
+    except ValueError as e: raise SystemExit('not a usable value: %s (see `fontkit.py help`)' % e)

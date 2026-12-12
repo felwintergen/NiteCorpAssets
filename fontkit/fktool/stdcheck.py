@@ -4,7 +4,8 @@ Three checks (Chief 2026-12-12):
   keyboard  every character of the standard USA keyboard (printable ASCII, U+0020..U+007E)
   weight    the weight number matches the style name; custom (non-standard) styles and the base style are exempt.
             The base style is Regular or the first style of its family.
-  settings  font settings that should be filled in: underline, style flags, typo metrics flag, cap / x-height, basic names
+  settings  font settings that should be filled in: underline, style flags, cap / x-height, basic names
+  metrics   metric flags and line metrics: typo metrics flag, Windows lines cover every glyph, the three line sets agree
 """
 import os, glob, json
 from fontTools.ttLib import TTFont
@@ -59,12 +60,26 @@ def check(path, cfg=None):
     if not post.underlinePosition: add('settings', 'no underline position (post.underlinePosition is 0)')
     fs = os2.fsSelection
     if not fs & (1 | 1 << 5 | 1 << 6): add('settings', 'no style flag set (fsSelection has none of Regular, Bold, Italic)')
-    if not fs & 1 << 7: add('settings', 'typo metrics flag not set (fsSelection USE_TYPO_METRICS)')
     if os2.version < 2 or not getattr(os2, 'sCapHeight', 0): add('settings', 'no cap height in OS/2')
     if os2.version < 2 or not getattr(os2, 'sxHeight', 0): add('settings', 'no x-height in OS/2')
+    out += metrics(f)
     n = nm(f)
     for i, what in ((1, 'family'), (2, 'style'), (4, 'full name'), (5, 'version'), (6, 'PostScript name')):
         if not n.get(i): add('settings', 'no %s name (name ID %d)' % (what, i))
+    return out
+
+def metrics(f):
+    """Metric flags and line metrics (Chief 2026-12-12: "add to standard checker: metric flags")."""
+    out = []; add = lambda msg: out.append(('metrics', msg)); os2 = f['OS/2']; hh = f['hhea']; hd = f['head']
+    if not os2.fsSelection & 1 << 7: add('typo metrics flag not set (fsSelection USE_TYPO_METRICS): line height can differ between programs')
+    if os2.usWinAscent < hd.yMax: add('Windows top line %d is below the tallest glyph %d: tops can be cut off on Windows' % (os2.usWinAscent, hd.yMax))
+    if os2.usWinDescent < -hd.yMin: add('Windows bottom line %d is above the lowest glyph %d: bottoms can be cut off on Windows' % (-os2.usWinDescent, hd.yMin))
+    if (hh.ascent, hh.descent, hh.lineGap) != (os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap):
+        add('Mac lines (hhea %d/%d/%d) and typo lines (%d/%d/%d) differ: line height can differ between Mac and Windows'
+            % (hh.ascent, hh.descent, hh.lineGap, os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap))
+    if not os2.fsSelection & 1 << 7 and (os2.usWinAscent, os2.usWinDescent) != (os2.sTypoAscender, -os2.sTypoDescender):
+        add('without the typo flag Windows uses its own lines (%d/%d), not the typo lines (%d/%d)' % (os2.usWinAscent, -os2.usWinDescent, os2.sTypoAscender, os2.sTypoDescender))
+    if hd.flags & 1 == 0: add('baseline flag not set (head.flags bit 0: baseline at y=0)')
     return out
 
 def report(findings):

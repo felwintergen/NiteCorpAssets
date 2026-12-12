@@ -74,9 +74,9 @@ function parseTTF(buf) {
   for (let i = 0; i < n; i++) { const t = r.tag(); r.u32(); T[t] = [r.u32(), r.u32()]; }
   for (const t of ['head', 'maxp', 'hhea', 'hmtx', 'loca', 'glyf', 'cmap', 'name']) if (!T[t]) throw new Error('This font has no "' + t + '" table.');
   const at = t => new Rd(buf, T[t][0]);
-  let q = at('head'); q.p += 18; const upm = q.u16(); q.p += 30; const locFmt = q.i16();
+  let q = at('head'); q.p += 16; const hdFlags = q.u16(), upm = q.u16(); q.p += 18; const hdYMin = q.i16(); q.i16(); const hdYMax = q.i16(); q.p += 6; const locFmt = q.i16();
   q = at('maxp'); q.p += 4; const ng = q.u16();
-  q = at('hhea'); q.p += 4; const hasc = q.i16(), hdesc = q.i16(); q.p += 26; const nh = q.u16();
+  q = at('hhea'); q.p += 4; const hasc = q.i16(), hdesc = q.i16(), hgap = q.i16(); q.p += 24; const nh = q.u16();
   const adv = []; q = at('hmtx'); for (let i = 0; i < ng; i++) { if (i < nh) { adv[i] = q.u16(); q.i16(); } else adv[i] = adv[nh - 1]; }
   const loca = []; q = at('loca'); for (let i = 0; i <= ng; i++) loca[i] = locFmt ? q.u32() : q.u16() * 2;
   const cache = {};
@@ -125,8 +125,9 @@ function parseTTF(buf) {
   const nm = {}; q = at('name'); q.u16(); const cnt = q.u16(), so = q.u16();
   for (let i = 0; i < cnt; i++) { const pl = q.u16(), en = q.u16(), la = q.u16(), id = q.u16(), len = q.u16(), off = q.u16(); const b = new Uint8Array(buf, T.name[0] + so + off, len); let s = '';
     if (pl === 3 || pl === 0) { for (let k = 0; k + 1 < len; k += 2) s += String.fromCharCode(b[k] << 8 | b[k + 1]); if (!nm[id] || pl === 3) nm[id] = s; } else if (pl === 1 && !nm[id]) { for (let k = 0; k < len; k++) s += String.fromCharCode(b[k]); nm[id] = s; } }
-  let fsType = 0, cap = 0, xh = 0, weight = 400, fsSel = 0, ulPos = 0, ulThick = 0;
+  let fsType = 0, cap = 0, xh = 0, weight = 400, fsSel = 0, ulPos = 0, ulThick = 0, typo = null, win = null;
   if (T['OS/2']) { q = at('OS/2'); const ov = q.u16(); q.i16(); weight = q.u16(); q.u16(); fsType = q.u16(); if (T['OS/2'][1] >= 64) { q.p = T['OS/2'][0] + 62; fsSel = q.u16(); }
+    if (T['OS/2'][1] >= 78) { q.p = T['OS/2'][0] + 68; typo = [q.i16(), q.i16(), q.i16()]; win = [q.u16(), q.u16()]; }
     if (ov >= 2 && T['OS/2'][1] >= 90) { q.p = T['OS/2'][0] + 86; xh = q.i16(); cap = q.i16(); } }
   if (T.post && T.post[1] >= 12) { q = at('post'); q.p += 8; ulPos = q.i16(); ulThick = q.i16(); }
   const byG = {}; for (const c of Object.keys(map)) (byG[map[c]] = byG[map[c]] || []).push(+c);
@@ -141,7 +142,7 @@ function parseTTF(buf) {
   const info = { family: nm[16] ? family : family.replace(new RegExp(' ' + style + '$'), ''), style, version: ((nm[5] || '').match(/(\d+\.\d+)/) || [0, '1.000'])[1], desc: nm[10] || '', base: '', upm,
     cap: cap || top('H') || Math.round(upm * .7), xh: xh || top('x') || Math.round(upm * .5), asc: top('l') || top('b') || Math.round(upm * .74), desc2: bot('p') || -Math.round(upm * .21), hasc, hdesc, weight,
     sb: hb ? hb[0] : 40, space: (find(' ') || { adv: Math.round(upm / 4) }).adv, nsearch: '', nresult: '', named: false, copyright: nm[0] || '', first: true,
-    src: { fsSel, ulPos, ulThick, cap, xh, names: [1, 2, 4, 5, 6].filter(id => !nm[id]) } };
+    src: { fsSel, ulPos, ulThick, cap, xh, names: [1, 2, 4, 5, 6].filter(id => !nm[id]), hhea: [hasc, hdesc, hgap], typo, win, flags: hdFlags, yMin: hdYMin, yMax: hdYMax } };
   const kern = {};  // legacy 'kern' table, format 0 pairs only
   if (T.kern) { try { q = at('kern'); q.u16(); const nk = q.u16();
     for (let t = 0; t < nk; t++) { const st = q.p; q.u16(); const len = q.u16(), cov = q.u16();
@@ -281,8 +282,16 @@ function stdChecks(font) {
   if (!I.cap) add('settings', 'No cap height.'); if (!I.xh) add('settings', 'No x-height.');
   const S = I.src; if (S) { const lack = [];
     if (!S.ulThick) lack.push('underline thickness'); if (!S.ulPos) lack.push('underline position'); if (!(S.fsSel & 0x61)) lack.push('style flag (Regular, Bold or Italic)');
-    if (!(S.fsSel & 0x80)) lack.push('typo metrics flag'); if (!S.cap) lack.push('cap height'); if (!S.xh) lack.push('x-height'); if (S.names.length) lack.push('name ID ' + S.names.join(', '));
-    if (lack.length) add('settings', 'The opened file has no ' + lack.join(', ') + '.'); }
+    if (!S.cap) lack.push('cap height'); if (!S.xh) lack.push('x-height'); if (S.names.length) lack.push('name ID ' + S.names.join(', '));
+    if (lack.length) add('settings', 'The opened file has no ' + lack.join(', ') + '.');
+    if (!(S.fsSel & 0x80)) add('metrics', 'The opened file has no typo metrics flag: line height can differ between programs.');
+    if (S.win && S.win[0] < S.yMax) add('metrics', 'The opened file\'s Windows top line ' + S.win[0] + ' is below its tallest glyph ' + S.yMax + ': tops can be cut off on Windows.');
+    if (S.win && S.win[1] < -S.yMin) add('metrics', 'The opened file\'s Windows bottom line ' + -S.win[1] + ' is above its lowest glyph ' + S.yMin + ': bottoms can be cut off on Windows.');
+    if (S.typo && S.hhea.join() !== S.typo.join()) add('metrics', 'The opened file\'s Mac lines (' + S.hhea.join('/') + ') and typo lines (' + S.typo.join('/') + ') differ.');
+    if (!(S.flags & 1)) add('metrics', 'The opened file has no baseline flag (head.flags bit 0).'); }
+  let y0 = 0, y1 = 0; for (const g of font.glyphs) { const b = bounds(g); if (b) { y0 = Math.min(y0, b[1]); y1 = Math.max(y1, b[3]); } }
+  if (y1 > I.hasc + 20) add('metrics', 'The tallest glyph (' + y1 + ') goes above the exported Windows top line (' + (I.hasc + 20) + '): raise Line top on Font info.');
+  if (y0 < I.hdesc - 20) add('metrics', 'The lowest glyph (' + y0 + ') goes below the exported Windows bottom line (' + (I.hdesc - 20) + '): lower Line bottom on Font info.');
   return out;
 }
 function sitOnLines(font, g) {
