@@ -51,7 +51,7 @@ Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp use
 | NiteBlock | `NiteBlock` | 1.000 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Pixel, Blocky |
 | NiteLetter | `NiteLetter` | 5.400 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Serif |
 | NiteStone | `NiteStone` | 2.100 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Sans |
-| NiteType | `NiteType` | 1.100 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Serif |
+| NiteType | `NiteType` | 1.200 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Serif |
 | NiteZen | `NiteZen` | 1.5 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Brush |
 | Valorious | `Valorious` | 1.201 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | - |
 | Vascaro | `Vascaro` | 1.000 / 1.500 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Script |
