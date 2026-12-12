@@ -19,7 +19,7 @@ def proof(path, out, lines=None, size=200):
     for i, l in enumerate(lines): d.text((40, 30 + i * size * 1.28), l, font=f, fill='black')
     im.save(out); print('proof ->', out)
 
-def specimen(path, out, title, label, lic_line='Licensed CC BY 4.0  \u2022  Attribution: NiteCorp, LLC'):
+def specimen(path, out, title, label, lic_line='Licensed CC BY 4.0  \u2022  Attribution: NiteCorp, LLC', maker='PRODUCT OF NITECORP, LLC'):
     W, H = 2400, 1800; NAVY, GOLD, PALE = (11, 22, 40), (212, 175, 55), (226, 214, 180)
     im = Image.new('RGB', (W, H), NAVY); d = ImageDraw.Draw(im); cm = TTFont(path).getBestCmap()
     def line(txt, y, sz, fill, track=0):
@@ -34,5 +34,5 @@ def specimen(path, out, title, label, lic_line='Licensed CC BY 4.0  \u2022  Attr
     line('abcdefghijklmnopqrstuvwxyz', 980, 112, PALE, 2); line('0123456789  &  @  $  %  #', 1135, 124, PALE, 2)
     line('. , : ; ! ?  ‘ ’ “ ”  ( ) [ ]  - – —  / \\  + = * © ® ™', 1300, 84, PALE, 0)
     d.line((300, 1590, W - 300, 1590), fill=GOLD, width=3)
-    line('PRODUCT OF NITECORP, LLC', 1620, 56, GOLD, 10); line('Licensed CC BY 4.0  •  Attribution: NiteCorp, LLC', 1695, 40, PALE, 2)
+    line(maker, 1620, 56, GOLD, 10); line(lic_line, 1695, 40, PALE, 2)
     im.save(out); print('specimen ->', out)

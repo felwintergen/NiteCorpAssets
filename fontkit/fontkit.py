@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """nc-fontkit: NiteCorp's kit to create, edit and work with fonts. `python3 fontkit.py help`"""
-import sys, os, glob, json, shutil, argparse
+import sys, os, re, glob, json, shutil, argparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fktool import common, policy, hardrules
 
@@ -75,7 +75,8 @@ def main(a):
     elif cmd == 'app': import fktool.app as ap; ap.build()
     elif cmd == 'list':
         for d in sorted(os.listdir(common.FONTS)):
-            c = common.config(d); print('%-20s %-8s %-10s %s' % (c['family'], c['version'], c['license'], 'named by Chief' if c.get('chief_named') else 'WORKING NAME'))
+            c = common.config(d); print('%-24s %-8s %-12s %-26s %s' % (c['family'], c['version'], c['license'], ', '.join(c.get('styles', [])) or '-',
+                ('by ' + c['author']) if c.get('third_party') else ('named by Chief' if c.get('chief_named') else 'WORKING NAME')))
     elif cmd == 'new':
         from fktool import names
         name = a[0]; d = os.path.join(common.FONTS, name)
@@ -92,8 +93,13 @@ def main(a):
         from fktool import check
         path, c = resolve(a[0]); f = []
         if c:
-            f += check.check_folder(c); others = [o for o in glob.glob(os.path.join(c['dir'], '*.ttf')) if os.path.abspath(o) != os.path.abspath(path)]
-            f += check.check_ttf(path, c, others)
+            f += check.check_folder(c); alls = common.ttf_paths(c) if c.get('files') else [path]
+            for p in alls:                          # every file of a font that came into the kit with several
+                if len(alls) > 1: print('%s:' % os.path.basename(p))
+                g = check.check_ttf(p, c, [o for o in glob.glob(os.path.join(c['dir'], '*.ttf')) if os.path.abspath(o) != os.path.abspath(p)])
+                if len(alls) > 1: check.report(g)
+                f += g
+            if len(alls) > 1: print('all files:')
         else: f += check.check_ttf(path)
         sys.exit(1 if check.report(f) else 0)
     elif cmd == 'std-check':
@@ -113,8 +119,9 @@ def main(a):
                  'chief_named': True, 'dir': os.path.dirname(os.path.abspath(path))}
         title = a[a.index('--title') + 1] if '--title' in a else c['family'].upper()
         label = c['family'].upper() + ('' if c.get('chief_named') else ' (WORKING NAME)') + '  ' + c['version']
-        lic = 'Licensed CC BY 4.0  \u2022  Attribution: NiteCorp, LLC'
-        show.specimen(path, os.path.join(c['dir'], c['family'].replace(' ', '') + '-specimen.png'), title, label, lic)
+        lic, maker = 'Licensed CC BY 4.0  \u2022  Attribution: NiteCorp, LLC', 'PRODUCT OF NITECORP, LLC'
+        if c.get('third_party'): lic, maker = c.get('license_name', c['license']), 'FONT BY ' + c.get('author', '').upper()   # someone else's font: their name and license
+        show.specimen(path, os.path.join(c['dir'], re.sub(r'[^A-Za-z0-9_.-]', '', c['family']) + '-specimen.png'), title, label, lic, maker)
     elif cmd == 'info':
         from fktool import show
         p = resolve(a[0])[0]; need(p); show.info(p)

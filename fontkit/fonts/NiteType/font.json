@@ -1,0 +1,22 @@
+{
+  "family": "NiteType",
+  "chief_named": true,
+  "version": "1.100",
+  "license": "cc-by-4.0",
+  "license_name": "CC BY 4.0, attribution NiteCorp, LLC",
+  "prebuilt": true,
+  "files": [
+    "NiteType-Regular.ttf"
+  ],
+  "styles": [
+    "Serif"
+  ],
+  "file_styles": {},
+  "ignore": [],
+  "side_bearing": 22,
+  "upm": 1000,
+  "cap": 700,
+  "xheight": 480,
+  "source": "felwintergen/vp-fonts NiteType/ (drawing scripts stay there)",
+  "description": "An original high-contrast serif, drawn for the NiteCorp wordmark."
+}

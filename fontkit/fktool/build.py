@@ -51,7 +51,9 @@ def license_names(c):
     raise SystemExit('font.json license must be cc-by-4.0: the kit makes CC BY fonts only (rules 1 and 4)')
 
 def build(name, only=None):
-    c = common.config(name); F = common.load_glyphs(c); cache_p = os.path.join(c['dir'], 'build', 'outlines.json')
+    c = common.config(name)
+    if c.get('prebuilt'): raise SystemExit('%s came into the kit already built (no drawing script): change it with the `edit` commands or the app' % name)
+    F = common.load_glyphs(c); cache_p = os.path.join(c['dir'], 'build', 'outlines.json')
     os.makedirs(os.path.dirname(cache_p), exist_ok=True)
     cache = json.load(open(cache_p)) if only and os.path.exists(cache_p) else {}
     glyphs = {}

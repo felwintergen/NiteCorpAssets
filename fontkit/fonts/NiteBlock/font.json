@@ -1,0 +1,23 @@
+{
+  "family": "NiteBlock",
+  "chief_named": true,
+  "version": "1.000",
+  "license": "cc-by-4.0",
+  "license_name": "CC BY 4.0, attribution NiteCorp, LLC",
+  "prebuilt": true,
+  "files": [
+    "NiteBlock.ttf"
+  ],
+  "styles": [
+    "Pixel",
+    "Blocky"
+  ],
+  "file_styles": {},
+  "ignore": [],
+  "side_bearing": 0,
+  "upm": 8192,
+  "cap": 5736,
+  "xheight": 3824,
+  "source": "felwintergen/vp-fonts NiteBlock/ (drawing scripts stay there)",
+  "description": ""
+}

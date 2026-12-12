@@ -14,9 +14,10 @@ Open **`NiteCorp-Fontkit.html`** in a browser. It is one offline file, no instal
 - **Spacing**: one gap for every pair of glyphs, the word space, and a table of every glyph's gaps. **Line up** the glyphs you choose (bottom and top exactly on their own lines or ones you pick; widths and gaps stay) and **auto-kern** every pair among the glyphs you choose (each pair looks as far apart as H H; strength %, editable pair list). **Move and rotate** the glyphs you choose (X and Y in units, Z = rotation in degrees), **scale** them (%), **set one kerning value** for every pair among them or for one pair. Every option works on the glyphs you type or on **All glyphs**. Kerning shows in Preview and is exported in the .ttf as both a kern table and a GPOS 'kern' feature (GPOS has no pair limit).
 - **Preview**: five layouts (Text, 4:3 specimen with the confusables panel, PRODUCT OF NITECORP, LLC and the LOT 20-26 caution box, Every character, Waterfall, Word on 3 colors); several lines of text with presets (name, alphabet, numbers, pangram, USA keyboard, confusables, kerning, world scripts, emoji); size, tracking, line spacing, alignment; color themes, your own colors or a transparent background; guides (baseline, x-height, cap height, ascender / descender, glyph boxes); save any layout at 1x, 2x or 4x.
 - **Font info**: name, version, lines, and the name check.
+- **Styles and ignore boxes** (Font info): give a font styles (serif, sans, slab, display, monospace, script, calligraphy, handwriting, graffiti, brush, painted, decorative, grunge, stencil, pixel, blocky). Irregular styles skip the line-up and even-spacing checks; stencil, pixel and blocky let round glyphs overshoot a little; the ignore boxes switch those checks off for any irregular font. In font.json: `"styles"` and `"ignore"` (`lines`, `gaps`, `overshoot`).
 - **Checks**: every glyph on its lines, the same gap everywhere, clean outlines, embedding, license and name. Export waits until every check passes.
 - **Standard checker** (on the Checks tab, warnings only, export never waits on it): missing USA keyboard characters, a weight that does not match the style, and missing font settings (underline, style flags, cap / x-height, basic names) and metric flags (typo metrics flag, Windows lines that cut off glyphs, Mac and typo lines that disagree, baseline flag). Custom styles and the base style (Regular, or the first style of its family: ticked on Font info, or `"first_style"` in font.json) skip the weight check. Command line: `python3 fontkit.py std-check <font | file.ttf>`.
-- **License** and **Help** tabs.
+- **License** tab: the kit's license, the open font's own license and credit line, and every font in the kit with its license and credit line. **Help** tab.
 - Dark mode (grays) and **Light mode**: the button at the top right switches; the browser remembers the choice.
 - NiteCorp fonts have no working names: any NiteCorp font you open (and any font named in the kit) opens as named. Only a font started with **New** is a working name until Chief names it.
 - The **.notdef** (shown for characters a font lacks) is the NiteCorp one: a box with the font's own "?" inside, in its style. It is made on export and by `fontkit.py build`; `edit notdef` puts it in an existing .ttf.
@@ -36,11 +37,38 @@ The kit's rules are locked: kept encrypted in `rules.lock` (and inside the app).
 
 - `NiteCorp-Fontkit.html`: the app (built from `app/` and `rules.lock` with `fontkit.py app`).
 - `fontkit.py`, `fktool/`: the command line (build, check, edit, specimen, name check, pack).
-- `fonts/<Font>/`: one folder per font: `font.json`, `glyphs.py`, the .ttf, README, LICENSE, name check, specimen, zip.
+- `fonts/<Font>/`: one folder per font: `font.json` (with its styles), the .ttf files, README, LICENSE, specimen; fonts the kit draws also have `glyphs.py`, a name check and a zip.
 - `templates/new-font/`, `handoffs/` (text docs only), `quarantine/` (kept until Chief asks for deletion).
 
 ## Fonts in the kit
 
-| Font | Version | License |
-|---|---|---|
-| Valorious | 1.201 | CC BY 4.0, attribution NiteCorp, LLC |
+Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp uses (rule 39). Each folder in `fonts/` holds the font files, `LICENSE.txt`, `README.txt`, `font.json` (styles, license) and its specimen. Fonts brought in already built keep their drawing scripts in the font library (felwintergen/vp-fonts). Kept out: OFL fonts (Kirovna Serif, Veridian Premium, Veridian Modified, Barlow and others, rule 29) and fonts whose files block embedding (CorpGrid, Dream Orphans, Ferrum, Tempo, Vegur, rule 2).
+
+| Font | Folder | Version | By | License | Styles |
+|---|---|---|---|---|---|
+| Militaire | `Militaire` | 3.3 / 4.1 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Stencil |
+| NiteBlock | `NiteBlock` | 1.000 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Pixel, Blocky |
+| NiteLetter | `NiteLetter` | 5.400 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Serif |
+| NiteStone | `NiteStone` | 2.100 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Sans |
+| NiteType | `NiteType` | 1.100 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Serif |
+| NiteZen | `NiteZen` | 1.5 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Brush |
+| Valorious | `Valorious` | 1.201 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | - |
+| Vascaro | `Vascaro` | 1.000 / 1.500 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Script |
+| [removed] | `[removed]` | 1.00 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Blocky, Display |
+| Erratic Cursive | `ErraticCursive` | 1.00 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Script, Handwriting |
+| [removed] | `[removed]` | 4.101 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Monospace |
+| [removed] | `[removed]` | 1.40 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Handwriting |
+| [removed] | `[removed]` | 3.201 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Display |
+| [removed] | `[removed]` | 3.002 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Display |
+| [removed] | `[removed]` | 001.005 | María del Carmen Martínez García | Public domain | Handwriting |
+| [removed] | `[removed]` | 1.00 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Handwriting |
+| [removed] | `[removed]` | 3.100 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Pixel |
+| Operation Napalm | `OperationNapalm` | 1.10 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Stencil |
+| [removed] | `[removed]` | 5.000 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Display |
+| [removed] | `[removed]` | 1.04 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Display |
+| [removed] | `[removed]` | 1.05 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Grunge |
+| [removed] | `[removed]` | 1.00 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Grunge |
+| Unitblock | `Unitblock` | 0.81 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Blocky |
+| [removed] | `[removed]` | 1.100 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Grunge |
+| [removed] | `[removed]` | 3.201 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Display |
+| [removed] | `[removed]` | 0.60 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Display |

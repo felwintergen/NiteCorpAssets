@@ -44,5 +44,10 @@
       0,
       null
     ]
-  }
+  },
+  "styles": [
+    "Serif",
+    "Display"
+  ],
+  "ignore": []
 }

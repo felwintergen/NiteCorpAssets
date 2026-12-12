@@ -16,6 +16,16 @@ function addSet(font, ids) { const have = new Set(); for (const g of font.glyphs
   for (const cp of setChars(ids)) if (!have.has(cp)) { const ws = cp === 0x20 || cp === 0xA0 || cp === 0x3000; font.glyphs.push({ u: [cp], name: cp === 0x20 ? 'space' : glyphNameFor(cp), adv: ws ? (cp === 0x3000 ? font.info.upm : Math.round(font.info.upm / 4)) : font.info.sb * 2, c: [] }); n++; }
   return n; }
 function coverage(font, id) { const have = new Set(); for (const g of font.glyphs) if (g.u.length) for (const u of g.u) have.add(u); const all = setChars(id); return [all.filter(c => have.has(c)).length, all.length]; }
+// Font styles (Chief 2026-12-12; the same lists as fktool/policy.py): a font's styles change what the checks hold it to.
+const STYLES = ['Serif', 'Sans', 'Slab', 'Display', 'Monospace', 'Script', 'Calligraphy', 'Handwriting', 'Graffiti', 'Brush', 'Painted', 'Decorative', 'Grunge', 'Stencil', 'Pixel', 'Blocky'];
+const IRREGULAR = ['Script', 'Calligraphy', 'Handwriting', 'Graffiti', 'Brush', 'Painted', 'Decorative', 'Grunge'], OVERSHOOT_OK = ['Stencil', 'Pixel', 'Blocky'];
+const IGNORE = { lines: 'line-up and sizes (rule 12)', gaps: 'even spacing and kerning (rule 13)', overshoot: 'round glyphs exactly on their lines (rule 12)' };
+const ROUND = 'CGJOQSUcegjosu0235689@&%$';
+function ignoredOf(I) { const out = {};
+  for (const s of I.styles || []) { if (IRREGULAR.includes(s)) for (const k of ['lines', 'gaps', 'overshoot']) out[k] = out[k] || 'style ' + s; if (OVERSHOOT_OK.includes(s)) out.overshoot = out.overshoot || 'style ' + s; }
+  for (const k of I.ignore || []) if (IGNORE[k]) out[k] = out[k] || 'ignore box'; return out; }
+// Fonts in the kit (fonts/*/font.json, written into the app by `fontkit.py app`): their styles and licenses.
+function kitFontOf(names) { if (typeof KIT_FONTS === 'undefined') return null; for (const n of names) if (n && KIT_FONTS.byName[n]) return KIT_FONTS.fonts[KIT_FONTS.byName[n]]; return null; }
 const BASIC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?\'"()-/&';
 
 // ------------------------------------------------------------ binary
@@ -49,7 +59,7 @@ function bounds(g) {
 function glyphLabel(g) { return g.u.length ? String.fromCodePoint(g.u[0]) : g.name; }
 function newFont(family) {
   const font = { info: { family: family || 'WorkingName', style: 'Regular', version: '1.000', desc: '', base: 'Drawn from scratch by NiteCorp, no outside font data', upm: 1000, cap: 700, xh: 500,
-    asc: 740, desc2: -210, hasc: 900, hdesc: -260, weight: 400, first: true, sb: 42, space: 250, nsearch: '', nresult: '', named: false, copyright: 'Copyright (c) ' + new Date().getFullYear() + ' NiteCorp, LLC' }, glyphs: [] };
+    asc: 740, desc2: -210, hasc: 900, hdesc: -260, weight: 400, first: true, styles: [], ignore: [], sb: 42, space: 250, nsearch: '', nresult: '', named: false, copyright: 'Copyright (c) ' + new Date().getFullYear() + ' NiteCorp, LLC' }, glyphs: [] };
   font.glyphs.push({ u: [], name: '.notdef', adv: 540, c: [[[60, 0, 1], [60, 700, 1], [480, 700, 1], [480, 0, 1]], [[110, 50, 1], [430, 50, 1], [430, 650, 1], [110, 650, 1]]] });
   font.glyphs.push({ u: [32, 160], name: 'space', adv: 250, c: [] });
   for (const ch of BASIC) font.glyphs.push({ u: [ch.codePointAt(0)], name: 'uni' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'), adv: 500, c: [] });
@@ -148,6 +158,9 @@ function parseTTF(buf) {
     for (let t = 0; t < nk; t++) { const st = q.p; q.u16(); const len = q.u16(), cov = q.u16();
       if ((cov >> 8) === 0 && (cov & 1)) { const np = q.u16(); q.p += 6; for (let k = 0; k < np; k++) { const L = q.u16(), R = q.u16(), v = q.i16(); if (nameOf[L] && nameOf[R] && v) kern[nameOf[L] + ',' + nameOf[R]] = v; } }
       q.p = st + len; } } catch (e) { } }
+  info.lic = { copyright: nm[0] || '', text: nm[13] || '', url: nm[14] || '' };                       // the opened file's own license, for the License tab
+  const kf = kitFontOf([nm[4], nm[1], nm[16]]); info.styles = []; info.ignore = [];
+  if (kf) { const fs = kf.file_styles[nm[4]] || kf.file_styles[nm[1]]; info.styles = (fs || kf.styles).slice(); info.ignore = kf.ignore.slice(); info.kit = kf.folder; }
   return { font: { info, glyphs, kern }, licText: [nm[0], nm[13], nm[14]].join(' '), fsType, srcFamily: family };
 }
 
@@ -268,10 +281,13 @@ function runChecks(font) {
   if (!I.named) add('NOTE', 5, '', '"' + I.family + '" is a working name until Chief chooses it.');
   const have = new Set(); for (const g of font.glyphs) for (const u of g.u) have.add(u);
   const miss = [...BASIC].filter(ch => !have.has(ch.codePointAt(0))); if (miss.length) add('NOTE', 16, '', 'Not in the font: ' + miss.join(' '));
+  const skip = ignoredOf(I), tol = skip.overshoot ? Math.round(0.03 * (I.upm || 1000)) : 0;
+  for (const [k, why] of Object.entries(skip)) add('NOTE', k === 'gaps' ? 13 : 12, '', 'Not checked: ' + IGNORE[k] + ' (' + why + ').');
   for (const g of font.glyphs) { const lab = glyphLabel(g), b = bounds(g);
     if (!b) { if (g.name !== 'space' && g.u.length && !g.u.includes(32) && !g.u.includes(160)) add('NOTE', 16, lab, 'Empty: nothing drawn yet.'); continue; }
-    if (g.name !== '.notdef') { const rsb = g.adv - b[2]; if (b[0] !== I.sb || rsb !== I.sb) add('FAIL', 13, lab, 'Gaps are ' + b[0] + ' and ' + rsb + '; the font\'s standard is ' + I.sb + '.'); }
-    const L = linesFor(font, g); if (L) { if (L[0] !== null && b[1] !== L[0]) add('FAIL', 12, lab, 'Bottom is at ' + b[1] + ', its line is ' + L[0] + '.'); if (L[1] !== null && b[3] !== L[1]) add('FAIL', 12, lab, 'Top is at ' + b[3] + ', its line is ' + L[1] + '.'); }
+    if (g.name !== '.notdef' && !skip.gaps) { const rsb = g.adv - b[2]; if (b[0] !== I.sb || rsb !== I.sb) add('FAIL', 13, lab, 'Gaps are ' + b[0] + ' and ' + rsb + '; the font\'s standard is ' + I.sb + '.'); }
+    const L = !skip.lines && linesFor(font, g), t = g.u.some(u => ROUND.includes(String.fromCodePoint(u))) ? tol : 0;   // stencil, pixel, blocky: round glyphs may overshoot a little
+    if (L) { if (L[0] !== null && !(b[1] <= L[0] && b[1] >= L[0] - t)) add('FAIL', 12, lab, 'Bottom is at ' + b[1] + ', its line is ' + L[0] + '.'); if (L[1] !== null && !(b[3] >= L[1] && b[3] <= L[1] + t)) add('FAIL', 12, lab, 'Top is at ' + b[3] + ', its line is ' + L[1] + '.'); }
     g.c.forEach((c, ci) => { if (c.length < 3) add('FAIL', 14, lab, 'A contour has only ' + c.length + ' point(s).');
       for (let k = 0; k < c.length; k++) { const p = c[k], o = c[(k + c.length - 1) % c.length]; if (p[0] === o[0] && p[1] === o[1] && c.length > 1) { add('FAIL', 14, lab, 'Two points sit on the same spot (' + p[0] + ', ' + p[1] + ').'); break; } }
       if (c.some(p => p[0] !== Math.round(p[0]) || p[1] !== Math.round(p[1]))) add('FAIL', 14, lab, 'A point is not on a whole unit.'); });
@@ -368,4 +384,4 @@ function setKern(font, gs, v) { font.kern = font.kern || {}; v = Math.round(v); 
   for (const a of gs) for (const b of gs) { if (!bounds(a) || !bounds(b)) continue; const key = a.name + ',' + b.name; if (v) font.kern[key] = v; else delete font.kern[key]; n++; } return n; }
 function kernOf(font, a, b) { return (font.kern && font.kern[a.name + ',' + b.name]) || 0; }
 function respace(font, g, sb) { const b = bounds(g); if (!b) return; const dx = sb - b[0]; for (const c of g.c) for (const p of c) p[0] += dx; g.adv = b[2] + dx + sb; }
-if (typeof module !== 'undefined') module.exports = { parseTTF, writeTTF, notdefFor, setNotdef, runChecks, stdChecks, styleWeight, newFont, licenseVerdict, bounds, respace, sitOnLines, lineUp, autoKern, lookGap, kernOf, transformGlyph, setKern, setChars, addSet, coverage, glyphNameFor, CSETS };
+if (typeof module !== 'undefined') module.exports = { ignoredOf, STYLES, parseTTF, writeTTF, notdefFor, setNotdef, runChecks, stdChecks, styleWeight, newFont, licenseVerdict, bounds, respace, sitOnLines, lineUp, autoKern, lookGap, kernOf, transformGlyph, setKern, setChars, addSet, coverage, glyphNameFor, CSETS };
