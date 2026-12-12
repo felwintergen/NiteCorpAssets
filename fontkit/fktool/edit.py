@@ -131,6 +131,8 @@ def line_up(path, chars, lo=None, hi=None, out=None, sl=None):
     o = _out(path, out); f.save(o)
     print('lined up', n, 'glyph(s) ->', o + ('; left as they were: ' + ' '.join(skipped) if skipped else ''))
 
+from fktool.spacing import MINGAP
+
 def _edges(f, gn, ys):
     from fontTools.pens.basePen import BasePen
     segs = []
@@ -166,19 +168,35 @@ def _look_gap(f, a, b, sb, L):
     return tot / n if n else sb * 2
 
 def auto_kern(path, chars, strength=1.0, out=None, sl=None):
-    """kern every pair among the chosen glyphs so each looks as far apart as H H (kern table, format 0)"""
-    f = _open(path, sl); cm = f.getBestCmap(); glyf = f['glyf']; L = _lines(f)
-    gs = [gn for _, gn in _pick(f, chars)]
-    ref = cm.get(ord('H')) or cm.get(ord('I')); glyf[ref].recalcBounds(glyf); sb = glyf[ref].xMin if ref else 40
-    target = _look_gap(f, ref, ref, sb, L) if ref else sb * 2
-    sub = _kern0(f)
-    n = 0
-    for a in gs:
-        for b in gs:
-            v = round((target - _look_gap(f, a, b, sb, L)) * strength); upm = f['head'].unitsPerEm; v = max(-round(upm * .12), min(round(upm * .05), v))
-            if abs(v) < 4: sub.kernTable.pop((a, b), None)
-            else: sub.kernTable[(a, b)] = v; n += 1
-    _gpos(f); o = _out(path, out); f.save(o); print('kerned', n, 'pair(s) among', len(gs), 'glyph(s) ->', o)
+    """kern every pair among the chosen glyphs so each looks as far apart as H H (n n with a lowercase letter): the spacing
+    check's own measure (2026-12-12), so a pair this sets passes it; never closer than the check's touch limit"""
+    from fktool import spacing as S
+    import numpy as np
+    f = _open(path, sl); cm = f.getBestCmap(); gs_ = f.getGlyphSet(); os2 = f['OS/2']
+    XH, CAP = getattr(os2, 'sxHeight', 480) or 480, getattr(os2, 'sCapHeight', 700) or 700
+    cd = S.cap_depth(f)
+    picked = [(c, gn) for c, gn in _pick(f, chars)]
+    need = {c for c, _ in picked} | {c for c in 'Hn' if ord(c) in cm}
+    P = {c: S._profile(f, gs_, cm[ord(c)]) for c in need}
+    def avg(a, b, D=None):
+        D = D or S.depth(a, b, cd); top = XH if (a.islower() or b.islower()) else CAP; Ra, La = P[a][1], P[b][0]
+        ra, lb = (min(Ra.values()) if Ra else 0), (min(La.values()) if La else 0)
+        return float(np.mean([min(Ra.get(y, 1e9), ra + D) + min(La.get(y, 1e9), lb + D) for y in range(0, int(top) + 1, S.ROW)]))
+    T_UP = avg('H', 'H', S.DEPTH) if 'H' in P else 88; T_CAP = avg('H', 'H', cd) if 'H' in P else 88
+    T_LO = avg('n', 'n') if 'n' in P else T_UP
+    sub = _kern0(f); n = 0; upm = f['head'].unitsPerEm
+    for a, ga in picked:
+        for b, gb in picked:
+            if not P[a][1] or not P[b][0]: continue
+            t = T_LO if (a.islower() or b.islower()) else T_CAP if (a.isupper() and b.isupper()) else T_UP
+            v = (t - avg(a, b)) * strength
+            Ra, Lb = P[a][1], P[b][0]
+            close = min([Ra[y] + Lb[y2] for y in Ra for y2 in range(y - S.WIN, y + S.WIN + 1, S.ROW) if y2 in Lb] or [1e9])
+            v = max(v, MINGAP - close)                               # never closer than the touch limit
+            v = int(round(max(-upm * .15, min(upm * .05, v))))
+            if abs(v) < 4: sub.kernTable.pop((ga, gb), None)
+            else: sub.kernTable[(ga, gb)] = v; n += 1
+    _gpos(f); o = _out(path, out); f.save(o); print('kerned', n, 'pair(s) among', len(picked), 'glyph(s) ->', o)
 
 def _kern0(f):
     """the font's format 0 kern subtable, made if missing"""
@@ -188,6 +206,9 @@ def _kern0(f):
     else: kt = newTable('kern'); kt.version = 0; kt.kernTables = []; f['kern'] = kt; sub = None
     if sub is None:
         sub = KernTable_format_0(); sub.version = 0; sub.coverage = 1; sub.format = 0; sub.kernTable = {}; kt.kernTables.append(sub)
+        if 'GPOS' in f:                                          # a font kerned only in GPOS keeps its pairs (they were dropped when the
+            from fktool.spacing import _kerns                    # GPOS was rewritten from the kern table alone, 2026-12-12)
+            sub.kernTable.update(_kerns(f))
     return sub
 
 def transform(path, chars, dx=0, dy=0, rot=0.0, scale=100.0, keep_gap=True, out=None, sl=None):

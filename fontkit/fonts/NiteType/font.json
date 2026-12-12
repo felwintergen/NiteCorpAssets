@@ -1,12 +1,13 @@
 {
   "family": "NiteType",
   "chief_named": true,
-  "version": "1.100",
+  "version": "1.200",
   "license": "cc-by-4.0",
   "license_name": "CC BY 4.0, attribution NiteCorp, LLC",
   "prebuilt": true,
   "files": [
-    "NiteType-Regular.ttf"
+    "NiteType-Regular.ttf",
+    "NiteType-Uniform.ttf"
   ],
   "styles": [
     "Serif"
@@ -18,5 +19,11 @@
   "cap": 700,
   "xheight": 480,
   "source": "felwintergen/vp-fonts NiteType/ (drawing scripts stay there)",
-  "description": "An original high-contrast serif, drawn for the NiteCorp wordmark."
+  "description": "An original high-contrast serif, drawn for the NiteCorp wordmark.",
+  "cap_depth": 70,
+  "lsb_extra": {
+    "©": 3,
+    "™": -36
+  },
+  "spacing_exceptions_reason": "the (C) and TM are small raised marks set close after the letter before them, as in NiteLetter (README)"
 }
