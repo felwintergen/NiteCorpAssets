@@ -58,6 +58,12 @@ def center_hyphen(path, out=None, sl=None):
             if dy: g.coordinates.translate((0, dy)); g.recalcBounds(glyf)
     o = _out(path, out); f.save(o); print('dashes centered on the capitals ->', o)
 
+def notdef(path, out=None, sl=None):
+    """the NiteCorp .notdef: a box with the font's own "?" inside (Chief 2026-12-12)"""
+    from . import notdef as nd
+    f = _open(path, sl); used = nd.apply(f); o = _out(path, out); f.save(o)
+    print('.notdef is a box with the font\'s "?" inside ->' if used else '.notdef is a plain box (the font has no "?") ->', o)
+
 def set_cc_by(path, out=None, sl=None):
     f = _open(path, sl)
     _setname(f, 13, 'This Font Software is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0). Attribution: NiteCorp, LLC.')

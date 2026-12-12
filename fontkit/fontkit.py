@@ -23,6 +23,7 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
   edit respace <file.ttf> <gap> [--out F]         the same gap between every pair of letters
   edit center-hyphen <file.ttf> [--out F]         dashes to the middle of the capitals
   edit cc-by <file.ttf> [--out F]                 CC BY 4.0 names, embedding allowed (our own fonts only)
+  edit notdef <file.ttf> [--out F]                the NiteCorp .notdef: a box with the font's own "?" inside
   edit line-up <file.ttf> <glyphs> [--bottom L] [--top L] [--out F]
                                      line up the glyphs you choose: bottom and top exactly on their lines
                                      (L: base, xh, cap, asc, desc; default: each glyph's own lines); widths stay
@@ -138,6 +139,7 @@ def main(a):
         elif op == 'respace': edit.respace(path, int(rest[0]), out, sl)
         elif op == 'center-hyphen': edit.center_hyphen(path, out, sl)
         elif op == 'cc-by': edit.set_cc_by(path, out, sl)
+        elif op == 'notdef': edit.notdef(path, out, sl)
         elif op == 'line-up':
             lo = rest[rest.index('--bottom') + 1] if '--bottom' in rest else None; hi = rest[rest.index('--top') + 1] if '--top' in rest else None
             edit.line_up(path, rest[0], lo, hi, out, sl)
@@ -148,7 +150,7 @@ def main(a):
             edit.transform(path, rest[0], round(g('--dx', 0)), round(g('--dy', 0)), g('--rotate', 0.0), g('--scale', 100.0), '--loose' not in rest, out, sl)
         elif op == 'set-kern': edit.set_kern(path, rest[0], float(rest[1]), out, sl)
         elif op == 'add-set': edit.add_set(path, rest[0], out, sl)
-        else: raise SystemExit('edit: rename, version, respace, center-hyphen, cc-by, line-up, auto-kern, transform set-kern or add-set')
+        else: raise SystemExit('edit: rename, version, respace, center-hyphen, cc-by, notdef, line-up, auto-kern, transform set-kern or add-set')
     elif cmd == 'sets':
         data = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'app', 'charsets.json'), encoding='utf8'))
         cm = None

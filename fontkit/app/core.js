@@ -190,9 +190,19 @@ function unicodeRanges(codes) { const R = [[0, 0x20, 0x7E], [1, 0x80, 0xFF], [2,
   [37, 0x2200, 0x22FF], [38, 0x2300, 0x23FF], [45, 0x2500, 0x257F], [46, 0x25A0, 0x25FF], [46, 0x2600, 0x26FF], [47, 0x2700, 0x27BF], [48, 0x3000, 0x303F], [49, 0x3040, 0x309F], [50, 0x30A0, 0x30FF], [52, 0x3130, 0x318F],
   [56, 0xAC00, 0xD7AF], [57, 0x10000, 0x10FFFF], [67, 0xFE70, 0xFEFF], [68, 0xFF00, 0xFFEF]];
   const u = [0, 0, 0, 0]; for (const c of codes) for (const [bit, a, b] of R) if (c >= a && c <= b) u[bit >> 5] |= (1 << (bit & 31)); return u.map(x => x >>> 0); }
+// The NiteCorp .notdef (Chief 2026-12-12): a box with the font's own "?" inside, in its style (same as fktool/notdef.py).
+function notdefFor(font) { const cap = font.info.cap || 700, X0 = 60, W = 420, WALL = 50;
+  const c = [[[X0, 0, 1], [X0, cap, 1], [X0 + W, cap, 1], [X0 + W, 0, 1]], [[X0 + WALL, WALL, 1], [X0 + W - WALL, WALL, 1], [X0 + W - WALL, cap - WALL, 1], [X0 + WALL, cap - WALL, 1]]];
+  const q = font.glyphs.find(g => g.u.includes(63)), b = q && bounds(q);
+  if (b && b[2] > b[0] && b[3] > b[1]) { const ih = cap - 2 * WALL, iw = W - 2 * WALL, s = Math.min(0.70 * ih / (b[3] - b[1]), 0.9 * iw / (b[2] - b[0]));
+    const dx = X0 + W / 2 - s * (b[0] + b[2]) / 2, dy = cap / 2 - s * (b[1] + b[3]) / 2;
+    for (const cc of q.c) { const r = []; for (const p of cc) { const n = [Math.round(dx + p[0] * s), Math.round(dy + p[1] * s), p[2]]; const l = r[r.length - 1]; if (!l || l[0] !== n[0] || l[1] !== n[1]) r.push(n); }
+      while (r.length > 1 && r[0][0] === r[r.length - 1][0] && r[0][1] === r[r.length - 1][1]) r.pop(); if (r.length >= 3) c.push(r); } }
+  return { u: [], name: '.notdef', adv: 540, c }; }
+function setNotdef(font) { const g = font.glyphs.find(g => g.name === '.notdef'); if (g) { const n = notdefFor(font); g.c = n.c; g.adv = n.adv; } }
 function writeTTF(font) {
   const I = font.info; let gl = font.glyphs.slice(); const nd = gl.findIndex(g => g.name === '.notdef');
-  if (nd > 0) gl.unshift(gl.splice(nd, 1)[0]); if (nd < 0) gl.unshift(newFont('x').glyphs[0]);
+  if (nd > 0) gl.unshift(gl.splice(nd, 1)[0]); if (nd < 0) gl.unshift(newFont('x').glyphs[0]); gl[0] = notdefFor(font);
   const ng = gl.length, tables = {};
   const glyf = new Wr(), loca = new Wr(); let maxP = 0, maxC = 0, X0 = 0, Y0 = 0, X1 = 0, Y1 = 0, advMax = 0, minL = 32767, minR = 32767, maxExt = 0, any = false, advSum = 0;
   const hmtx = new Wr();
@@ -358,4 +368,4 @@ function setKern(font, gs, v) { font.kern = font.kern || {}; v = Math.round(v); 
   for (const a of gs) for (const b of gs) { if (!bounds(a) || !bounds(b)) continue; const key = a.name + ',' + b.name; if (v) font.kern[key] = v; else delete font.kern[key]; n++; } return n; }
 function kernOf(font, a, b) { return (font.kern && font.kern[a.name + ',' + b.name]) || 0; }
 function respace(font, g, sb) { const b = bounds(g); if (!b) return; const dx = sb - b[0]; for (const c of g.c) for (const p of c) p[0] += dx; g.adv = b[2] + dx + sb; }
-if (typeof module !== 'undefined') module.exports = { parseTTF, writeTTF, runChecks, stdChecks, styleWeight, newFont, licenseVerdict, bounds, respace, sitOnLines, lineUp, autoKern, lookGap, kernOf, transformGlyph, setKern, setChars, addSet, coverage, glyphNameFor, CSETS };
+if (typeof module !== 'undefined') module.exports = { parseTTF, writeTTF, notdefFor, setNotdef, runChecks, stdChecks, styleWeight, newFont, licenseVerdict, bounds, respace, sitOnLines, lineUp, autoKern, lookGap, kernOf, transformGlyph, setKern, setChars, addSet, coverage, glyphNameFor, CSETS };

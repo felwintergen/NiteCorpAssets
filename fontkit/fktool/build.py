@@ -99,6 +99,7 @@ def build(name, only=None):
                 usWinDescent=-c['descent'] + 20, sxHeight=c['xheight'], sCapHeight=c['cap'], achVendID='NITE', fsType=0,
                 usWeightClass=c['weight_class'])
     fb.setupPost(); fb.font['head'].fontRevision = float(ver)
+    from . import notdef; notdef.apply(fb.font, c['cap'])           # the NiteCorp .notdef: a box with this font's "?" inside
     out = common.ttf_path(c); fb.save(out)
     print('built', os.path.relpath(out, common.ROOT), 'version', ver, '-', len(order), 'glyphs,', sum(len(q) for cs in glyphs.values() for q in cs), 'points')
     return out

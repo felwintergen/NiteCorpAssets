@@ -19,6 +19,7 @@ Open **`NiteCorp-Fontkit.html`** in a browser. It is one offline file, no instal
 - **License** and **Help** tabs.
 - Dark mode (grays) and **Light mode**: the button at the top right switches; the browser remembers the choice.
 - NiteCorp fonts have no working names: any NiteCorp font you open (and any font named in the kit) opens as named. Only a font started with **New** is a working name until Chief names it.
+- The **.notdef** (shown for characters a font lacks) is the NiteCorp one: a box with the font's own "?" inside, in its style. It is made on export and by `fontkit.py build`; `edit notdef` puts it in an existing .ttf.
 - Undo / redo (80 steps), saving in the browser as you go, project files, and keyboard shortcuts (see Help).
 
 ## The command line
@@ -42,4 +43,4 @@ The kit's rules are locked: kept encrypted in `rules.lock` (and inside the app).
 
 | Font | Version | License |
 |---|---|---|
-| Valorious | 1.200 | CC BY 4.0, attribution NiteCorp, LLC |
+| Valorious | 1.201 | CC BY 4.0, attribution NiteCorp, LLC |
