@@ -1,6 +1,7 @@
 NiteType - an original one-weight serif font drawn from scratch by NiteCorp, LLC. No outside font data.
 
-NiteType (1.100)   NiteType-Regular.ttf   every line one even weight of 98, measured square to the line (weight class 700)
+NiteType (1.200)           NiteType-Regular.ttf   every line one even weight of 98, measured square to the line (weight class 700)
+NiteType Uniform (1.200)   NiteType-Uniform.ttf   the same with no beak tails (C E F G L T Z z 2 5 7 end plain)
 
 Made from NiteLetter Bold 4.000 (Chief 2026-12-08: "niteletter bold: becomes it's own new font, NiteType"); the outlines are the
 same as NiteLetter Bold 4.000. NiteLetter Bold itself was then redrawn closer to NiteLetter Legacy (NiteLetter 5.000).
@@ -11,3 +12,5 @@ License: CC BY 4.0 (LICENSE.txt). Name check 2026-12-08 (web search): no font or
 names are Niteweit (TypeArt Foundry) and Nightype Script (a script font).
 
 1.100 (Chief 2026-12-08: "fix nitetype lowercases, numbers, symbols as well", "do C fix on ... nitetype", "make the @ and (R) symbols better"): ball ends replaced by the strokes' own round ends (a f g r 2 3 6 9 ? and the like: no square corner poking past a ball); s, S and $ end round instead of in beaks; c's top end cut plain; t's foot ends round; k's leg starts inside the arm; 5's bowl no longer pokes left of the upright; C tails reach the cap line and baseline; @ and (R) redrawn as in NiteLetter 5.300.
+
+1.200 (Chief 2026-12-12): NiteType Uniform added (Chief: "make a version without the stylized tails like on the c, for all letters"; name "Uniform"). Optical kerning on every pair (about 3,700 pairs; "fix issues like in the word jumps"), capitals kerned with the fontkit's auto-kern ("use fontkit, fix kerning for capitals"; open sides counted 70 deep, so A V, T A, L T no longer close up until their serifs pass each other). Letters connect cleanly ("letters not connecting cleanly", "letter connects still have irregular parts"): arches of n m h u and the r's arm leave the stem on a tangent; serifs and bars reach the slanted strokes' edges in A V W X Y K Z k v w x y z 2 4; V W v w points and Y K k joins clean; e's eye open; 5's bowl starts round; z's beaks clearly taller than its bars; & ends in its bar; the @ ring is closed. The NiteCorp .notdef (a box with the font's own "?"). Checked with the fontkit: check, spacing and joins all pass.

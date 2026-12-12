@@ -28,7 +28,8 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
                                      line up the glyphs you choose: bottom and top exactly on their lines
                                      (L: base, xh, cap, asc, desc; default: each glyph's own lines); widths stay
   edit auto-kern <file.ttf> <glyphs> [--strength 100] [--out F]
-                                     kern every pair among the glyphs you choose so each looks as far apart as H H
+                                     kern every pair among the glyphs you choose so each looks as far apart as H H (n n with
+                                     a lowercase letter), the spacing check's own measure, never closer than its touch limit
   edit transform <file.ttf> <glyphs> [--dx N] [--dy N] [--rotate DEG] [--scale %%] [--loose] [--out F]
                                      move, rotate and scale the glyphs you choose (about each one's middle);
                                      the standard gap is kept after rotate/scale unless --loose
@@ -41,6 +42,13 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
                                      kerning is written as a kern table and a GPOS 'kern' feature
                                      edits refuse any font not under CC BY, CC0 or public domain (rule 1);
                                      --source-license "CC0 1.0" when the font file itself carries no license text
+  spacing <font | file.ttf> [--words "text"] [--show N]
+                                     spacing audit, kerning included: pairs whose ink comes closer than 34 (touching serifs,
+                                     as u-m in "jumps") or that look 15+ tighter / looser than H H or n n; --words checks the
+                                     letter pairs inside the words given; exit 1 when any pair fails
+  joins <font | file.ttf> [--chars TEXT] [--marks out.png]
+                                     strokes not meeting cleanly: STEP (a ledge where a bowl or arch meets a stem), SPUR (a sliver
+                                     or point), STUB (a slanted stroke poking out past a serif's end); KINK notes are shown to look at (most are designed joins); exit 1 on any fault
   pack <font>                        the ready-to-share zip (only when every check passes and Chief has named the font)
 
   The editing app is NiteCorp-Fontkit.html: open it in a browser. The rules are locked (rule 31).
@@ -73,6 +81,14 @@ def main(a):
     if cmd == '--unlock-rules': print(hardrules.text())
     elif cmd == '--seal-rules': hardrules.seal(open(a[0], encoding='utf8').read())
     elif cmd == 'app': import fktool.app as ap; ap.build()
+    elif cmd == 'joins':
+        import fktool.joins as jn; path, _ = resolve(a[0])
+        n = jn.audit(path, a[a.index('--chars') + 1] if '--chars' in a else None, True, a[a.index('--marks') + 1] if '--marks' in a else None)
+        sys.exit(1 if n else 0)
+    elif cmd == 'spacing':
+        import fktool.spacing as sp; path, _ = resolve(a[0]); show = int(a[a.index('--show') + 1]) if '--show' in a else 30
+        n = sp.words(path, a[a.index('--words') + 1]) if '--words' in a else sp.audit(path, show=show)
+        sys.exit(1 if n else 0)
     elif cmd == 'list':
         for d in sorted(os.listdir(common.FONTS)):
             c = common.config(d); print('%-24s %-8s %-12s %-26s %s' % (c['family'], c['version'], c['license'], ', '.join(c.get('styles', [])) or '-',
