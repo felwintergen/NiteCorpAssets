@@ -1,0 +1,22 @@
+{
+  "family": "CorpGrid",
+  "chief_named": true,
+  "version": "1.4",
+  "license": "cc-by-4.0",
+  "license_name": "CC BY 4.0, attribution NiteCorp, LLC",
+  "prebuilt": true,
+  "files": [
+    "CorpGrid.ttf"
+  ],
+  "styles": [
+    "Stencil"
+  ],
+  "file_styles": {},
+  "ignore": [],
+  "side_bearing": 90,
+  "upm": 1750,
+  "cap": 1400,
+  "xheight": 1400,
+  "source": "felwintergen/vp-fonts CorpGrid/ (drawing scripts stay there)",
+  "description": ""
+}

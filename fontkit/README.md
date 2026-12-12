@@ -42,10 +42,11 @@ The kit's rules are locked: kept encrypted in `rules.lock` (and inside the app).
 
 ## Fonts in the kit
 
-Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp uses (rule 39). Each folder in `fonts/` holds the font files, `LICENSE.txt`, `README.txt`, `font.json` (styles, license) and its specimen. Fonts brought in already built keep their drawing scripts in the font library (felwintergen/vp-fonts). Kept out: OFL fonts (Kirovna Serif, Veridian Premium, Veridian Modified, Barlow and others, rule 29) and fonts whose files block embedding (CorpGrid, Dream Orphans, Ferrum, Tempo, Vegur, rule 2).
+Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp uses (rule 39). Each folder in `fonts/` holds the font files, `LICENSE.txt`, `README.txt`, `font.json` (styles, license) and its specimen. Fonts brought in already built keep their drawing scripts in the font library (felwintergen/vp-fonts). Kept out: OFL fonts (Kirovna Serif, Veridian Premium, Veridian Modified, Barlow and others, rule 29) and fonts whose files block embedding (Dream Orphans, Ferrum, Tempo, Vegur, rule 2).
 
 | Font | Folder | Version | By | License | Styles |
 |---|---|---|---|---|---|
+| CorpGrid | `CorpGrid` | 1.4 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Stencil |
 | Militaire | `Militaire` | 3.3 / 4.1 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Stencil |
 | NiteBlock | `NiteBlock` | 1.000 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Pixel, Blocky |
 | NiteLetter | `NiteLetter` | 5.400 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Serif |
