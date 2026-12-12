@@ -40,9 +40,16 @@ function pathOf(ctx, c, T) {
 function glyphPath(ctx, g, T) { ctx.beginPath(); for (const c of g.c) pathOf(ctx, c, T); }
 
 // ------------------------------------------------------------ glyph grid
+// app colors for the canvases, by mode (dark: grays; light mode: Chief 2026-12-12)
+const PAL = { dark: { ink: '#e8e6e0', inkA: '#e8e6e033', edbg: '#121212', l1: '#454545', l2: '#6a6a6a', l3: '#9a9a9a' },
+  light: { ink: '#1d1d1d', inkA: '#1d1d1d22', edbg: '#ffffff', l1: '#c9c9c9', l2: '#9a9a9a', l3: '#5f5f5f' } };
+function pal() { return PAL[document.body.classList.contains('light') ? 'light' : 'dark']; }
+function setTheme(light) { document.body.classList.toggle('light', light); $('b-theme').textContent = light ? 'Dark mode' : 'Light mode';
+  try { localStorage.setItem('nc-fontkit-theme', light ? 'light' : 'dark'); } catch (e) { }
+  if (font) { try { buildGrid(); draw(); } catch (e) { } } }
 function cellCanvas(g, cv) { const ctx = cv.getContext('2d'), W = cv.width, H = cv.height; ctx.clearRect(0, 0, W, H);
   const I = font.info, span = I.hasc - I.hdesc, k = (H - 8) / span, w = Math.max(g.adv, 1) * k, x0 = (W - w) / 2;
-  ctx.fillStyle = '#e6e2d3'; glyphPath(ctx, g, p => [x0 + p[0] * k, 4 + (I.hasc - p[1]) * k]); ctx.fill('nonzero'); }
+  ctx.fillStyle = pal().ink; glyphPath(ctx, g, p => [x0 + p[0] * k, 4 + (I.hasc - p[1]) * k]); ctx.fill('nonzero'); }
 // Cells draw only while on screen, so fonts with thousands of glyphs stay quick.
 const cellObs = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => { for (const e of es) { const d = e.target, g = font.glyphs[+d.dataset.i]; let cv = d.querySelector('canvas');
   if (e.isIntersecting) { if (!cv && g) { cv = document.createElement('canvas'); cv.width = cv.height = 144; d.prepend(cv); cellCanvas(g, cv); } } else if (cv) cv.remove(); } }, { rootMargin: '300px' }) : null;
@@ -84,15 +91,15 @@ function fit() { if (!font) return; const r = $('edwrap').getBoundingClientRect(
 function fitSoon() { requestAnimationFrame(() => { sizeEd(); fit(); refreshSide(); }); }
 function draw() {
   if (!font) return; const g = font.glyphs[cur], I = font.info, W = ed.width / dpr, H = ed.height / dpr; ectx.setTransform(dpr, 0, 0, dpr, 0, 0); ectx.clearRect(0, 0, W, H);
-  ectx.fillStyle = '#0b1220'; ectx.fillRect(0, 0, W, H);
+  const P = pal(); ectx.fillStyle = P.edbg; ectx.fillRect(0, 0, W, H);
   const hl = (y, col, lab) => { const sy = T([0, y])[1]; ectx.strokeStyle = col; ectx.lineWidth = 1; ectx.beginPath(); ectx.moveTo(0, sy + .5); ectx.lineTo(W, sy + .5); ectx.stroke(); ectx.fillStyle = col; ectx.font = '11px system-ui'; ectx.fillText(lab + ' ' + y, 6, sy - 3); };
-  hl(I.asc, '#3b4a66', 'ascender'); hl(I.cap, '#5a6c8f', 'cap'); hl(I.xh, '#3b4a66', 'x-height'); hl(0, '#8193b5', 'baseline'); hl(I.desc2, '#3b4a66', 'descender');
-  for (const x of [0, g.adv]) { const sx = T([x, 0])[0]; ectx.strokeStyle = '#5a6c8f'; ectx.setLineDash([4, 4]); ectx.beginPath(); ectx.moveTo(sx + .5, 0); ectx.lineTo(sx + .5, H); ectx.stroke(); ectx.setLineDash([]); }
+  hl(I.asc, P.l1, 'ascender'); hl(I.cap, P.l2, 'cap'); hl(I.xh, P.l1, 'x-height'); hl(0, P.l3, 'baseline'); hl(I.desc2, P.l1, 'descender');
+  for (const x of [0, g.adv]) { const sx = T([x, 0])[0]; ectx.strokeStyle = P.l2; ectx.setLineDash([4, 4]); ectx.beginPath(); ectx.moveTo(sx + .5, 0); ectx.lineTo(sx + .5, H); ectx.stroke(); ectx.setLineDash([]); }
   const L = linesFor(font, g); if (L) { ectx.fillStyle = '#d4af3722'; for (const y of L) if (y !== null) { const sy = T([0, y])[1]; ectx.fillRect(0, sy - 2, W, 4); } }
-  glyphPath(ectx, g, T); if ($('e-fill').checked) { ectx.fillStyle = '#e6e2d333'; ectx.fill('nonzero'); } ectx.strokeStyle = '#e6e2d3'; ectx.lineWidth = 1.2; ectx.stroke();
+  glyphPath(ectx, g, T); if ($('e-fill').checked) { ectx.fillStyle = P.inkA; ectx.fill('nonzero'); } ectx.strokeStyle = P.ink; ectx.lineWidth = 1.2; ectx.stroke();
   ectx.strokeStyle = '#58a6ff88'; ectx.lineWidth = 1;
   g.c.forEach((c, ci) => c.forEach((p, pi) => { if (!p[2]) { const a = c[(pi + c.length - 1) % c.length], b = c[(pi + 1) % c.length]; ectx.beginPath(); ectx.moveTo(...T(a)); ectx.lineTo(...T(p)); ectx.lineTo(...T(b)); ectx.stroke(); } }));
-  g.c.forEach((c, ci) => c.forEach((p, pi) => { const [x, y] = T(p), s = sel.has(ci + ':' + pi); ectx.fillStyle = s ? '#d4af37' : p[2] ? '#e6e2d3' : '#58a6ff';
+  g.c.forEach((c, ci) => c.forEach((p, pi) => { const [x, y] = T(p), s = sel.has(ci + ':' + pi); ectx.fillStyle = s ? '#d4af37' : p[2] ? P.ink : '#58a6ff';
     if (p[2]) ectx.fillRect(x - 3.5, y - 3.5, 7, 7); else { ectx.beginPath(); ectx.arc(x, y, 3.5, 0, 7); ectx.fill(); }
     if (pi === 0) { ectx.strokeStyle = '#6fbf73'; ectx.strokeRect(x - 6, y - 6, 12, 12); } }));
   if (pen && pen.length) { ectx.strokeStyle = '#d4af37'; ectx.beginPath(); ectx.moveTo(...T(pen[0])); for (const p of pen) ectx.lineTo(...T(p)); if (drag && drag.mouse) ectx.lineTo(drag.mouse[0], drag.mouse[1]); ectx.stroke();
@@ -217,7 +224,7 @@ async function openFile(f) {
   if (!f) return; if (dirty && await ask('<p>Open another font? Unsaved changes in this one will be lost (the browser copy is replaced).</p>', [['no', 'Cancel'], ['yes', 'Open', 1]]) !== 'yes') return;
   const buf = await f.arrayBuffer();
   try {
-    if (/\.json$/i.test(f.name)) { const j = JSON.parse(new TextDecoder().decode(buf)); if (!j.font || !j.font.glyphs) throw new Error('This is not a fontkit project file.'); font = j.font; }
+    if (/\.json$/i.test(f.name)) { const j = JSON.parse(new TextDecoder().decode(buf)); if (!j.font || !j.font.glyphs) throw new Error('This is not a fontkit project file.'); font = j.font; if (isNamed(font.info.family)) font.info.named = true; }
     else {
       const r = parseTTF(buf); let v = licenseVerdict(r.licText, r.fsType);
       if (v.ok === false) { await ask('<h3 style="margin-top:0">Not opened</h3><p>' + esc(v.why) + '</p><p style="color:var(--mut)">The kit is CC BY and only opens fonts under CC BY, CC0 or public domain, so nothing in it can undo that.</p>', [['ok', 'OK', 1]]); return; }
@@ -411,6 +418,7 @@ function lockRules() { rulesText = null; rulesKey = null; $('r-list').innerHTML 
 function init() {
   buildTabs(); bindSide(); bindSpacing(); bindInfo();
   $('b-new').onclick = newProject; $('b-open').onclick = () => $('file').click(); $('file').onchange = e => { openFile(e.target.files[0]); e.target.value = ''; };
+  let th = 'dark'; try { th = localStorage.getItem('nc-fontkit-theme') || 'dark'; } catch (e) { } setTheme(th === 'light'); $('b-theme').onclick = () => setTheme(!document.body.classList.contains('light'));
   $('b-save').onclick = saveProject; $('b-export').onclick = exportTTF; $('b-undo').onclick = undo; $('b-redo').onclick = redo;
   $('g-find').oninput = filterGrid;
   $('g-addset').onclick = async () => { const miss = setChars(showSet).length - coverage(font, showSet)[0];
@@ -437,7 +445,7 @@ function init() {
   $('drop').addEventListener('dragleave', () => $('drop').style.display = 'none');
   document.addEventListener('drop', e => { e.preventDefault(); $('drop').style.display = 'none'; openFile(e.dataTransfer.files[0]); });
   let saved = null; try { saved = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { }
-  if (saved && saved.font) { font = saved.font; cur = saved.cur || 0; toast('Picked up where you left off'); } else { font = newFont('WorkingName'); cur = 2; }
+  if (saved && saved.font) { font = saved.font; cur = saved.cur || 0; if (isNamed(font.info.family)) font.info.named = true; toast('Picked up where you left off'); } else { font = newFont('WorkingName'); cur = 2; }
   buildGrid(); fillInfo(); showTab('t-glyphs'); status();
 }
 

@@ -17,6 +17,8 @@ Open **`NiteCorp-Fontkit.html`** in a browser. It is one offline file, no instal
 - **Checks**: every glyph on its lines, the same gap everywhere, clean outlines, embedding, license and name. Export waits until every check passes.
 - **Standard checker** (on the Checks tab, warnings only, export never waits on it): missing USA keyboard characters, a weight that does not match the style, and missing font settings (underline, style flags, cap / x-height, basic names) and metric flags (typo metrics flag, Windows lines that cut off glyphs, Mac and typo lines that disagree, baseline flag). Custom styles and the base style (Regular, or the first style of its family: ticked on Font info, or `"first_style"` in font.json) skip the weight check. Command line: `python3 fontkit.py std-check <font | file.ttf>`.
 - **License** and **Help** tabs.
+- Dark mode (grays) and **Light mode**: the button at the top right switches; the browser remembers the choice.
+- Fonts Chief has named in the kit (`chief_named` in font.json) open as named, not as a working name.
 - Undo / redo (80 steps), saving in the browser as you go, project files, and keyboard shortcuts (see Help).
 
 ## The command line

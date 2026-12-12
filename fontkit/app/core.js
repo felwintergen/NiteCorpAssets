@@ -141,7 +141,7 @@ function parseTTF(buf) {
   const H = find('H') || find('I'), hb = H && bounds(H);
   const info = { family: nm[16] ? family : family.replace(new RegExp(' ' + style + '$'), ''), style, version: ((nm[5] || '').match(/(\d+\.\d+)/) || [0, '1.000'])[1], desc: nm[10] || '', base: '', upm,
     cap: cap || top('H') || Math.round(upm * .7), xh: xh || top('x') || Math.round(upm * .5), asc: top('l') || top('b') || Math.round(upm * .74), desc2: bot('p') || -Math.round(upm * .21), hasc, hdesc, weight,
-    sb: hb ? hb[0] : 40, space: (find(' ') || { adv: Math.round(upm / 4) }).adv, nsearch: '', nresult: '', named: false, copyright: nm[0] || '', first: true,
+    sb: hb ? hb[0] : 40, space: (find(' ') || { adv: Math.round(upm / 4) }).adv, nsearch: '', nresult: '', named: isNamed(nm[16] ? family : family.replace(new RegExp(' ' + style + '$'), '')), copyright: nm[0] || '', first: true,
     src: { fsSel, ulPos, ulThick, cap, xh, names: [1, 2, 4, 5, 6].filter(id => !nm[id]), hhea: [hasc, hdesc, hgap], typo, win, flags: hdFlags, yMin: hdYMin, yMax: hdYMax } };
   const kern = {};  // legacy 'kern' table, format 0 pairs only
   if (T.kern) { try { q = at('kern'); q.u16(); const nk = q.u16();
@@ -294,6 +294,8 @@ function stdChecks(font) {
   if (y0 < I.hdesc - 20) add('metrics', 'The lowest glyph (' + y0 + ') goes below the exported Windows bottom line (' + (I.hdesc - 20) + '): lower Line bottom on Font info.');
   return out;
 }
+// a font Chief has named in the kit (NAMED_FONTS, written into the app from fonts/*/font.json) is not a working name
+function isNamed(family) { return typeof NAMED_FONTS !== 'undefined' && NAMED_FONTS.includes(family); }
 function sitOnLines(font, g) {
   const L = linesFor(font, g), b = bounds(g); if (!L || !b) return false;
   const lo = L[0], hi = L[1];
