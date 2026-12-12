@@ -243,7 +243,7 @@ async function newProject() { if (dirty && await ask('<p>Start a new font? Unsav
   const n = await ask('<h3 style="margin-top:0">New font</h3><p>Working name:</p><input id="nf-name" value="WorkingName" style="width:100%">', [['no', 'Cancel'], ['yes', 'Create', 1]]); if (n !== 'yes') return;
   const name = (document.getElementById('nf-name').value || 'WorkingName').trim(); if (NO_FONTS.some(b => name.toLowerCase().includes(b))) return toast('That name holds a font name NiteCorp does not use');
   font = newFont(name); cur = 2; undoS = []; redoS = []; dirty = true; afterLoad(true); }
-function afterLoad(full) { buildGrid(); fillInfo(); if (full) showTab('t-glyphs'); else { refreshSide(); draw(); } save(); status(); if (showTab.cur === 't-edit') fitSoon(); }
+function afterLoad(full) { if (full) setNotdef(font); buildGrid(); fillInfo(); if (full) showTab('t-glyphs'); else { refreshSide(); draw(); } save(); status(); if (showTab.cur === 't-edit') fitSoon(); }
 
 // ------------------------------------------------------------ spacing, info, checks
 function fillSpacing() { if (!font) return; fillKern(); $('s-gap').value = font.info.sb * 2; $('s-space').value = (font.glyphs.find(g => g.u.includes(32)) || {}).adv || font.info.space;
