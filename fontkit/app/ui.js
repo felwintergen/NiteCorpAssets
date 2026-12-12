@@ -23,7 +23,7 @@ function buildTabs() { const n = $('tabs'); n.innerHTML = '';
   for (const [id, l] of list) { const b = document.createElement('button'); b.role = 'tab'; b.textContent = l; b.dataset.t = id; b.onclick = () => showTab(id); n.appendChild(b); } }
 function showTab(id) { document.querySelectorAll('section').forEach(s => s.classList.toggle('show', s.id === id));
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === id));
-  if (id === 't-edit') { fitSoon(); } if (id === 't-preview') drawPreview(); if (id === 't-spacing') fillSpacing(); if (id === 't-checks') doChecks(); if (id === 't-info') fillInfo(); if (id === 't-glyphs') filterGrid(); showTab.cur = id; }
+  if (id === 't-edit') { fitSoon(); } if (id === 't-preview') { fillPresets(); drawPreview(); } if (id === 't-spacing') fillSpacing(); if (id === 't-checks') doChecks(); if (id === 't-info') fillInfo(); if (id === 't-glyphs') filterGrid(); showTab.cur = id; }
 
 // ------------------------------------------------------------ geometry
 function pathOf(ctx, c, T) {
@@ -301,22 +301,96 @@ function doChecks() { if (!font) return; lastChecks = runChecks(font); const tb 
   sc.forEach(c => { const tr = document.createElement('tr'); tr.innerHTML = '<td class="NOTE">WARN</td><td>' + esc(c.kind) + '</td><td>' + esc(c.msg) + '</td>'; sb.appendChild(tr); }); }
 
 // ------------------------------------------------------------ preview and specimen
-function drawText(ctx, text, x, y, size, track, color) { const I = font.info, k = size / I.upm; ctx.fillStyle = color; let pen = x;
-  let prev = null; for (const ch of text) { const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))) || font.glyphs[0]; if (prev) pen += kernOf(font, prev, g) * k; const px = pen; glyphPath(ctx, g, p => [px + p[0] * k, y - p[1] * k]); ctx.fill('nonzero'); pen += g.adv * k + track * k; prev = g; } return pen - x; }
-function textW(text, size, track) { const k = size / font.info.upm; let w = 0, prev = null; for (const ch of text) { const g = font.glyphs.find(g => g.u.includes(ch.codePointAt(0))) || font.glyphs[0]; w += (g.adv + track + (prev ? kernOf(font, prev, g) : 0)) * k; prev = g; } return w - track * k; }
+// Layouts: Text (what you type), 4:3 specimen, Every character, Waterfall, Word on 3 colors. Each draws at its own size; the
+// preview shows it scaled to fit and Save picture writes it at 1x, 2x or 4x (transparent background if ticked).
+let pvMap = null;
+function gOf(ch) { const c = ch.codePointAt(0); if (pvMap) return pvMap.get(c) || font.glyphs[0]; return font.glyphs.find(g => g.u.includes(c)) || font.glyphs[0]; }
+function drawText(ctx, text, x, y, size, track, color, boxes) { const k = size / font.info.upm; ctx.fillStyle = color; let pen = x;
+  let prev = null; for (const ch of text) { const g = gOf(ch); if (prev) pen += kernOf(font, prev, g) * k; const px = pen;
+    if (boxes) boxes.push([px, g.adv * k]); glyphPath(ctx, g, p => [px + p[0] * k, y - p[1] * k]); ctx.fill('nonzero'); pen += g.adv * k + track * k; prev = g; } return pen - x; }
+function textW(text, size, track) { const k = size / font.info.upm; let w = 0, prev = null, n = 0; for (const ch of text) { const g = gOf(ch); w += (g.adv + track + (prev ? kernOf(font, prev, g) : 0)) * k; prev = g; n++; } return n ? w - track * k : 0; }
 const THEMES = { navy: ['#0b1628', '#d4af37'], light: ['#ffffff', '#111111'], dark: ['#000000', '#ffffff'] };
-function drawPreview() { if (!font) return; const cv = $('pv'), w = cv.clientWidth; cv.width = w * (window.devicePixelRatio || 1); cv.height = 420 * (window.devicePixelRatio || 1);
-  const ctx = cv.getContext('2d'); ctx.setTransform(cv.width / w, 0, 0, cv.width / w, 0, 0); const [bg, fg] = THEMES[$('p-theme').value]; ctx.fillStyle = bg; ctx.fillRect(0, 0, w, 420);
-  const size = +$('p-size').value, tr = +$('p-track').value, lines = null; let y = 30 + size * font.info.hasc / font.info.upm;
-  for (const l of [$('p-text').value, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz 0123456789']) { drawText(ctx, l, 20, y, l === $('p-text').value ? size : Math.min(size, 60), tr, fg); y += (l === $('p-text').value ? size : Math.min(size, 60)) * 1.3; } }
-function specimen() { const W = 2400, H = 1800, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d'), NAVY = '#0b1628', GOLD = '#d4af37', PALE = '#e2d6b4';
-  ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = GOLD; ctx.lineWidth = 4; ctx.strokeRect(40, 40, W - 80, H - 80); ctx.lineWidth = 1; ctx.strokeRect(56, 56, W - 112, H - 112);
-  const line = (t, y, sz, col, tr = 0) => { while (textW(t, sz, tr) > W - 200 && sz > 20) sz -= 4; drawText(ctx, t, (W - textW(t, sz, tr)) / 2, y + sz * .8, sz, tr, col); };
-  const I = font.info; line(I.family.toUpperCase(), 110, 230, GOLD, 60); ctx.fillStyle = GOLD; ctx.fillRect(300, 440, W - 600, 3);
-  line(fullName(I).toUpperCase() + (I.named ? '' : ' (WORKING NAME)') + '  ' + I.version, 475, 62, PALE, 160);
-  line('ABCDEFGHIJKLM', 610, 150, PALE, 26); line('NOPQRSTUVWXYZ', 790, 150, PALE, 26); line('abcdefghijklmnopqrstuvwxyz', 980, 112, PALE, 18); line('0123456789  &  @  $  %  #', 1135, 124, PALE, 16);
-  line('. , : ; ! ?  ( ) [ ]  - / \\  + = *', 1300, 84, PALE, 0); ctx.fillRect(300, 1590, W - 600, 3); line('PRODUCT OF NITECORP, LLC', 1620, 56, GOLD, 180); line('Licensed CC BY 4.0  Attribution: NiteCorp, LLC', 1695, 40, PALE, 40);
-  cv.toBlob(b => download(fileBase() + '-specimen.png', b, 'image/png')); toast('Specimen saved'); }
+const CONFUSABLES = ['0 O o', '1 l I i |', '5 S s', '2 Z z', '8 B', '6 b', '9 g q', 'rn m', 'vv w', 'cl d', 'C ( [', '– — -'];
+function pvPresets() { const I = font ? font.info : { family: '' };
+  return [['Name', (I.family || '').toUpperCase()], ['Alphabet', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz'], ['Numbers', '0123456789\n$ % & # @ + = * ( ) [ ] { }'],
+    ['Pangram', 'The quick brown fox jumps over the lazy dog.\nSPHINX OF BLACK QUARTZ, JUDGE MY VOW!'], ['USA keyboard', US_KEYBOARD.slice(1, 48) + '\n' + US_KEYBOARD.slice(48)],
+    ['Confusables', CONFUSABLES.join('   ')], ['Kerning', 'AVATAR WAVY TOYOTA\nLT Ty Yo Wa Va P. F.'], ['VERIDIAN POLICE', 'VERIDIAN POLICE'],
+    ['World scripts', 'Ελληνικά Кириллица עברית العربية\nहिन्दी ไทย 한글 かな'], ['Emoji', '😀👮🚓🔫🚨']]; }
+function pvOpts() { const th = $('p-theme').value; let fg = $('p-fg').value, bg = $('p-bg').value;
+  if (THEMES[th]) { [bg, fg] = THEMES[th]; $('p-fg').value = fg; $('p-bg').value = bg; }
+  return { kind: $('p-layout').value, text: $('p-text').value || ' ', size: Math.max(6, Math.min(600, +$('p-size').value || 120)), track: +$('p-track').value || 0,
+    lead: Math.max(60, Math.min(400, +$('p-lead').value || 130)) / 100, align: $('p-align').value, fg, bg, clear: $('p-clear').checked,
+    guides: { base: $('pg-base').checked, xh: $('pg-xh').checked, cap: $('pg-cap').checked, ad: $('pg-ad').checked, box: $('pg-box').checked } }; }
+// guide lines for one line of text at baseline y, from x0 to x1
+function pvGuides(ctx, o, y, size, x0, x1, boxes) { const I = font.info, k = size / I.upm, G = o.guides; ctx.save(); ctx.lineWidth = Math.max(1, size / 120);
+  const fs = Math.max(10, Math.min(22, Math.round(size / 8))), showLab = size >= 40, labs = [];   // labels sit at the right end, out of the text's way
+  const hl = (v, col, lab) => { const yy = y - v * k; ctx.strokeStyle = col; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x1, yy); ctx.stroke(); labs.push([yy - 3, col, lab]); };
+  if (G.ad) { hl(I.asc, 'rgba(255,120,200,.8)', 'ascender ' + I.asc); hl(I.desc2, 'rgba(255,120,200,.8)', 'descender ' + I.desc2); }
+  if (G.cap) hl(I.cap, 'rgba(120,200,255,.85)', 'cap ' + I.cap); if (G.xh) hl(I.xh, 'rgba(140,255,160,.85)', 'x-height ' + I.xh); if (G.base) hl(0, 'rgba(255,90,90,.9)', 'baseline 0');
+  if (showLab) { labs.sort((a, b) => a[0] - b[0]); let last = -1e9; ctx.font = fs + 'px sans-serif'; ctx.textAlign = 'right';   // labels never sit on each other
+    for (const L of labs) { const ly = Math.max(L[0], last + fs + 2); ctx.fillStyle = L[1]; ctx.fillText(L[2], x1 - 4, ly); last = ly; } ctx.textAlign = 'left'; }
+  if (G.box && boxes) { ctx.strokeStyle = 'rgba(160,160,255,.6)'; ctx.setLineDash([4, 3]); for (const [bx, bw] of boxes) ctx.strokeRect(bx, y - I.hasc * k, bw, (I.hasc - I.hdesc) * k); }
+  ctx.restore(); }
+const anyGuide = o => Object.values(o.guides).some(v => v);
+// each layout: size(o) -> [W, H]; draw(ctx, o) draws at that size
+const LAYOUTS = {
+  live: { size(o) { const I = font.info, ls = o.text.split('\n'), pad = 40, w = Math.max(600, ...ls.map(l => textW(l, o.size, o.track))) + pad * 2 + (anyGuide(o) ? 200 : 0);
+      return [Math.ceil(w), Math.ceil(pad * 2 + (I.hasc - I.hdesc) * o.size / I.upm + (ls.length - 1) * o.size * o.lead)]; },
+    draw(ctx, o, W) { const I = font.info, pad = 40; let y = pad + I.hasc * o.size / I.upm;
+      for (const l of o.text.split('\n')) { const gw = anyGuide(o) ? 200 : 0, w = textW(l, o.size, o.track), x = o.align === 'center' ? (W - gw - w) / 2 : o.align === 'right' ? W - gw - pad - w : pad, bx = [];
+        drawText(ctx, l, x, y, o.size, o.track, o.fg, bx); if (anyGuide(o)) pvGuides(ctx, o, y, o.size, pad / 2, W - pad / 2, bx); y += o.size * o.lead; } } },
+  word: { size() { return [2400, 1800]; },
+    draw(ctx, o, W, H, cleared) { const bands = [['#0b1628', '#d4af37'], ['#ffffff', '#111111'], ['#000000', '#ffffff']], bh = H / 3, I = font.info;
+      bands.forEach(([bg, fg], i) => { if (!cleared) { ctx.fillStyle = bg; ctx.fillRect(0, i * bh, W, bh); } const t = o.text.split('\n')[0]; let sz = 400;
+        while (textW(t, sz, o.track) > W - 240 && sz > 12) sz -= 4; const capH = I.cap * sz / I.upm; drawText(ctx, t, (W - textW(t, sz, o.track)) / 2, i * bh + bh / 2 + capH / 2, sz, o.track, fg); }); } },
+  waterfall: { SZ: [10, 12, 14, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128, 160, 200],
+    size(o) { const I = font.info; return [2400, Math.ceil(80 + this.SZ.reduce((a, s) => a + Math.max(s * (I.hasc - I.hdesc) / I.upm, 24) + 18, 0))]; },
+    draw(ctx, o, W) { const I = font.info, t = o.text.split('\n')[0]; let y = 40;
+      for (const s of this.SZ) { const h = Math.max(s * (I.hasc - I.hdesc) / I.upm, 24); y += s * I.hasc / I.upm;
+        ctx.fillStyle = o.fg; ctx.globalAlpha = .6; ctx.font = '18px sans-serif'; ctx.fillText(s + ' px', 30, y); ctx.globalAlpha = 1;
+        const bx = []; drawText(ctx, t, 140, y, s, o.track, o.fg, bx); if (anyGuide(o)) pvGuides(ctx, o, y, s, 140, W - 30, bx); y += h - s * I.hasc / I.upm + 18; } } },
+  charset: { cols: 14, cell: 160,
+    list() { const out = []; for (const g of font.glyphs) for (const u of g.u) out.push([u, g]); return out.sort((a, b) => a[0] - b[0]); },
+    size() { const n = this.list().length; return [this.cols * this.cell + 80, Math.ceil(n / this.cols) * (this.cell + 40) + 140]; },
+    draw(ctx, o) { const I = font.info, L = this.list(), c = this.cell, k = (c * .62) / (I.hasc - I.hdesc);
+      ctx.fillStyle = o.fg; ctx.font = 'bold 30px sans-serif'; ctx.fillText((I.family || '') + '  •  ' + L.length + ' characters', 40, 70);
+      L.forEach(([u, g], i) => { const x = 40 + (i % this.cols) * c, y = 110 + Math.floor(i / this.cols) * (c + 40); ctx.strokeStyle = o.fg; ctx.globalAlpha = .25; ctx.strokeRect(x + 4, y, c - 8, c + 32); ctx.globalAlpha = 1;
+        const bl = y + 14 + I.hasc * k, ox = x + c / 2 - g.adv * k / 2; ctx.fillStyle = o.fg; glyphPath(ctx, g, p => [ox + p[0] * k, bl - p[1] * k]); ctx.fill('nonzero');
+        if (o.guides.base) { ctx.strokeStyle = 'rgba(255,90,90,.8)'; ctx.beginPath(); ctx.moveTo(x + 8, bl); ctx.lineTo(x + c - 8, bl); ctx.stroke(); }
+        ctx.fillStyle = o.fg; ctx.globalAlpha = .65; ctx.font = '16px ui-monospace,monospace'; ctx.fillText('U+' + u.toString(16).toUpperCase().padStart(4, '0'), x + 12, y + c + 24); ctx.globalAlpha = 1; }); } },
+  sheet: { size() { return [2400, 1800]; },
+    draw(ctx, o, W, H, cleared) { const NAVY = '#0b1628', GOLD = '#d4af37', PALE = '#e2d6b4', I = font.info;
+      if (!cleared) { ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, H); } ctx.strokeStyle = GOLD; ctx.lineWidth = 4; ctx.strokeRect(40, 40, W - 80, H - 80); ctx.lineWidth = 1; ctx.strokeRect(56, 56, W - 112, H - 112);
+      const line = (t, y, sz, col, tr = 0, x0 = 0, x1 = W, m = 200) => { while (textW(t, sz, tr) > x1 - x0 - m && sz > 20) sz -= 4; drawText(ctx, t, x0 + (x1 - x0 - textW(t, sz, tr)) / 2, y + sz * .8, sz, tr, col); };
+      line(I.family.toUpperCase(), 100, 220, GOLD, 60); ctx.fillStyle = GOLD; ctx.fillRect(300, 410, W - 600, 3);
+      line(fullName(I).toUpperCase() + (I.named ? '' : ' (WORKING NAME)') + '  ' + I.version, 440, 58, PALE, 160);
+      line('ABCDEFGHIJKLM', 560, 130, PALE, 26); line('NOPQRSTUVWXYZ', 715, 130, PALE, 26); line('abcdefghijklmnopqrstuvwxyz', 880, 100, PALE, 18); line('0123456789  &  @  $  %  #', 1015, 110, PALE, 16);
+      line('. , : ; ! ?  ( ) [ ]  - / \\  + = *', 1160, 76, PALE, 0);
+      // confusables panel: characters people mix up, side by side
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.strokeRect(160, 1275, W - 320, 270); ctx.fillStyle = NAVY; if (!cleared) ctx.fillRect(196, 1258, 250, 34);
+      ctx.fillStyle = GOLD; ctx.font = 'bold 30px sans-serif'; ctx.fillText('CONFUSABLES', 206, 1286);
+      const cw = (W - 400) / 6; CONFUSABLES.forEach((t, i) => { const cx = 200 + (i % 6) * cw, cy = 1300 + Math.floor(i / 6) * 120; line(t, cy, 84, PALE, 10, cx, cx + cw, 30); });
+      ctx.fillStyle = GOLD; ctx.fillRect(300, 1590, W - 600, 3); line('PRODUCT OF NITECORP, LLC', 1615, 56, GOLD, 180); line('Licensed CC BY 4.0  Attribution: NiteCorp, LLC', 1690, 38, PALE, 40);
+      // caution box
+      const bx = W - 440, by = 1612, bw = 330, bh = 118; ctx.fillStyle = '#e0b020'; ctx.fillRect(bx, by, bw, bh); ctx.fillStyle = '#111';
+      ctx.save(); ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip(); for (let s = -bh; s < bw; s += 28) { ctx.beginPath(); ctx.moveTo(bx + s, by + bh); ctx.lineTo(bx + s + 14, by + bh); ctx.lineTo(bx + s + 14 + bh, by); ctx.lineTo(bx + s + bh, by); ctx.fill(); } ctx.restore();
+      ctx.fillStyle = '#e0b020'; ctx.fillRect(bx + 12, by + 12, bw - 24, bh - 24); ctx.fillStyle = '#111'; ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('CAUTION', bx + bw / 2, by + 50); ctx.font = 'bold 34px sans-serif'; ctx.fillText('LOT 20-26', bx + bw / 2, by + 90); ctx.textAlign = 'left'; } } };
+function renderLayout(o, scale, forSave) { const L = LAYOUTS[o.kind] || LAYOUTS.live, [W, H] = L.size(o), cv = document.createElement('canvas'); cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
+  const ctx = cv.getContext('2d'); ctx.scale(scale, scale); const cleared = o.clear && forSave !== 'opaque';
+  if (!cleared && (o.kind === 'live' || o.kind === 'waterfall' || o.kind === 'charset')) { ctx.fillStyle = o.bg; ctx.fillRect(0, 0, W, H); }
+  L.draw(ctx, o, W, H, cleared); return { cv, W, H }; }
+function withMap(fn) { pvMap = new Map(); for (const g of font.glyphs) for (const u of g.u) if (!pvMap.has(u)) pvMap.set(u, g); try { return fn(); } finally { pvMap = null; } }
+function drawPreview() { if (!font) return; const o = pvOpts(), cv = $('pv'), cw = Math.max(200, $('pv-wrap').clientWidth - 2), dpr = window.devicePixelRatio || 1;
+  withMap(() => { const L = LAYOUTS[o.kind] || LAYOUTS.live, [W, H] = L.size(o), s = Math.min(1, cw / W), r = renderLayout(o, s * dpr);
+    cv.width = r.cv.width; cv.height = r.cv.height; cv.style.width = Math.round(W * s) + 'px'; cv.style.height = Math.round(H * s) + 'px';
+    cv.getContext('2d').drawImage(r.cv, 0, 0); $('p-dim').textContent = W + ' × ' + H + ' px at 1x' + (s < 1 ? ', shown at ' + Math.round(s * 100) + '%' : ''); }); }
+function savePicture(kind) { if (!font) return; const o = pvOpts(); if (kind) o.kind = kind; const sc = +$('p-scale').value || 1;
+  withMap(() => { const r = renderLayout(o, sc); r.cv.toBlob(b => download(fileBase() + '-' + (o.kind === 'sheet' ? 'specimen' : o.kind === 'live' ? 'preview' : o.kind) + (sc > 1 ? '@' + sc + 'x' : '') + '.png', b, 'image/png')); });
+  toast('Saved ' + (o.kind === 'sheet' ? 'the 4:3 specimen' : 'the picture')); }
+function specimen() { savePicture('sheet'); }
+function fillPresets() { const bar = $('p-presets'); bar.innerHTML = ''; for (const [lab, t] of pvPresets()) { const b = document.createElement('button'); b.type = 'button'; b.textContent = lab; b.title = t;
+  b.onclick = () => { $('p-text').value = t; drawPreview(); }; bar.appendChild(b); } }
 
 // ------------------------------------------------------------ locked rules (hidden: Ctrl+Alt+Shift+K)
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), tob64 = a => btoa(String.fromCharCode(...a));
@@ -354,8 +428,9 @@ function init() {
   $('g-dup').onclick = async () => { const a = await ask('<p>Copy every shape from which character into "' + esc(glyphLabel(font.glyphs[cur])) + '"?</p><input id="gd" style="width:100%">', [['no', 'Cancel'], ['yes', 'Copy', 1]]); if (a !== 'yes') return;
     const ch = document.getElementById('gd').value; const src = font.glyphs.find(g => g.u.includes((ch || ' ').codePointAt(0))); if (!src) return toast('Not found'); snap(); const g = font.glyphs[cur];
     g.c = JSON.parse(JSON.stringify(src.c)); g.adv = src.adv; dirty = true; drawCell(cur); save(); toast('Copied from ' + ch); };
-  ['p-text', 'p-size', 'p-track', 'p-theme'].forEach(id => $(id).oninput = drawPreview); $('p-spec').onclick = specimen;
-  $('p-png').onclick = () => $('pv').toBlob(b => download(fileBase() + '-preview.png', b, 'image/png'));
+  ['p-text', 'p-size', 'p-track', 'p-lead', 'p-theme', 'p-layout', 'p-align', 'p-clear', 'pg-base', 'pg-xh', 'pg-cap', 'pg-ad', 'pg-box'].forEach(id => { $(id).oninput = drawPreview; $(id).onchange = drawPreview; });
+  ['p-fg', 'p-bg'].forEach(id => $(id).oninput = () => { $('p-theme').value = 'custom'; $('p-theme').dispatchEvent(new Event('change')); drawPreview(); });
+  $('p-spec').onclick = specimen; $('p-png').onclick = () => savePicture(); fillPresets();
   window.addEventListener('resize', () => { if (showTab.cur === 't-edit') sizeEd(); if (showTab.cur === 't-preview') drawPreview(); });
   window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('dragover', e => { e.preventDefault(); $('drop').style.display = 'flex'; });
@@ -373,10 +448,9 @@ const BARS = { 'e-adv': { n: [-50, -10, -1, 1, 10, 50] }, 'e-lsb': { n: [-10, -1
   'k-dx': { v: [0], n: [-100, -50, -10, -1, 1, 10, 50, 100] }, 'k-dy': { v: [0], n: [-100, -50, -10, -1, 1, 10, 50, 100] },
   'k-rot': { v: [-90, -45, -30, -15, -5, 0, 5, 15, 30, 45, 90, 180] }, 'k-scale': { v: [50, 75, 90, 100, 110, 125, 150, 200] },
   'k-str': { v: [25, 50, 75, 100, 125, 150] }, 'k-val': { v: [-100, -60, -40, -20, -10, 0, 10, 20] }, 'k-pval': { v: [-100, -60, -40, -20, -10, 0, 10, 20] },
-  'p-size': { v: [36, 48, 72, 96, 120, 160, 200, 260] }, 'p-track': { v: [-50, -20, 0, 20, 50, 100] },
+  'p-size': { v: [12, 24, 36, 48, 72, 96, 120, 160, 200, 260, 400] }, 'p-track': { v: [-50, -20, 0, 20, 50, 100] }, 'p-lead': { v: [100, 120, 130, 150, 200] },
   'i-weight': { v: [100, 200, 300, 400, 500, 600, 700, 800, 900] }, 'i-upm': { v: [1000, 1024, 2048] },
   'i-style': { t: ['Regular', 'Bold', 'Italic', 'Bold Italic', 'Light', 'Black', 'Condensed'] }, 'i-version': { t: ['1.000'], bump: 1 },
-  'p-text': { t: ['VERIDIAN POLICE', 'The quick brown fox jumps over the lazy dog', 'AVATAR WAVY TOYOTA', 'Ελληνικά Кириллица עברית العربية हिन्दी ไทย 한글 かな', '😀👮🚓🔫🚨'] },
   'k-pair': { t: ['AV', 'AW', 'AY', 'AT', 'LT', 'LV', 'TA', 'Te', 'To', 'VA', 'Va', 'WA', 'Yo', 'FA', 'PA', 'r.', 'y.'] } };
 function fire(el) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
 function barify() {
