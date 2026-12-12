@@ -1,0 +1,23 @@
+{
+  "family": "First Time Writing!",
+  "chief_named": true,
+  "third_party": true,
+  "author": "GGBotNet",
+  "license": "cc0-1.0",
+  "license_name": "CC0 1.0 Universal (public domain dedication)",
+  "version": "1.40",
+  "prebuilt": true,
+  "files": [
+    "FirstTimeWriting-6RAgD.ttf"
+  ],
+  "styles": [
+    "Handwriting"
+  ],
+  "ignore": [],
+  "side_bearing": 272,
+  "upm": 2048,
+  "cap": 1434,
+  "xheight": 958,
+  "source": "felwintergen/vp-fonts zips/first-time-writing-font.zip",
+  "description": "First Time Writing! by GGBotNet, CC0 1.0 Universal (public domain dedication)"
+}

@@ -1,0 +1,23 @@
+{
+  "family": "Unitblock",
+  "chief_named": true,
+  "third_party": true,
+  "author": "GGBotNet",
+  "license": "cc0-1.0",
+  "license_name": "CC0 1.0 Universal (public domain dedication)",
+  "version": "0.81",
+  "prebuilt": true,
+  "files": [
+    "Unitblock.ttf"
+  ],
+  "styles": [
+    "Blocky"
+  ],
+  "ignore": [],
+  "side_bearing": 0,
+  "upm": 8192,
+  "cap": 5736,
+  "xheight": 4302,
+  "source": "felwintergen/vp-fonts zips/unitblock-font.zip",
+  "description": "Unitblock by GGBotNet, CC0 1.0 Universal (public domain dedication)"
+}

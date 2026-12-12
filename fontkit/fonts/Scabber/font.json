@@ -1,0 +1,23 @@
+{
+  "family": "Scabber",
+  "chief_named": true,
+  "third_party": true,
+  "author": "GGBotNet",
+  "license": "cc0-1.0",
+  "license_name": "CC0 1.0 Universal (public domain dedication)",
+  "version": "1.05",
+  "prebuilt": true,
+  "files": [
+    "Scabber-q2Mn0.ttf"
+  ],
+  "styles": [
+    "Grunge"
+  ],
+  "ignore": [],
+  "side_bearing": 20,
+  "upm": 1000,
+  "cap": 800,
+  "xheight": 569,
+  "source": "felwintergen/vp-fonts zips/scabber-font.zip",
+  "description": "Scabber by GGBotNet, CC0 1.0 Universal (public domain dedication)"
+}

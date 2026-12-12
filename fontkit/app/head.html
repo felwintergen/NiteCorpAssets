@@ -154,6 +154,11 @@ dialog::backdrop{background:#000a}
     <div class="row"><label>About</label><input id="i-desc" style="flex:1"></div>
     <div class="row"><label>Base</label><input id="i-base" style="flex:1" placeholder="Drawn from scratch by NiteCorp, no outside font data"></div>
     <div class="row"><label>Weight</label><input type="number" id="i-weight" step="100" min="100" max="900"><label style="min-width:0"><input type="checkbox" id="i-first"> First style of its family</label></div></div>
+  <div class="cardbox"><h2>Style and checks</h2>
+    <div class="row"><label>Styles</label><span class="bar" id="i-styles"></span></div>
+    <p style="margin:4px 0 6px;color:var(--mut);font-size:12.5px">Script, calligraphy, handwriting, graffiti, brush, painted, decorative and grunge fonts skip the line-up and even-spacing checks. Stencil, pixel and blocky fonts may let round glyphs overshoot their lines a little (3% of the em).</p>
+    <div class="row"><label>Ignore</label><label style="min-width:0"><input type="checkbox" id="ig-lines"> Line-up and sizes (rule 12)</label><label style="min-width:0"><input type="checkbox" id="ig-gaps"> Even spacing and kerning (rule 13)</label><label style="min-width:0"><input type="checkbox" id="ig-overshoot"> Round-glyph overshoot</label></div>
+    <div id="i-skipped" style="color:var(--note);font-size:12.5px"></div></div>
   <div class="cardbox"><h2>Lines</h2>
     <div class="row"><label>Units / em</label><input type="number" id="i-upm"><label>Cap height</label><input type="number" id="i-cap"><label>x-height</label><input type="number" id="i-xh"></div>
     <div class="row"><label>Ascender</label><input type="number" id="i-asc"><label>Descender</label><input type="number" id="i-desc2"><label>Line top</label><input type="number" id="i-hasc"><label>Line bottom</label><input type="number" id="i-hdesc"></div></div>
@@ -169,6 +174,9 @@ dialog::backdrop{background:#000a}
 <section id="t-license">
   <div class="cardbox"><h2>The kit</h2><p>NiteCorp Fontkit (nc-fontkit): Copyright &copy; 2026 NiteCorp, LLC.<br>Licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).<br><a style="color:var(--gold)" href="https://creativecommons.org/licenses/by/4.0/">https://creativecommons.org/licenses/by/4.0/</a><br>Attribution: NiteCorp, LLC</p><p>You may share and adapt the kit, for any purpose, as long as you give that credit and say if you changed it.</p></div>
   <div class="cardbox"><h2>Fonts made with the kit</h2><p>Each font carries its own license: CC BY 4.0, attribution NiteCorp, LLC.<br>Credit line: "&lt;Font&gt; font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)".</p></div>
+  <div class="cardbox" id="lic-this"></div>
+  <div class="cardbox" style="max-width:none"><h2>Fonts in the kit</h2><p>Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp uses is kept in the kit's <code>fonts/</code> folder, each with its license file. Fonts by others need no credit under CC0 or public domain, but NiteCorp credits every font it uses.</p>
+    <table id="lic-kit"><thead><tr><th>Font</th><th>By</th><th>License</th><th>Credit line</th></tr></thead><tbody></tbody></table></div>
   <div class="cardbox"><h2>What the kit will open</h2><p>Only fonts under CC BY, CC0 or public domain, with embedding allowed. A font under any other license is refused, so nothing in the kit can undo its CC BY license.</p></div>
   <div class="cardbox"><h2>What is inside</h2><p>The app is one file and holds NiteCorp's own code only: no outside libraries, fonts or pictures. The command-line builder in the same folder runs on Python libraries that are installed separately and are not part of the kit (fontTools, NumPy, SciPy, OpenCV, scikit-image, Pillow, cryptography).</p></div>
 </section>

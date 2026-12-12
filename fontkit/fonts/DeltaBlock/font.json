@@ -1,0 +1,24 @@
+{
+  "family": "Delta Block",
+  "chief_named": true,
+  "third_party": true,
+  "author": "GGBotNet",
+  "license": "cc0-1.0",
+  "license_name": "CC0 1.0 Universal (public domain dedication)",
+  "version": "1.00",
+  "prebuilt": true,
+  "files": [
+    "delta-block-400.ttf"
+  ],
+  "styles": [
+    "Blocky",
+    "Display"
+  ],
+  "ignore": [],
+  "side_bearing": 80,
+  "upm": 2048,
+  "cap": 1600,
+  "xheight": 1280,
+  "source": "felwintergen/vp-fonts zips/delta-block.zip",
+  "description": "Delta Block by GGBotNet, CC0 1.0 Universal (public domain dedication)"
+}

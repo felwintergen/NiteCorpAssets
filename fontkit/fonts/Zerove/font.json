@@ -1,0 +1,24 @@
+{
+  "family": "Zerove",
+  "chief_named": true,
+  "third_party": true,
+  "author": "GGBotNet",
+  "license": "cc0-1.0",
+  "license_name": "CC0 1.0 Universal (public domain dedication)",
+  "version": "0.60",
+  "prebuilt": true,
+  "files": [
+    "Zerove-4nKDB.ttf",
+    "ZeroveItalic-ovRLB.ttf"
+  ],
+  "styles": [
+    "Display"
+  ],
+  "ignore": [],
+  "side_bearing": 100,
+  "upm": 2048,
+  "cap": 1434,
+  "xheight": 958,
+  "source": "felwintergen/vp-fonts zips/zerove-font.zip",
+  "description": "Zerove by GGBotNet, CC0 1.0 Universal (public domain dedication)"
+}

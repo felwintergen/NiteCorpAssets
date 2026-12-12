@@ -1,0 +1,30 @@
+{
+  "family": "Vascaro",
+  "chief_named": true,
+  "version": "1.000 / 1.500",
+  "license": "cc-by-4.0",
+  "license_name": "CC BY 4.0, attribution NiteCorp, LLC",
+  "prebuilt": true,
+  "files": [
+    "Vascaro-Pure.ttf",
+    "Vascaro-Rough.ttf",
+    "Vascaro-Smooth.ttf",
+    "Vascaro-Standard.ttf"
+  ],
+  "styles": [
+    "Script"
+  ],
+  "file_styles": {
+    "Vascaro-Rough.ttf": [
+      "Script",
+      "Grunge"
+    ]
+  },
+  "ignore": [],
+  "side_bearing": -28,
+  "upm": 2048,
+  "cap": 1560,
+  "xheight": 864,
+  "source": "felwintergen/vp-fonts Vascaro/ (drawing scripts stay there)",
+  "description": ""
+}

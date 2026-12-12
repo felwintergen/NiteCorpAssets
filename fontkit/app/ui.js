@@ -23,7 +23,7 @@ function buildTabs() { const n = $('tabs'); n.innerHTML = '';
   for (const [id, l] of list) { const b = document.createElement('button'); b.role = 'tab'; b.textContent = l; b.dataset.t = id; b.onclick = () => showTab(id); n.appendChild(b); } }
 function showTab(id) { document.querySelectorAll('section').forEach(s => s.classList.toggle('show', s.id === id));
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === id));
-  if (id === 't-edit') { fitSoon(); } if (id === 't-preview') { fillPresets(); drawPreview(); } if (id === 't-spacing') fillSpacing(); if (id === 't-checks') doChecks(); if (id === 't-info') fillInfo(); if (id === 't-glyphs') filterGrid(); showTab.cur = id; }
+  if (id === 't-edit') { fitSoon(); } if (id === 't-preview') { fillPresets(); drawPreview(); } if (id === 't-spacing') fillSpacing(); if (id === 't-checks') doChecks(); if (id === 't-info') fillInfo(); if (id === 't-license') fillLicense(); if (id === 't-glyphs') filterGrid(); showTab.cur = id; }
 
 // ------------------------------------------------------------ geometry
 function pathOf(ctx, c, T) {
@@ -295,10 +295,23 @@ function bindSpacing() { bindKern();
   $('s-setspace').onclick = () => { const g = font.glyphs.find(g => g.u.includes(32)); if (!g) return; snap(); g.adv = font.info.space = Math.round(+$('s-space').value); dirty = true; save(); toast('Word space set'); };
 }
 const INFO = { 'i-family': 'family', 'i-style': 'style', 'i-version': 'version', 'i-desc': 'desc', 'i-base': 'base', 'i-weight': 'weight', 'i-upm': 'upm', 'i-cap': 'cap', 'i-xh': 'xh', 'i-asc': 'asc', 'i-desc2': 'desc2', 'i-hasc': 'hasc', 'i-hdesc': 'hdesc', 'i-nsearch': 'nsearch', 'i-nresult': 'nresult' };
-function fillInfo() { if (!font) return; for (const [id, k] of Object.entries(INFO)) $(id).value = font.info[k]; $('i-named').checked = !!font.info.named; $('i-first').checked = font.info.first !== false; }
+function fillStyles() { const I = font.info, bar = $('i-styles'); I.styles = I.styles || []; I.ignore = I.ignore || []; bar.innerHTML = '';
+  for (const s of STYLES) { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.classList.toggle('on', I.styles.includes(s));
+    b.title = IRREGULAR.includes(s) ? 'Skips the line-up and even-spacing checks' : OVERSHOOT_OK.includes(s) ? 'Round glyphs may overshoot a little' : 'Every check runs';
+    b.onclick = () => { snap(); I.styles = I.styles.includes(s) ? I.styles.filter(x => x !== s) : I.styles.concat(s); dirty = true; save(); fillStyles(); markBad(); }; bar.appendChild(b); }
+  for (const k of Object.keys(IGNORE)) $('ig-' + k).checked = I.ignore.includes(k);
+  const sk = ignoredOf(I); $('i-skipped').textContent = Object.keys(sk).length ? 'Not checked: ' + Object.entries(sk).map(([k, w]) => IGNORE[k] + ' (' + w + ')').join('; ') : ''; }
+function fillLicense() { const t = $('lic-this'), I = font && font.info, L = I && I.lic, kf = I && I.kit && typeof KIT_FONTS !== 'undefined' ? KIT_FONTS.fonts[I.kit] : null;
+  t.innerHTML = '<h2>This font</h2>' + (!I ? '<p>No font open.</p>' : kf ? '<p><b>' + esc(kf.family) + '</b> is in the kit (<code>fonts/' + esc(kf.folder) + '</code>): ' + esc(kf.license_name) + (kf.author ? ', by ' + esc(kf.author) : '') + '.<br>Credit line: "' + esc(kf.credit) + '"</p>' + (L && L.text ? '<p style="color:var(--mut)">' + esc(L.copyright) + '<br>' + esc(L.text) + (L.url ? '<br>' + esc(L.url) : '') + '</p>' : '')
+    : L && (L.text || L.copyright) ? '<p>From the opened file:<br>' + esc(L.copyright) + '<br>' + esc(L.text) + (L.url ? '<br>' + esc(L.url) : '') + '</p><p style="color:var(--mut)">What you export from it is NiteCorp\'s: CC BY 4.0, attribution NiteCorp, LLC' + (I.base ? '; ' + esc(I.base) : '') + '.</p>'
+    : '<p>A font made with the kit: CC BY 4.0, attribution NiteCorp, LLC.</p>');
+  const tb = $('lic-kit').tBodies[0]; tb.innerHTML = ''; if (typeof KIT_FONTS === 'undefined') return;
+  for (const f of Object.values(KIT_FONTS.fonts)) { const tr = document.createElement('tr'); tr.innerHTML = '<td>' + esc(f.family) + '</td><td>' + esc(f.author || 'NiteCorp, LLC') + '</td><td>' + esc(f.license_name) + '</td><td>' + esc(f.credit) + '</td>'; tb.appendChild(tr); } }
+function fillInfo() { if (!font) return; fillStyles(); for (const [id, k] of Object.entries(INFO)) $(id).value = font.info[k]; $('i-named').checked = !!font.info.named; $('i-first').checked = font.info.first !== false; }
 function bindInfo() { for (const [id, k] of Object.entries(INFO)) $(id).onchange = e => { snap(); font.info[k] = e.target.type === 'number' ? Math.round(+e.target.value) : e.target.value.trim(); dirty = true; save(); status(); draw(); };
   $('i-named').onchange = e => { snap(); font.info.named = e.target.checked; dirty = true; save(); };
-  $('i-first').onchange = e => { snap(); font.info.first = e.target.checked; dirty = true; save(); }; }
+  $('i-first').onchange = e => { snap(); font.info.first = e.target.checked; dirty = true; save(); };
+  for (const k of Object.keys(IGNORE)) $('ig-' + k).onchange = e => { snap(); const I = font.info; I.ignore = (I.ignore || []).filter(x => x !== k).concat(e.target.checked ? [k] : []); dirty = true; save(); fillStyles(); markBad(); }; }
 function doChecks() { if (!font) return; lastChecks = runChecks(font); const tb = $('c-table').tBodies[0]; tb.innerHTML = ''; const f = lastChecks.filter(c => c.lvl === 'FAIL').length;
   $('c-sum').innerHTML = f ? '<span class="FAIL">' + f + ' fail</span>, ' + (lastChecks.length - f) + ' note' : '<span class="OK">Every check passes</span>' + (lastChecks.length ? ', ' + lastChecks.length + ' note' : '');
   lastChecks.forEach(c => { const tr = document.createElement('tr'); tr.innerHTML = '<td class="' + c.lvl + '">' + c.lvl + '</td><td>' + c.rule + '</td><td>' + esc(c.glyph) + '</td><td>' + esc(c.msg) + '</td>';

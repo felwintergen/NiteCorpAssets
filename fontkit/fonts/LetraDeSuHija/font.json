@@ -1,0 +1,23 @@
+{
+  "family": "Letra De Su Hija",
+  "chief_named": true,
+  "third_party": true,
+  "author": "Mar\u00eda del Carmen Mart\u00ednez Garc\u00eda",
+  "license": "public-domain",
+  "license_name": "Public domain",
+  "version": "001.005",
+  "prebuilt": true,
+  "files": [
+    "LetraDeSuHijaRegular-z84GL.ttf"
+  ],
+  "styles": [
+    "Handwriting"
+  ],
+  "ignore": [],
+  "side_bearing": 17,
+  "upm": 1000,
+  "cap": 330,
+  "xheight": 319,
+  "source": "felwintergen/vp-fonts zips/letra-de-su-hija-font.zip",
+  "description": "Letra De Su Hija by Mar\u00eda del Carmen Mart\u00ednez Garc\u00eda, Public domain"
+}

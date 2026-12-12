@@ -1,0 +1,25 @@
+{
+  "family": "Erratic Cursive",
+  "chief_named": true,
+  "third_party": true,
+  "author": "GGBotNet",
+  "license": "cc0-1.0",
+  "license_name": "CC0 1.0 Universal (public domain dedication)",
+  "version": "1.00",
+  "prebuilt": true,
+  "files": [
+    "ErraticCursive-ovoBo.ttf",
+    "ErraticCursiveItalic-gwDjp.ttf"
+  ],
+  "styles": [
+    "Script",
+    "Handwriting"
+  ],
+  "ignore": [],
+  "side_bearing": 33,
+  "upm": 2048,
+  "cap": 1320,
+  "xheight": 660,
+  "source": "felwintergen/vp-fonts zips/erratic-cursive-font.zip",
+  "description": "Erratic Cursive by GGBotNet, CC0 1.0 Universal (public domain dedication)"
+}

@@ -11,6 +11,10 @@ def names(f): return {n.nameID: str(n) for n in f['name'].names if n.platformID 
 def check_ttf(path, cfg=None, others=()):
     f = TTFont(path); out = []; nm = names(f); os2 = f['OS/2']; glyf = f['glyf']; cm = f.getBestCmap(); hm = f['hmtx']
     def add(rule, level, msg): out.append((rule, level, msg))
+    fcfg = dict(cfg, styles=(cfg.get('file_styles') or {}).get(os.path.basename(path), cfg.get('styles', []))) if cfg else None
+    skip = hardrules.ignored(fcfg)                    # styles (per file when set) and ignore boxes (Chief 2026-12-12)
+    for k, why in skip.items(): add(12 if k != 'gaps' else 13, 'NOTE', 'not checked: %s (%s)' % (hardrules.IGNORE[k], why))
+    tol = round(hardrules.OVERSHOOT_TOL * f['head'].unitsPerEm) if 'overshoot' in skip else 0
     if os2.fsType != 0: add(2, 'FAIL', 'embedding is restricted (fsType %d, must be 0)' % os2.fsType)
     fam = nm.get(16) or nm.get(1, '')
     for b in hardrules.BANNED_FONTS:
@@ -27,28 +31,32 @@ def check_ttf(path, cfg=None, others=()):
     for i, s in nm.items():
         if re.search(r'licen[c]e', s, re.I): add(15, 'FAIL', 'name record %d spells "licence"' % i)
     ver = nm.get(5, '').replace('Version ', '')
-    if cfg and ver != cfg['version']: add(8, 'FAIL', 'font says version %s, font.json says %s' % (ver, cfg['version']))
+    if cfg and not cfg.get('files') and ver != cfg['version']: add(8, 'FAIL', 'font says version %s, font.json says %s' % (ver, cfg['version']))
+    fam_of = lambda n: n.get(16) or n.get(1, '')
     for o in others:
-        ov = names(TTFont(o)).get(5, '').replace('Version ', '')
-        if ov != ver: add(8, 'FAIL', 'family styles differ in version: %s is %s, %s is %s' % (os.path.basename(path), ver, os.path.basename(o), ov))
+        on = names(TTFont(o)); ov = on.get(5, '').replace('Version ', '')
+        if fam_of(on) == fam_of(nm) and ov != ver:   # one version per family: only styles of the same family are compared
+            add(8, 'FAIL', 'family styles differ in version: %s is %s, %s is %s' % (os.path.basename(path), ver, os.path.basename(o), ov))
     cap, xh = getattr(os2, 'sCapHeight', 0), getattr(os2, 'sxHeight', 0)
     def g(ch): return glyf[cm[ord(ch)]] if ord(ch) in cm else None
-    for ch in FLAT_CAPS + '147':
+    lines_on = 'lines' not in skip
+    for ch in (FLAT_CAPS + '147') * lines_on:
         q = g(ch)
         if q is not None and q.numberOfContours > 0 and (q.yMin != 0 or q.yMax != cap): add(12, 'FAIL', '"%s" runs %d..%d, not 0..%d' % (ch, q.yMin, q.yMax, cap))
-    for ch in FLAT_LC:
+    for ch in FLAT_LC * lines_on:
         q = g(ch)
         if q is not None and q.numberOfContours > 0 and q.yMin != 0: add(12, 'FAIL', '"%s" foot at %d, not on the baseline' % (ch, q.yMin))
-    for ch in FLAT_XH:
+    for ch in FLAT_XH * lines_on:
         q = g(ch)
         if q is not None and q.numberOfContours > 0 and xh and q.yMax != xh: add(12, 'FAIL', '"%s" top at %d, not the x-height %d' % (ch, q.yMax, xh))
-    for chars, (lo, hi) in (cfg or {}).get('clip', {}).items():
+    for chars, (lo, hi) in ((cfg or {}).get('clip', {}).items() if lines_on else ()):
         for ch in chars:
             q = g(ch)
             if q is None or q.numberOfContours <= 0: continue
-            if (lo is not None and q.yMin != lo) or (hi is not None and q.yMax != hi):
+            t = tol if ch in hardrules.ROUND else 0      # stencil, pixel and blocky fonts: round glyphs may overshoot a little
+            if (lo is not None and not lo - t <= q.yMin <= lo) or (hi is not None and not hi <= q.yMax <= hi + t):
                 add(12, 'FAIL', '"%s" runs %d..%d, its lines are %s..%s' % (ch, q.yMin, q.yMax, lo, hi))
-    if cfg:
+    if cfg and 'gaps' not in skip and cfg.get('side_bearing') is not None:
         sb = cfg['side_bearing']; odd = []
         for code, gn in cm.items():
             q = glyf[gn]
@@ -59,7 +67,8 @@ def check_ttf(path, cfg=None, others=()):
         if odd: add(13, 'FAIL', 'side bearings off the font\'s standard %d: %s' % (sb, ' '.join(odd[:20])))
         ex = sorted(set(cfg['lsb_extra']) | set(cfg['rsb_extra']))
         if ex: add(13, 'NOTE', 'spaced differently on purpose: %s (%s); confirm with Chief' % (' '.join(ex), cfg.get('spacing_exceptions_reason') or 'no reason written'))
-        if not cfg.get('chief_named'): add(5, 'NOTE', '"%s" is a working name: Chief has not chosen the name yet' % cfg['family'])
+    if cfg:
+        if not cfg.get('chief_named') and not cfg.get('third_party'): add(5, 'NOTE', '"%s" is a working name: Chief has not chosen the name yet' % cfg['family'])
     for code, gn in cm.items():
         q = glyf[gn]
         if q.numberOfContours <= 0: continue
@@ -70,6 +79,8 @@ def check_ttf(path, cfg=None, others=()):
             elif any(pts[i] == pts[i - 1] for i in range(len(pts))): add(14, 'FAIL', '"%s" has a doubled point' % chr(code))
     miss = [ch for ch in FULL_SET if ord(ch) not in cm]
     if miss: add(16, 'NOTE', 'not in the font: ' + ' '.join(miss))
+    if cfg and cfg.get('third_party'):   # someone else's font: NiteCorp's design rules (12-14) are shown for reference, not as fails
+        out = [(r, 'NOTE' if r in (12, 13, 14) and lv == 'FAIL' else lv, m + (' (not NiteCorp\'s design)' if r in (12, 13, 14) and lv == 'FAIL' else '')) for r, lv, m in out]
     return out
 
 def check_folder(cfg):
@@ -77,7 +88,7 @@ def check_folder(cfg):
     for need in ('LICENSE.txt', 'README.txt'):
         if not os.path.exists(os.path.join(d, need)): out.append((16, 'FAIL', 'missing ' + need))
     if not glob.glob(os.path.join(d, '*-specimen.png')): out.append((16, 'FAIL', 'missing the 4:3 specimen sheet (`fontkit.py specimen`)'))
-    if not os.path.exists(os.path.join(d, 'NAMECHECK.md')): out.append((5, 'FAIL', 'no recorded name check (`fontkit.py name-check`)'))
+    if not cfg.get('third_party') and not os.path.exists(os.path.join(d, 'NAMECHECK.md')): out.append((5, 'FAIL', 'no recorded name check (`fontkit.py name-check`)'))
     for p in glob.glob(os.path.join(d, '*.txt')) + glob.glob(os.path.join(d, '*.md')):
         if re.search(r'licen[c]e', open(p, encoding='utf8').read(), re.I): out.append((15, 'FAIL', os.path.basename(p) + ' spells "licence"'))
     return out

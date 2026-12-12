@@ -1,0 +1,24 @@
+{
+  "family": "Stampcraft",
+  "chief_named": true,
+  "third_party": true,
+  "author": "GGBotNet",
+  "license": "cc0-1.0",
+  "license_name": "CC0 1.0 Universal (public domain dedication)",
+  "version": "1.00",
+  "prebuilt": true,
+  "files": [
+    "StampcraftItalic-G3gZa.ttf",
+    "StampcraftRegular-j9B1v.ttf"
+  ],
+  "styles": [
+    "Grunge"
+  ],
+  "ignore": [],
+  "side_bearing": 119,
+  "upm": 1000,
+  "cap": 780,
+  "xheight": 780,
+  "source": "felwintergen/vp-fonts zips/stampcraft-font.zip",
+  "description": "Stampcraft by GGBotNet, CC0 1.0 Universal (public domain dedication)"
+}

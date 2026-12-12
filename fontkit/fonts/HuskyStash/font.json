@@ -1,0 +1,23 @@
+{
+  "family": "Husky Stash",
+  "chief_named": true,
+  "third_party": true,
+  "author": "Ray Larabie",
+  "license": "cc0-1.0",
+  "license_name": "CC0 1.0 Universal (public domain dedication)",
+  "version": "3.002",
+  "prebuilt": true,
+  "files": [
+    "Husky Stash.ttf"
+  ],
+  "styles": [
+    "Display"
+  ],
+  "ignore": [],
+  "side_bearing": 26,
+  "upm": 1000,
+  "cap": 548,
+  "xheight": 365,
+  "source": "felwintergen/vp-fonts zips/husky_stash.zip",
+  "description": "Husky Stash by Ray Larabie, CC0 1.0 Universal (public domain dedication)"
+}

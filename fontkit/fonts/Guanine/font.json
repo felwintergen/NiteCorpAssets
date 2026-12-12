@@ -1,0 +1,23 @@
+{
+  "family": "Guanine",
+  "chief_named": true,
+  "third_party": true,
+  "author": "Ray Larabie",
+  "license": "cc0-1.0",
+  "license_name": "CC0 1.0 Universal (public domain dedication)",
+  "version": "3.201",
+  "prebuilt": true,
+  "files": [
+    "Guanine.ttf"
+  ],
+  "styles": [
+    "Display"
+  ],
+  "ignore": [],
+  "side_bearing": 41,
+  "upm": 1000,
+  "cap": 726,
+  "xheight": 537,
+  "source": "felwintergen/vp-fonts zips/guanine.zip",
+  "description": "Guanine by Ray Larabie, CC0 1.0 Universal (public domain dedication)"
+}

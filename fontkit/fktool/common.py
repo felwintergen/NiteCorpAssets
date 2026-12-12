@@ -16,7 +16,10 @@ def config(name):
     c.setdefault('family', name); c['dir'] = d
     return c
 
-def ttf_path(c): return os.path.join(c['dir'], c['family'].replace(' ', '') + ('' if c['style'] == 'Regular' else '-' + c['style']) + '.ttf')
+def ttf_path(c):
+    if c.get('files'): return os.path.join(c['dir'], c['files'][0])          # a font brought into the kit already built (one or more files)
+    return os.path.join(c['dir'], c['family'].replace(' ', '') + ('' if c['style'] == 'Regular' else '-' + c['style']) + '.ttf')
+def ttf_paths(c): return [os.path.join(c['dir'], f) for f in c['files']] if c.get('files') else [ttf_path(c)]
 
 def load_glyphs(c):
     spec = importlib.util.spec_from_file_location('glyphs_' + c['family'].replace(' ', ''), os.path.join(c['dir'], 'glyphs.py'))

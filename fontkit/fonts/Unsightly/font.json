@@ -1,0 +1,23 @@
+{
+  "family": "Unsightly",
+  "chief_named": true,
+  "third_party": true,
+  "author": "GGBotNet",
+  "license": "cc0-1.0",
+  "license_name": "CC0 1.0 Universal (public domain dedication)",
+  "version": "1.100",
+  "prebuilt": true,
+  "files": [
+    "unsightly-400.ttf"
+  ],
+  "styles": [
+    "Grunge"
+  ],
+  "ignore": [],
+  "side_bearing": 61,
+  "upm": 1024,
+  "cap": 883,
+  "xheight": 883,
+  "source": "felwintergen/vp-fonts zips/unsightly.zip",
+  "description": "Unsightly by GGBotNet, CC0 1.0 Universal (public domain dedication)"
+}
