@@ -14,3 +14,10 @@ This info is subject to change and may change in the future.
 ## Contents
 
 - [fontkit](fontkit/): NiteCorp Fontkit, an app and command-line kit to create, edit and work with fonts. CC BY 4.0, attribution NiteCorp, LLC. Open `fontkit/NiteCorp-Fontkit.html` in a browser. First font: Valorious.
+
+## Links
+
+Links to the repos and docs this README mentions (Chief 2026-12-13: "add link lines for toplevel readmes in repos").
+
+- Folder: [fontkit](fontkit/)
+- Doc: [fontkit/NiteCorp-Fontkit.html](fontkit/NiteCorp-Fontkit.html)
