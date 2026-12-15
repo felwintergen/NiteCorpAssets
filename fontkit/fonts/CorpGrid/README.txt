@@ -1,4 +1,4 @@
-CorpGrid 1.4 (formerly VP Stencil)
+CorpGrid 1.5 (formerly VP Stencil): CorpGrid (stencil) and CorpGrid Solid
 Product of NiteCorp, LLC
 
 LICENSE
@@ -9,10 +9,13 @@ LICENSE
   If you change it, say so.
 
 FILES
-  CorpGrid.ttf                 the font (TrueType, 53 glyphs)
-  CorpGrid-specimen.png        specimen sheet
+  CorpGrid.ttf                 the stencil font (TrueType, 53 glyphs)
+  CorpGrid-Solid.ttf           CorpGrid Solid: the same letters joined, no stencil bridges (TrueType, 53 glyphs)
+  CorpGrid-specimen.png        specimen sheet (stencil)
+  CorpGrid-Solid-specimen.png  specimen sheet (Solid)
   LICENSE.txt                  CC BY 4.0 legal code
-  source/make_corpgrid_font.py the script that builds the font (Python 3, fontTools)
+  source/make_corpgrid_font.py the script that builds the fonts (Python 3, fontTools; CORPGRID_SOLID=1 builds Solid)
+  source/make_corpgrid_specimen.py the script that draws the Solid specimen sheet
 
 ABOUT
   An original hand-cut military stencil caps font for equipment markings in Veridian Police, drawn from scratch
@@ -22,5 +25,9 @@ ABOUT
   Marks sit on exact lines, as in Militaire: . : ! ? / on the baseline, quotes and * hang from the cap line, ( ) reach -160..1560, _ sits under the baseline.
 
 CHANGES
+  1.5 (2026-12-14): new style CorpGrid Solid: every letter and figure joined into one piece, no stencil bridges (marks such as ! ? : = keep their dots and bars) (the stencil's 50-unit
+      gaps closed; corner cuts kept clean; 8 has one middle bar). Same sizes, spacing and kerning as CorpGrid. The stencil CorpGrid is unchanged
+      apart from the version number (Chief 2026-12-14: "fix unconnected letters in corpgrid, make it a new version" / "join every letter, only as a
+      separate version").
   1.4 (2026-12-12): embedding allowed (OS/2 fsType 0). 1.3 had fsType 4 (Preview & Print) by mistake: the build script never set it, so fontTools'
       default went in. No change to the letters (Chief 2026-12-12: "fix that").
