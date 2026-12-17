@@ -4,9 +4,13 @@ NiteStone (2.100)        NiteStone-Regular.ttf   every line one heavy weight (98
 NiteStone Lite (2.100)   NiteStone-Lite.ttf      every line one thin weight (24 capitals, 22 lowercase)
 
 Made 2026-12-08 as the first try at the NiteLetter (then NiteCorp Serif) weights; Chief kept them as their own family under a new name.
-Built from centre lines (source: vp-fonts NiteLetter/source/monogen.py, buildall.sh). UPM 1000, cap height 700,
-x-height 480; A-Z, a-z, 0-9, punctuation and symbols (104 with the space); spaced and kerned optically from 2.100 (see below);
+Built from centre lines (source: vp-fonts NiteLetter/source/monogen.py, buildall.sh).
+
+UPM 1000, cap height 700, x-height 480; A-Z, a-z, 0-9, punctuation and symbols (104 with the space); spaced and kerned optically from 2.100 (see below);
 the TM and copyright sign are small raised marks 8 units after the letter before them. Embedding allowed (fsType 0).
+
 License: CC BY 4.0 (LICENSE.txt). No font or trademark named NiteStone found (web search, 2026-12-08). Lite style named by Chief 2026-12-08.
+
 2.000 (2026-12-08): serifs taken off (feet, heads, slabs, the ticks on arm ends, the end ticks on C, G and S, and the ball terminals on a, c, f, j, r, y, J and figures); every letter ends at its stroke (Chief: "make nitestone not have the parts of letters that stick out on ends"). Built with monogen.py NC_SERIFS=0 (the default); NC_SERIFS=1 builds the 1.000 shapes.
+
 2.100 (2026-12-08): lowercase, figures and symbols cleaned up: no flicks on a, f, g, j, t, 6, 9; no nubs on 1, 2, 5; no tick on the & tail; % at the @ weight (Chief: "no sticking-out pieces on those either"). Wide letters brought to a standard size: C, G, D, M, N, O, Q, W, m, w narrower ("make all letters a standard size"). Spacing: side bearings 60 (Lite 45) and a kern for every pair of letters, figures and . , - so each pair reads the same gap, no ink closer than 34 ("better kerning for all"); TM and (C) sit as far from the letter before them as in NiteLetter ("same kerning as niteletter"). build.py NC_KERN=1, NC_SB.
