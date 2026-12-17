@@ -21,8 +21,6 @@ Each font folder in `fonts/` holds its own `LICENSE.txt`.
 
 | Font | By | License | Credit line |
 |---|---|---|---|
-| Valorious | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Valorious font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| Vascaro | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Vascaro font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | [removed] | GGBotNet | CC0 1.0 Universal (public domain dedication) | [removed] font by GGBotNet (CC0 1.0) |
 | Erratic Cursive | GGBotNet | CC0 1.0 Universal (public domain dedication) | Erratic Cursive font by GGBotNet (CC0 1.0) |
 | [removed] | Ray Larabie | CC0 1.0 Universal (public domain dedication) | [removed] font by Ray Larabie (CC0 1.0) |
@@ -43,7 +41,6 @@ Each font folder in `fonts/` holds its own `LICENSE.txt`.
 | [removed] | GGBotNet | CC0 1.0 Universal (public domain dedication) | [removed] font by GGBotNet (CC0 1.0) |
 
 ## NiteCorp, LLC Fonts
-
 | Font | By | License | Credit line |
 |---|---|---|---|
 | CorpGrid, CorpGrid Solid | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | CorpGrid font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
@@ -53,6 +50,8 @@ Each font folder in `fonts/` holds its own `LICENSE.txt`.
 | NiteStone | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteStone font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | NiteType | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteType font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | NiteZen | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteZen font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| Valorious | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Valorious font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| Vascaro | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Vascaro font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 
 CC0 and public-domain fonts need no credit, but the fontkit credits every font it uses.
 
