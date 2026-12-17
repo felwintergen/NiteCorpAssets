@@ -11,6 +11,8 @@ material, and CC BY work with its credit kept. The kit holds NiteCorp's own work
 
 ## Fonts made with the kit
 
+Fonts made with the kit must credit NiteCorp, LLC
+
 Each font carries its own license in its folder (`LICENSE.txt`): CC BY 4.0, attribution "NiteCorp, LLC".
 
 ## Fonts in the kit
@@ -19,13 +21,6 @@ Each font folder in `fonts/` holds its own `LICENSE.txt`.
 
 | Font | By | License | Credit line |
 |---|---|---|---|
-| CorpGrid, CorpGrid Solid | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | CorpGrid font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| Militaire | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Militaire font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| NiteBlock | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteBlock font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| NiteLetter | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteLetter font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| NiteStone | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteStone font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| NiteType | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteType font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| NiteZen | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteZen font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | Valorious | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Valorious font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | Vascaro | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Vascaro font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | Delta Block | GGBotNet | CC0 1.0 Universal (public domain dedication) | Delta Block font by GGBotNet (CC0 1.0) |
@@ -46,6 +41,18 @@ Each font folder in `fonts/` holds its own `LICENSE.txt`.
 | Unsightly | GGBotNet | CC0 1.0 Universal (public domain dedication) | Unsightly font by GGBotNet (CC0 1.0) |
 | Velvenda Cooler | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Velvenda Cooler font by Ray Larabie (CC0 1.0) |
 | Zerove | GGBotNet | CC0 1.0 Universal (public domain dedication) | Zerove font by GGBotNet (CC0 1.0) |
+
+## NiteCorp, LLC Fonts
+
+| Font | By | License | Credit line |
+|---|---|---|---|
+| CorpGrid, CorpGrid Solid | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | CorpGrid font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| Militaire | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Militaire font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| NiteBlock | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteBlock font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| NiteLetter | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteLetter font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| NiteStone | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteStone font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| NiteType | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteType font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| NiteZen | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteZen font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 
 CC0 and public-domain fonts need no credit, but the fontkit credits every font it uses.
 
