@@ -18,3 +18,40 @@ Recorded in the font library (felwintergen/vp-fonts NiteLetter/README.txt):
 - Named by Chief 2026-12-08 (was NiteCorp Serif). No font or trademark named NiteLetter found (web search, 2026-12-08).
 - 2026-12-12: "NiteLetter True" (Legacy True, Bold True, Lite True): kit check: clear; web search (fonts and trademarks): web: 'True' font family typeface trademark foundry; myfonts True trademark; result: a free font named True (Zachary Wallace, MyScriptFont) with no trademark claim; True Type Lab is a foundry; Truth FB and Stay True are trademarked but different names. No trademark on True found. Replaces Uniform (Miller Type Foundry trademark), Chief 2026-12-12: rename uniform to true for all fonts; chosen by Chief: yes (2026-12-12: "rename uniform to true for all fonts"; the same style name for NiteLetter True)
 
+## Name check: Militaire
+
+Checked before use (rule 5). A web search is not a legal clearance.
+
+- 2026-12-12: Chief confirmed the name: "our names are all good" (no further search asked for).
+
+## Name check: NiteStone
+
+Recorded in the font library (felwintergen/vp-fonts NiteStone/README.txt):
+
+- License: CC BY 4.0 (LICENSE.txt). No font or trademark named NiteStone found (web search, 2026-12-08). Lite style named by Chief 2026-12-08.
+
+## Name check: NiteType
+
+Recorded in the font library (felwintergen/vp-fonts NiteType/README.txt):
+
+- License: CC BY 4.0 (LICENSE.txt). Name check 2026-12-08 (web search): no font or trademark named NiteType found; nearest
+- 2026-12-12: "NiteType True": kit check: clear; web search (fonts and trademarks): web: 'True' font family typeface trademark foundry; myfonts True trademark; result: a free font named True (Zachary Wallace, MyScriptFont) with no trademark claim; True Type Lab is a foundry; Truth FB and Stay True are trademarked but different names. No trademark on True found. Replaces Uniform (Miller Type Foundry trademark), Chief 2026-12-12: rename uniform to true for all fonts; chosen by Chief: yes (2026-12-12: "rename uniform to true for all fonts"; the same style name for NiteLetter True)
+
+## Name check: NiteZen
+
+Checked before use (rule 5). A web search is not a legal clearance.
+
+- 2026-12-12: Chief confirmed the name: "our names are all good" (no further search asked for).
+
+## Name check: Valorious
+
+Checked before use (rule 5). A web search is not a legal clearance.
+
+- 2026-12-08: "Valorious": kit check: clear; web search (fonts and trademarks): "Valorious" font; "Valorious" trademark; result: no font or trademark named Valorious found; similar names exist (fonts Valoris, Valore, Valor; US trademark VALOROUS in other fields); chosen by Chief: yes
+
+## Name check: Vascaro
+
+Checked before use (rule 5). A web search is not a legal clearance.
+
+- 2026-12-12: Chief confirmed the name: "our names are all good" (no further search asked for).
+
