@@ -47,7 +47,7 @@ Each font folder in `fonts/` holds its own `LICENSE.txt`.
 | [removed] | Ray Larabie | CC0 1.0 Universal (public domain dedication) | [removed] font by Ray Larabie (CC0 1.0) |
 | [removed] | GGBotNet | CC0 1.0 Universal (public domain dedication) | [removed] font by GGBotNet (CC0 1.0) |
 
-CC0 and public-domain fonts need no credit; NiteCorp credits every font it uses. Militaire is based on Operation Napalm (GGBotNet, CC0 1.0); Vascaro Standard, Smooth and Rough on Erratic Cursive (GGBotNet, CC0 1.0).
+CC0 and public-domain fonts need no credit, but the fontkit credits every font it uses. Militaire is based on Operation Napalm (GGBotNet, CC0 1.0); Vascaro Standard, Smooth and Rough on Erratic Cursive (GGBotNet, CC0 1.0).
 
 ## What the kit runs on (installed separately, not part of the kit)
 
