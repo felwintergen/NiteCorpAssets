@@ -1,4 +1,4 @@
-# fontkit by NiteCorp
+# "fontkit" by NiteCorp, LLC
 
 NiteCorp's kit to create, edit and work with fonts. Product of NiteCorp, LLC. Version in `VERSION`.
 
