@@ -1,3 +1,5 @@
+All font namechecks belong in this document; do not create individual namecheck files in font folders.
+
 ## Name check: CorpGrid
 
 Checked before use (rule 5). A web search is not a legal clearance.
