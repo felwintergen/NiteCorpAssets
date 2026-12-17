@@ -1,11 +1,11 @@
 # NiteCorpAssets
-A collection of tools and assets created by NiteCorp, LLC.
+A collection of tools and assets created by **NiteCorp, LLC**.
 
-NO CLASSIFIED INFO: Do not keep CLASSIFIED INFO, CONFIDENTIAL INFO, SECRET INFO, FINANCIAL INFO in this repo.
-
-Items in this repo are created by NiteCorp, LLC.
+Items in this repo are created by **NiteCorp, LLC**. Copyright 2027, all rights reserved.
 
 Licenses may vary, but everything is free of charge. No payment is expected for usage or download of any assets in this repository.
+
+Attribution is required for any NiteCorp, LLC assets.
 
 This info is subject to change and may change in the future.
 
