@@ -23,9 +23,23 @@ def trace(img):
         pts = np.stack([X0 + (c[:, 1] + 0.5) / k, Y0 + HU - (c[:, 0] + 0.5) / k], 1).astype(np.float32)
         p = [(float(x), float(y)) for x, y in cv2.approxPolyDP(pts.reshape(-1, 1, 2), EPS, True)[:, 0, :]]
         if len(p) < 3: continue
+        p = straighten(p)
         if abs(sum(p[i][0] * p[i - 1][1] - p[i - 1][0] * p[i][1] for i in range(len(p))) / 2) < 6: continue
         out.append(p)
     return out
+
+def straighten(p, min_len=40, max_dev=1.5):
+    """(2.7.0) an edge that is nearly upright or level comes out exactly upright or level (Chief 2026-12-18: "make sure all glyphs
+    arent rotated/tilted at all"): tracing can leave a hair of tilt; real slants (more than max_dev degrees) are kept"""
+    import math
+    p = [list(q) for q in p]
+    for _ in range(2):
+        for i in range(len(p)):
+            a, b = p[i - 1], p[i]; dx, dy = b[0] - a[0], b[1] - a[1]
+            if math.hypot(dx, dy) < min_len or not dx or not dy: continue
+            if abs(math.degrees(math.atan2(abs(dx), abs(dy)))) <= max_dev: m = (a[0] + b[0]) / 2; a[0] = b[0] = m
+            elif abs(math.degrees(math.atan2(abs(dy), abs(dx)))) <= max_dev: m = (a[1] + b[1]) / 2; a[1] = b[1] = m
+    return [tuple(q) for q in p]
 
 def orient(cs):
     """outer contours clockwise, holes counter-clockwise"""

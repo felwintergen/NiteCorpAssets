@@ -82,6 +82,30 @@ def check_ttf(path, cfg=None, others=()):
     if miss: add(16, 'NOTE', 'not in the font: ' + ' '.join(miss))
     if cfg and cfg.get('third_party'):   # someone else's font: NiteCorp's design rules (12-14) are shown for reference, not as fails
         out = [(r, 'NOTE' if r in (12, 13, 14) and lv == 'FAIL' else lv, m + (' (not NiteCorp\'s design)' if r in (12, 13, 14) and lv == 'FAIL' else '')) for r, lv, m in out]
+    tilt = tilted(f)
+    drawn = bool(cfg) and not cfg.get('prebuilt') and not cfg.get('third_party')      # drawn in the kit: straight means straight
+    if tilt: add(12, 'FAIL' if drawn else 'NOTE', 'tilted lines (straight edges up to 1.5 degrees off upright or level): ' + ', '.join(tilt[:12]) + (' ...' if len(tilt) > 12 else ''))
+    return out
+
+def tilted(f, min_len=60, max_dev=1.5):
+    """(2.7.0) glyphs with a straight edge that is nearly but not exactly upright or level (Chief 2026-12-18: "make sure all glyphs
+    arent rotated/tilted at all"); deliberate slants (more than max_dev degrees) are left alone"""
+    import math
+    from fontTools.pens.recordingPen import RecordingPen
+    gs = f.getGlyphSet(); out = []
+    for ch, gn in sorted(f.getBestCmap().items()):
+        r = RecordingPen(); gs[gn].draw(r); prev = None; hit = False
+        for op, a in r.value:
+            if op == 'moveTo': prev = a[0]
+            elif op == 'lineTo':
+                q = a[0]; dx, dy = q[0] - prev[0], q[1] - prev[1]
+                if math.hypot(dx, dy) >= min_len:
+                    v = abs(math.degrees(math.atan2(dx, dy))) % 180; v = min(v, 180 - v)
+                    h = abs(math.degrees(math.atan2(dy, dx))) % 180; h = min(h, 180 - h)
+                    if 0 < min(v, h) <= max_dev and (dx and dy): hit = True
+                prev = q
+            elif op in ('qCurveTo', 'curveTo'): prev = a[-1]
+        if hit: out.append(chr(ch))
     return out
 
 def check_folder(cfg):
@@ -93,6 +117,15 @@ def check_folder(cfg):
     for p in glob.glob(os.path.join(d, '*.txt')) + glob.glob(os.path.join(d, '*.md')):
         if re.search(r'licen[c]e', open(p, encoding='utf8').read(), re.I): out.append((15, 'FAIL', os.path.basename(p) + ' spells "licence"'))
     return out
+
+def dismiss(findings, cfg):
+    """(2.7.0) take out the flags dismissed in font.json "dismissed" (`fontkit.py dismiss`): a finding is dismissed when its text
+    holds a dismissed flag's text. They are listed, not counted."""
+    dz = [d['flag'] for d in (cfg or {}).get('dismissed', []) if not d['flag'].startswith('spacing ')]
+    keep, gone = [], []
+    for f in findings: (gone if any(d.lower() in ('rule %d %s' % (f[0], f[2])).lower() for d in dz) else keep).append(f)
+    for f in gone: print('  dismissed: rule %d %s' % (f[0], f[2]))
+    return keep
 
 def report(findings):
     for rule, level, msg in findings: print('  %-4s rule %-2d %s' % (level, rule, msg))

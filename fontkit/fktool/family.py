@@ -262,6 +262,11 @@ def glyph_grid(c, f, T, names, x0, ytop, w, h, label=None, lab=None, min_cell=0)
     if cell < min_cell:
         cell = min_cell; cols = int(w // cell); n = min(n, cols * int(h // cell))
     asc, desc = f.tt['hhea'].ascent, f.tt['hhea'].descent; k = cell * 0.74 / max(asc - desc, 1)
+    from fontTools.pens.boundsPen import BoundsPen
+    widest = 1
+    for g in names[:n]:                                   # (2.7.0) one size for every glyph in the list, so a wide glyph is not
+        b = BoundsPen(f.gs); f.gs[g].draw(b); widest = max(widest, b.bounds[2] - b.bounds[0])   # drawn smaller (its dots and
+    k = min(k, cell * 0.86 / widest)                      # serifs sat lower than its neighbours'); Chief 2026-12-18
     c.setStrokeColorRGB(*rgb(T['panel'])); c.setLineWidth(0.5)
     for i, g in enumerate(names[:n]):
         cx, cy = x0 + (i % cols) * cell, ytop - (i // cols + 1) * cell
@@ -269,7 +274,7 @@ def glyph_grid(c, f, T, names, x0, ytop, w, h, label=None, lab=None, min_cell=0)
         adv = f.hmtx[g][0] if g in f.hmtx.metrics else f.upm / 2
         from fontTools.pens.boundsPen import BoundsPen
         b = BoundsPen(f.gs); f.gs[g].draw(b); bx0, _, bx1, _ = b.bounds
-        kk = min(k, cell * 0.82 / max(bx1 - bx0, 1))
+        kk = k
         p = c.beginPath(); f.gs[g].draw(_Pen(f.gs, p, cx + cell / 2 - (bx0 + bx1) / 2 * kk, cy + cell * 0.13 - desc * kk, kk))
         c.setFillColorRGB(*rgb(T['ink'])); c.drawPath(p, stroke=0, fill=1, fillMode=1)
     return n

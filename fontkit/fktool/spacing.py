@@ -68,7 +68,7 @@ def _kerns(f):
                             if v: k[(g1, r.SecondGlyph)] = v
     return k
 
-def audit(path, chars=DEFAULT, show=30, mingap=MINGAP, tol=TOL, pairs=None):
+def audit(path, chars=DEFAULT, show=30, mingap=MINGAP, tol=TOL, pairs=None, dismissed=None):
     f = TTFont(path); cm = f.getBestCmap(); gs = f.getGlyphSet(); kern = _kerns(f); cd = cap_depth(f)
     os2 = f['OS/2']; XH, CAP = getattr(os2, 'sxHeight', 480) or 480, getattr(os2, 'sCapHeight', 700) or 700
     chs = [c for c in chars if ord(c) in cm]; P = {c: _profile(f, gs, cm[ord(c)]) for c in chs}
@@ -90,7 +90,10 @@ def audit(path, chars=DEFAULT, show=30, mingap=MINGAP, tol=TOL, pairs=None):
             blocked = dev > 0 and close <= mingap + 4                           # loose only because it can't come closer without touching
             if abs(dev) > tol and not blocked: why.append('UNEVEN %+d' % round(dev))
             if why: bad.append((max(mingap - close, abs(dev) - tol), a + b, ', '.join(why)))
+    dz = [b for b in bad if dismissed and 'spacing ' + b[1] in dismissed]     # (2.7.0) flags Chief dismissed stay out of the count
+    bad = [b for b in bad if b not in dz]
     bad.sort(reverse=True)
+    if dz: print('  dismissed: %s (font.json "dismissed")' % ', '.join(b[1] for b in dz))
     print('%s: %d pairs checked, %d fail (touch under %d, or more than %d off the H H / n n look); kerning pairs in font: %d'
           % (path.split('/')[-1], len(todo), len(bad), mingap, tol, len(kern)))
     for _, p, w in bad[:show]: print('  %-3s %s' % (p, w))
