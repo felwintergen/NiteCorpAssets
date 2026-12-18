@@ -83,9 +83,13 @@ class _Pen(BasePen):
     def _closePath(self): self.p.close()
 
 
+SHOWN = {}                                             # (2.6.1) glyphs drawn so far on the page, per font
+
+
 def text(c, face, s, x, y, size, color, track=0, align='left', maxw=None, cut=False):
     """Draw text as outlines; y is the baseline. Shrinks to maxw. Returns (width drawn, size used)."""
     s = face.has_chars(s)
+    SHOWN.setdefault(face.path, set()).update(face.cmap.get(ord(ch)) for ch in s if ch != ' ')
     if maxw and cut:                                       # keep the size, end the line at a word that fits
         while face.width(s, size, track) > maxw and ' ' in s: s = s.rsplit(' ', 1)[0].rstrip(',.;:')
     if maxw:
@@ -231,6 +235,12 @@ def _extra(c, T, faces, lab, y_top, h):
             text(c, f, t, bx + bw / 2, y_top - h / 2 - 9, 26, rgb(ink), 1, 'center', maxw=bw - 24); bx += bw + 10
 
 
+def not_shown(f):
+    """(2.6.1) the glyphs of f not already shown in the demonstrations above (Chief 2026-12-18: "gylph lists: only ones that arent
+    shown in the above demonstrations")"""
+    seen = SHOWN.get(f.path, set()); return [g for g in every_glyph(f) if g not in seen]
+
+
 def every_glyph(f):
     """(2.6.0) every glyph in the font that has ink, in the font's own order (Chief 2026-12-18: "specimens should show every glyph in the font")"""
     from fontTools.pens.boundsPen import BoundsPen
@@ -277,15 +287,15 @@ def overview(c, faces, meta, lab, pages, T, grid=False):
     if T.get('maker_under'): text(c, head, meta['maker'], 42, H - 148, 11, acc, 1, maxw=W / 2)
     c.setStrokeColorRGB(*rgb(T['rule'])); c.setLineWidth(1.2 if T['frame'] == 'rules' else 0.6); c.line(40, H - 162, W - 40, H - 162)
     top, bot = H - 176, 66
-    if grid:                                               # (2.6.0) the square PNG: every glyph of the main style under the styles
-        g = every_glyph(head); fixed = (16 + 14 * n + 10 + (84 if T.get('extra') else 0)) if n <= 3 else 0
-        gh = (top - bot - fixed) * 0.52
-        lbl = 'EVERY GLYPH  \u2022  %s  \u2022  %d' % ((head.full[:-8] if head.full.endswith(' Regular') else head.full).upper(), len(g))
-        glyph_grid(c, head, T, g, 40, bot + fixed + gh + 8, W - 80, gh, lbl, lab)
+    pending = None
+    if grid:                                               # (2.6.0) the square PNG: the main style's other glyphs under the styles
+        fixed = (16 + 14 * n + 10 + (84 if T.get('extra') else 0)) if n <= 3 else 0
+        gh = (top - bot - fixed) * 0.52; pending = (bot + fixed + gh + 8, gh)
         if n <= 3:
             bot += _confusables(c, T, faces, lab, bot + 16 + 14 * n) + 10
             if T.get('extra'): eh = 70; _extra(c, T, faces, lab, bot + eh, eh); bot += eh + 14
         bot += gh + 12
+        SHOWN.clear()                                      # only what the style rows above show counts
     elif n <= 3:                                             # room for the family's own panel and the confusables strip
         bot += _confusables(c, T, faces, lab, bot + 16 + 14 * n) + 10
         if T.get('extra'): eh = 70; _extra(c, T, faces, lab, bot + eh, eh); bot += eh + 14
@@ -309,22 +319,37 @@ def overview(c, faces, meta, lab, pages, T, grid=False):
             text(c, f, caps + '  ' + (low + '  ' if low else '') + figs, 40, yb - small * 1.55, small, dim, 0.3, maxw=W - 80)
         if i < n - 1:
             c.setStrokeColorRGB(*rgb(T['panel'])); c.setLineWidth(0.8); c.line(40, y0 - row + 4, W - 40, y0 - row + 4)
+    if pending:
+        g = not_shown(head)
+        if g:
+            lbl = 'MORE GLYPHS  \u2022  %s  \u2022  %d NOT SHOWN ABOVE' % ((head.full[:-8] if head.full.endswith(' Regular') else head.full).upper(), len(g))
+            glyph_grid(c, head, T, g, 40, pending[0], W - 80, pending[1], lbl, lab)
 
 
 def style_pages(c, f, meta, lab, page, pages, T):
     """(2.6.0) A style's pages fill the whole page (Chief 2026-12-18: "pdf pages can take up one whole page"): every glyph in the
     font in a grid, then the sizes and the CONFUSABLES strip. Returns how many pages it used."""
     acc, ink, dim = rgb(T['accent']), rgb(T['ink']), rgb(T['dim'])
-    names = every_glyph(f); used = 0; first = True
-    while names or first:
+    used = 0; first = True; names = None
+    while first or names:
         _frame(c, T, page + used, pages, lab, meta['maker'], meta['license'])
         name = (f.full[:-8] if f.full.endswith(' Regular') else f.full).upper()
         text(c, lab, name + ('' if first else '  (CONTINUED)'), 40, H - 52, 9, acc, 2.2, maxw=W / 2)
         text(c, lab, meta['family'].upper() + ('  ' + meta['version'] if meta['version'] else ''), W - 40, H - 52, 9, dim, 1.2, 'right')
         foot = 66 + 30 + 132                                  # the sizes band and the confusables strip under the grid
-        label = 'EVERY GLYPH  \u2022  %d' % len(every_glyph(f)) if first else None
-        k = glyph_grid(c, f, T, names, 40, H - 66, W - 80, H - 66 - foot - 10, label, lab, min_cell=26)
-        names = names[k:]
+        gtop = H - 66
+        if first:                                             # (2.6.1) the demonstrations: capitals, lowercase, figures and marks
+            SHOWN.clear()
+            demo = [f.has_chars('ABCDEFGHIJKLMNOPQRSTUVWXYZ'), f.has_chars('abcdefghijklmnopqrstuvwxyz') if f.has_lower else '',
+                    f.has_chars('0123456789') + '  ' + f.has_chars('.,:;!?\'"-()&@#$%/*+=')]
+            for line in [d for d in demo if d.strip()]:
+                _, used_sz = text(c, f, line, 40, gtop - 30 * f.cap / f.upm - 6, 30, ink, 2, maxw=W - 80)
+                gtop -= 30 * f.cap / f.upm + 20
+            names = not_shown(f); gtop -= 6
+        if names:
+            label = 'MORE GLYPHS  \u2022  %d NOT SHOWN ABOVE' % len(names) if first else 'MORE GLYPHS (CONTINUED)'
+            k = glyph_grid(c, f, T, names, 40, gtop, W - 80, gtop - foot - 10, label, lab, min_cell=26)
+            names = names[k:]
         y = foot - 6
         text(c, lab, 'SIZES', 40, y, 7.5, acc, 1.6)
         s = f.has_chars('Veridian Police, a tactical game by NiteCorp. ' + PANGRAM + '.') if f.has_lower else f.has_chars('VERIDIAN POLICE, A TACTICAL GAME BY NITECORP. ' + PANGRAM_CAPS + '.')

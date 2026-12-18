@@ -104,4 +104,8 @@ def build(name, only=None):
     from . import notdef; notdef.apply(fb.font, c['cap'])           # the NiteCorp .notdef: a box with this font's "?" inside
     out = common.ttf_path(c); fb.save(out)
     print('built', os.path.relpath(out, common.ROOT), 'version', ver, '-', len(order), 'glyphs,', sum(len(q) for cs in glyphs.values() for q in cs), 'points')
+    ak = c.get('auto_kern')                                # (2.6.1) kerning that is part of the font, made on every build
+    if ak:
+        from fktool import edit
+        tmp = out + '.kern.ttf'; edit.auto_kern(out, ak['glyphs'], ak.get('strength', 100) / 100.0, tmp); os.replace(tmp, out)
     return out
