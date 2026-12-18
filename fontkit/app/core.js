@@ -1,5 +1,5 @@
 'use strict';
-const KIT_VERSION = '2.4.1';
+const KIT_VERSION = '2.4.2';
 const CC_URL = 'https://creativecommons.org/licenses/by/4.0/';
 const CC_TEXT = 'This Font Software is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0). Attribution: NiteCorp, LLC.';
 const KEPT_OUT = ['open font license', 'sil ofl', 'ofl', 'gust', 'freeware', 'cc by-sa', 'by-sa', 'sharealike', 'share alike', 'cc by-nd', 'by-nd', 'cc by-nc', 'by-nc', 'gpl', 'apache', '1001fonts', 'all rights reserved', 'eula', 'personal use'];
@@ -277,7 +277,7 @@ function runChecks(font) {
   for (const b of NO_FONTS) if (fam.includes(b)) add('FAIL', 3, '', 'The family name holds a font name NiteCorp does not use ("' + b + '").');
   if (!/^\d+\.\d{3}$/.test(I.version || '')) add('FAIL', 8, '', 'The version must look like 1.000.');
   for (const k of ['family', 'desc', 'base', 'nsearch', 'nresult']) if (/licence/i.test(I[k] || '')) add('FAIL', 15, '', 'Spelled "licence": it is "license".');
-  if (!I.nsearch || !I.nresult) add('NOTE', 5, '', 'No name check is recorded on the Font info tab.');
+  if ((!I.nsearch || !I.nresult) && !kitNameChecks(I.family).length) add('NOTE', 5, '', 'No name check is recorded on the Font info tab or in the kit\'s NAMECHECK.md.');
   if (!I.named) add('NOTE', 5, '', '"' + I.family + '" is a working name until Chief chooses it.');
   const have = new Set(); for (const g of font.glyphs) for (const u of g.u) have.add(u);
   const miss = [...BASIC].filter(ch => !have.has(ch.codePointAt(0))); if (miss.length) add('NOTE', 16, '', 'Not in the font: ' + miss.join(' '));
@@ -322,6 +322,11 @@ function stdChecks(font) {
 }
 // NiteCorp fonts have no working names (Chief 2026-12-12): an opened NiteCorp font, or one named in the kit (NAMED_FONTS, from
 // fonts/*/font.json), is named. Only a font started with New stays a working name until Chief names it.
+function kitNameChecks(family) {   // (2.4.2) lines recorded for this font in the kit's NAMECHECK.md (Chief 2026-12-18)
+  if (typeof NAMECHECKS === 'undefined' || !family) return [];
+  const f = family.trim(), dir = typeof KIT_FONTS !== 'undefined' ? KIT_FONTS.byName[f] : null, kf = dir && KIT_FONTS.fonts[dir];
+  return NAMECHECKS[f] || (kf && (NAMECHECKS[kf.family] || NAMECHECKS[dir])) || [];
+}
 function isNamed(family) { return typeof NAMED_FONTS !== 'undefined' && NAMED_FONTS.includes(family); }
 function sitOnLines(font, g) {
   const L = linesFor(font, g), b = bounds(g); if (!L || !b) return false;

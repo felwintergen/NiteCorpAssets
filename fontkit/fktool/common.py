@@ -4,6 +4,17 @@ FONTS = os.path.join(ROOT, 'fonts')
 NAMECHECK = os.path.join(ROOT, 'NAMECHECK.md')   # (2.4.1) the kit's one name-check file, a '## Name check: <Font>' section per font (Chief 2026-12-18: "allow kit to read main namecheck file")
 
 
+def namecheck_sections():
+    """(2.4.2) The kit's NAMECHECK.md as {font name: [its '- ' lines]}, for the app (Chief 2026-12-18)."""
+    out = {}
+    if not os.path.exists(NAMECHECK): return out
+    for sec in re.split(r'(?m)^## ', open(NAMECHECK, encoding='utf8').read())[1:]:
+        head, _, body = sec.partition('\n')
+        m = re.match(r'\s*Name checks?:\s*(.+?)\s*$', head)
+        if m: out.setdefault(m.group(1), []).extend(l.strip()[2:] for l in body.split('\n') if l.strip().startswith('- '))
+    return out
+
+
 def namecheck_recorded(cfg):
     """True when the font's name check is recorded: a '## Name check: <family or folder>' section with at least one line in the
     kit's NAMECHECK.md, or (older layout) a NAMECHECK.md in the font's own folder."""

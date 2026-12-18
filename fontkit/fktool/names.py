@@ -27,8 +27,18 @@ def record(font, name, searched, result, library=None):
     c = common.config(font); probs = local_check(name, library, own=font)
     line = '- %s: "%s": kit check: %s; web search (fonts and trademarks): %s; result: %s; chosen by Chief: %s\n' % (
         datetime.date.today().isoformat(), name, '; '.join(probs) or 'clear', searched, result, 'yes' if c.get('chief_named') and c['family'] == name else 'not yet')
-    p = os.path.join(c['dir'], 'NAMECHECK.md'); new = not os.path.exists(p)
-    with open(p, 'a', encoding='utf8') as f:
-        if new: f.write('# Name checks: %s\n\nEvery name tried for this font, checked before use (rule 5). A web search is not a legal clearance.\n\n' % font)
-        f.write(line)
-    print(line.strip()); return probs
+    # (2.4.2) written into the kit's one NAMECHECK.md, under the font's '## Name check: <Font>' section (made at the end if missing);
+    # no per-folder files (Chief 2026-12-18: name-check writes the main NAMECHECK.md, "yes that is how i want it")
+    p = common.NAMECHECK; s = open(p, encoding='utf8').read() if os.path.exists(p) else 'All font namechecks belong in this document; do not create individual namecheck files in font folders.\n'
+    keys = [c.get('family', font), font]; at = None
+    for k in keys:
+        m = re.search(r'(?m)^## Name checks?:\s*' + re.escape(k) + r'\s*$', s)
+        if m: at = m; break
+    if at:
+        nxt = re.search(r'(?m)^## ', s[at.end():]); end = at.end() + nxt.start() if nxt else len(s)
+        body = s[at.end():end].rstrip('\n') + '\n' + line + ('\n' if nxt else '')
+        s = s[:at.end()] + body + s[end:]
+    else:
+        s = s.rstrip('\n') + '\n\n## Name check: %s\n\nChecked before use (rule 5). A web search is not a legal clearance.\n\n' % keys[0] + line
+    open(p, 'w', encoding='utf8').write(s)
+    print(line.strip(), '->', os.path.relpath(p, common.ROOT)); return probs

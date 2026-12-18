@@ -307,8 +307,13 @@ function fillLicense() { const t = $('lic-this'), I = font && font.info, L = I &
     : '<p>A font made with the kit: CC BY 4.0, attribution NiteCorp, LLC.</p>');
   const tb = $('lic-kit').tBodies[0]; tb.innerHTML = ''; if (typeof KIT_FONTS === 'undefined') return;
   for (const f of Object.values(KIT_FONTS.fonts)) { const tr = document.createElement('tr'); tr.innerHTML = '<td>' + esc(f.family) + '</td><td>' + esc(f.author || 'NiteCorp, LLC') + '</td><td>' + esc(f.license_name) + '</td><td>' + esc(f.credit) + '</td>'; tb.appendChild(tr); } }
-function fillInfo() { if (!font) return; fillStyles(); for (const [id, k] of Object.entries(INFO)) $(id).value = font.info[k]; $('i-named').checked = !!font.info.named; $('i-first').checked = font.info.first !== false; }
-function bindInfo() { for (const [id, k] of Object.entries(INFO)) $(id).onchange = e => { snap(); font.info[k] = e.target.type === 'number' ? Math.round(+e.target.value) : e.target.value.trim(); dirty = true; save(); status(); draw(); };
+function fillInfo() { if (!font) return; fillStyles(); for (const [id, k] of Object.entries(INFO)) $(id).value = font.info[k]; $('i-named').checked = !!font.info.named; $('i-first').checked = font.info.first !== false; fillNameChecks(); }
+function fillNameChecks() {   // (2.4.2) what the kit's NAMECHECK.md records for this font
+  const box = $('i-nchecks'); if (!box) return; const L = kitNameChecks(font.info.family); box.textContent = '';
+  const h = document.createElement('div'); h.textContent = L.length ? 'Recorded in the kit\'s NAMECHECK.md:' : 'Nothing recorded for this name in the kit\'s NAMECHECK.md.'; box.appendChild(h);
+  if (L.length) { const ul = document.createElement('ul'); ul.style.margin = '4px 0 0 18px'; ul.style.padding = '0'; for (const l of L) { const li = document.createElement('li'); li.textContent = l; ul.appendChild(li); } box.appendChild(ul); }
+}
+function bindInfo() { for (const [id, k] of Object.entries(INFO)) $(id).onchange = e => { snap(); font.info[k] = e.target.type === 'number' ? Math.round(+e.target.value) : e.target.value.trim(); dirty = true; save(); status(); draw(); if (k === 'family') fillNameChecks(); };
   $('i-named').onchange = e => { snap(); font.info.named = e.target.checked; dirty = true; save(); };
   $('i-first').onchange = e => { snap(); font.info.first = e.target.checked; dirty = true; save(); };
   for (const k of Object.keys(IGNORE)) $('ig-' + k).onchange = e => { snap(); const I = font.info; I.ignore = (I.ignore || []).filter(x => x !== k).concat(e.target.checked ? [k] : []); dirty = true; save(); fillStyles(); markBad(); }; }
