@@ -2,3 +2,5 @@
 
 Fonts, scripts and files the kit no longer uses (rule 25). One line each: what it is, what replaced it, when.
 Nothing here is deleted until Chief asks, and then only what he named.
+
+- 2026-12-18 (Chief: "make sure kit fonts are up to date with fonts repo"): `valorious-old-zip-2026-12-18/Valorious-font.zip`, the old Valorious zip (font 1.200, an old NAMECHECK.md); replaced by the fonts repo's zip (1.201, full CC BY license, preview with the CONFUSABLES panel).
