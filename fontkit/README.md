@@ -37,7 +37,8 @@ The kit's rules are locked: kept encrypted in `rules.lock` (and inside the app).
 
 - `NiteCorp-Fontkit.html`: the app (built from `app/` and `rules.lock` with `fontkit.py app`).
 - `fontkit.py`, `fktool/`: the command line (build, check, edit, specimen, name check, pack).
-- `fonts/<Font>/`: one folder per font: `font.json` (with its styles), the .ttf files, README, LICENSE, specimen; fonts the kit draws also have `glyphs.py`, a name check and a zip.
+- `fonts/<Font>/`: one folder per font: `font.json` (with its styles), the .ttf files, README, LICENSE, specimen; fonts the kit draws also have `glyphs.py` and a zip.
+- `NAMECHECK.md`: every font's name check, one `## Name check: <Font>` section each; the check (rule 5) reads it (2.4.1, Chief 2026-12-18: "allow kit to read main namecheck file").
 - `templates/new-font/`, `handoffs/` (text docs only), `quarantine/` (kept until Chief asks for deletion).
 
 ## Fonts in the kit

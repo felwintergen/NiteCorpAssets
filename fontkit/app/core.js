@@ -1,5 +1,5 @@
 'use strict';
-const KIT_VERSION = '2.4.0';
+const KIT_VERSION = '2.4.1';
 const CC_URL = 'https://creativecommons.org/licenses/by/4.0/';
 const CC_TEXT = 'This Font Software is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0). Attribution: NiteCorp, LLC.';
 const KEPT_OUT = ['open font license', 'sil ofl', 'ofl', 'gust', 'freeware', 'cc by-sa', 'by-sa', 'sharealike', 'share alike', 'cc by-nd', 'by-nd', 'cc by-nc', 'by-nc', 'gpl', 'apache', '1001fonts', 'all rights reserved', 'eula', 'personal use'];
