@@ -94,57 +94,154 @@ def text(c, face, s, x, y, size, color, track=0, align='left', maxw=None, cut=Fa
     return w, size
 
 
-def _sample(face):
+def _sample(face, T=None):
+    if T and T.get('sample'): return face.has_chars(T['sample'])
     return PANGRAM if face.has_lower else PANGRAM_CAPS
 
 
-def _frame(c, family, page, pages, lab, foot_l, foot_r):
-    c.setFillColorRGB(*NAVY); c.rect(0, 0, W, H, stroke=0, fill=1)
-    c.setStrokeColorRGB(*GOLD); c.setLineWidth(1.2); c.rect(18, 18, W - 36, H - 36); c.setLineWidth(0.4); c.rect(23, 23, W - 46, H - 46)
-    c.setLineWidth(0.6); c.line(40, 52, W - 40, 52)
-    text(c, lab, foot_l, 40, 36, 8.5, GOLD, 1.2)
-    text(c, lab, foot_r + ('   \u2022   %d / %d' % (page, pages) if pages > 1 else ''), W - 40, 36, 7.5, PALE, 0.5, 'right', maxw=W / 2 - 40)
+def rgb(t): return tuple(v / 255.0 for v in t)
 
 
-def overview(c, faces, meta, lab, pages):
-    fam = meta['family']; head = faces[0]
-    _frame(c, fam, 1, pages, lab, meta['maker'], meta['license'])
-    text(c, lab, 'FONT FAMILY', 40, H - 52, 9, GOLD, 2.2)
-    info = '%s   \u2022   %d STYLE%s' % (('VERSION ' + meta['version']) if meta['version'] else '', len(faces), '' if len(faces) == 1 else 'S')
-    text(c, lab, info.strip(' \u2022'), W - 40, H - 52, 9, PALE, 1.2, 'right')
-    _, sz = text(c, head, fam, 40, H - 128, 64, GOLD, 0, maxw=W - 80)
-    c.setStrokeColorRGB(*GOLD); c.setLineWidth(0.6); c.line(40, H - 162, W - 40, H - 162)
-    top, bot = H - 176, 66; n = len(faces); row = (top - bot) / n
+# Each family keeps the colours and the look of its own specimen (Chief 2026-12-18: "they can keep their unique color schemes
+# and layouts"). bg / ink (samples) / title / dim / rule / panel (confusables strip) / accent (small labels), the frame, and the
+# family's own extra panel: CorpGrid's hazard stripe, Militaire's label colours, NiteZen's shop signs.
+NAVYGOLD = dict(bg=(11, 22, 40), ink=(227, 215, 184), title=(197, 166, 64), dim=(140, 146, 160), rule=(197, 166, 64), panel=(33, 44, 62),
+                accent=(197, 166, 64), frame='double', align='center', labels='own-lab')
+THEMES = {
+    'Valorious': NAVYGOLD,
+    'CorpGrid': dict(bg=(13, 27, 46), ink=(242, 237, 225), title=(242, 237, 225), dim=(150, 162, 180), rule=(58, 82, 120), panel=(35, 49, 68),
+                     accent=(228, 186, 82), frame='corners', grid=(24, 42, 68), maker_under=True, extra='hazard', labels='own'),
+    'Militaire': dict(bg=(236, 232, 222), ink=(20, 20, 20), title=(20, 20, 20), dim=(90, 90, 90), rule=(40, 40, 40), panel=(200, 199, 194),
+                      accent=(60, 60, 60), frame='rules', maker_under=True, extra='labels', labels='own'),
+    'NiteZen': dict(bg=(236, 232, 222), ink=(20, 20, 20), title=(20, 20, 20), dim=(90, 90, 90), rule=(40, 40, 40), panel=(214, 210, 200),
+                    accent=(60, 60, 60), frame='rules', maker_under=True, extra='signs', labels='own'),
+    'NiteBlock': dict(bg=(255, 255, 255), ink=(0, 0, 0), title=(0, 0, 0), dim=(110, 110, 110), rule=(0, 0, 0), panel=(233, 233, 233),
+                      accent=(90, 90, 90), frame='none', labels='own'),
+    'NiteLetter': dict(bg=(255, 255, 255), ink=(0, 0, 0), title=(0, 0, 0), dim=(110, 110, 110), rule=(204, 204, 204), panel=(233, 233, 233),
+                       accent=(128, 128, 128), frame='none', sample='NiteCorp\u2122  The quick brown fox jumps over the lazy dog'),
+    'NiteType': dict(bg=(0, 0, 0), ink=(255, 255, 255), title=(255, 255, 255), dim=(155, 155, 155), rule=(65, 65, 65), panel=(22, 22, 22),
+                     accent=(155, 155, 155), frame='none', sample='NiteCorp\u2122  The quick brown fox jumps over the lazy dog'),
+    'NiteStone': dict(bg=(18, 22, 30), ink=(235, 235, 235), title=(235, 235, 235), dim=(154, 155, 156), rule=(40, 44, 52), panel=(40, 44, 52),
+                      accent=(212, 203, 174), frame='none', sample='VERIDIAN POLICE  The quick brown fox jumps over the lazy dog'),
+    'Vascaro': dict(bg=(255, 255, 255), ink=(0, 0, 0), title=(0, 0, 0), dim=(110, 110, 110), rule=(204, 203, 201), panel=(233, 233, 233),
+                    accent=(139, 127, 100), frame='none', sample="Vascaro's Pizzeria  Fresh Slices  Main St  Open 24/7"),
+}
+for _n in ('Veridian Premium', 'Veridian Modified', 'Kirovna Serif'):
+    THEMES[_n] = dict(bg=(236, 232, 222), ink=(20, 20, 20), title=(20, 20, 20), dim=(90, 90, 90), rule=(160, 158, 151), panel=(214, 210, 200),
+                      accent=(64, 63, 62), frame='rules', labels='own')
+THEMES['Kirovna Serif'] = dict(THEMES['Kirovna Serif'], bg=(236, 233, 226), panel=(214, 211, 204))
+CONF_CAPS, CONF_LOW = 'B8  D0  O0Q  S5  I1  Z2  6G9  A4  E3', 'Il1|  rn m  cl d  vv w  O0o  a o  e c  g q  u v  h b'
+
+
+def _frame(c, T, page, pages, lab, foot_l, foot_r):
+    c.setFillColorRGB(*rgb(T['bg'])); c.rect(0, 0, W, H, stroke=0, fill=1)
+    if T.get('grid'):
+        c.setStrokeColorRGB(*rgb(T['grid'])); c.setLineWidth(0.4)
+        for gx in range(0, int(W), 24): c.line(gx, 0, gx, H)
+        for gy in range(0, int(H), 24): c.line(0, gy, W, gy)
+    c.setStrokeColorRGB(*rgb(T['rule']))
+    if T['frame'] == 'double':
+        c.setLineWidth(1.2); c.rect(18, 18, W - 36, H - 36); c.setLineWidth(0.4); c.rect(23, 23, W - 46, H - 46)
+    elif T['frame'] == 'corners':
+        c.setStrokeColorRGB(*rgb(T['accent'])); c.setLineWidth(1.5)
+        for x, y, dx, dy in ((20, 20, 1, 1), (W - 20, 20, -1, 1), (20, H - 20, 1, -1), (W - 20, H - 20, -1, -1)):
+            c.line(x, y, x + 26 * dx, y); c.line(x, y, x, y + 26 * dy)
+    c.setStrokeColorRGB(*rgb(T['rule'])); c.setLineWidth(0.6 if T['frame'] != 'rules' else 1.2); c.line(40, 52, W - 40, 52)
+    text(c, lab, foot_l, 40, 36, 8.5, rgb(T['accent'] if T['frame'] != 'none' else T['ink']), 1.2)
+    text(c, lab, foot_r + ('   \u2022   %d / %d' % (page, pages) if pages > 1 else ''), W - 40, 36, 7.5, rgb(T['dim']), 0.5, 'right', maxw=W / 2 - 40)
+
+
+def _confusables(c, T, faces, lab, y_top):
+    """The CONFUSABLES strip, one line per style, as on every font's own specimen. Returns its height."""
+    h = 16 + 14 * len(faces)
+    c.setFillColorRGB(*rgb(T['panel'])); c.rect(40, y_top - h, W - 80, h, stroke=0, fill=1)
+    text(c, lab, 'CONFUSABLES', 48, y_top - 10, 6, rgb(T['dim']), 1)
+    for k, f in enumerate(faces):
+        y = y_top - 22 - k * 14
+        text(c, lab, (f.full[:-8] if f.full.endswith(' Regular') else f.full), 48, y, 6.5, rgb(T['dim']), 0.2, maxw=110)
+        t = CONF_CAPS + ('      ' + CONF_LOW if f.has_lower else '')
+        text(c, f, t, 170, y, 10, rgb(T['ink']), 0.5, maxw=W - 220)
+    return h
+
+
+def _extra(c, T, faces, lab, y_top, h):
+    """The family's own panel, in its main style."""
+    f = faces[0]; x = 40
+    if T.get('extra') == 'hazard':
+        w = W - 80; c.saveState(); p = c.beginPath(); p.rect(x, y_top - 14, w, 14); c.clipPath(p, stroke=0)
+        c.setFillColorRGB(*rgb((228, 186, 82))); c.rect(x, y_top - 14, w, 14, stroke=0, fill=1); c.setFillColorRGB(*rgb((26, 26, 28)))
+        for sx in range(int(x) - 20, int(x + w) + 20, 20):
+            q = c.beginPath(); q.moveTo(sx, y_top - 14); q.lineTo(sx + 10, y_top - 14); q.lineTo(sx + 24, y_top); q.lineTo(sx + 14, y_top); q.close(); c.drawPath(q, stroke=0, fill=1)
+        c.restoreState()
+        boxes = [((95, 101, 72), (235, 213, 158), 'NITECORP LOGISTICS  FRAGILE'), ((151, 156, 162), (26, 26, 28), 'LOCKER 07  ENTRY TEAM'), ((26, 26, 28), (228, 186, 82), 'KEEP CLEAR  VEHICLE BAY 3')]
+        bw = (w - 20) / 3
+        for k, (bg, ink, t) in enumerate(boxes):
+            bx = x + k * (bw + 10); c.setFillColorRGB(*rgb(bg)); c.rect(bx, y_top - h, bw, h - 22, stroke=0, fill=1)
+            text(c, f, t, bx + bw / 2, y_top - 22 - (h - 22) / 2 - 7, 18, rgb(ink), 1, 'center', maxw=bw - 16)
+    elif T.get('extra') == 'labels':
+        tiles = [((252, 204, 24), (20, 20, 20), 'FLASH GRENADE'), ((184, 34, 28), (250, 205, 195), 'TEAR GAS'), ((168, 52, 36), (250, 215, 200), 'CAUTION'), ((30, 72, 140), (215, 228, 250), 'TRAINING')]
+        bw = (W - 80 - 30) / 4
+        for k, (bg, ink, t) in enumerate(tiles):
+            bx = x + k * (bw + 10); c.setFillColorRGB(*rgb(bg)); c.rect(bx, y_top - h, bw, h, stroke=0, fill=1)
+            ff = faces[min(k, len(faces) - 1)]
+            text(c, ff, t, bx + 8, y_top - 22, 17, rgb(ink), 0.5, maxw=bw - 16)
+            text(c, ff, ['DISTRACTION DEVICE', 'RIOT CONTROL AGENT', 'KEEP AWAY FROM FACE', 'INERT PRACTICE DEVICE'][k], bx + 8, y_top - 38, 9, rgb(ink), 0.3, maxw=bw - 16)
+            text(c, ff, 'LOT 26-11   PRODUCT OF NITECORP, LLC', bx + 8, y_top - h + 8, 6.5, rgb(ink), 0.3, maxw=bw - 16)
+    elif T.get('extra') == 'signs':
+        signs = [((106, 30, 26), (242, 210, 122), (216, 168, 64), 'RED LANTERN', 3), ((26, 26, 28), (255, 106, 74), (200, 58, 42), 'NOODLES', 2),
+                 ((26, 26, 28), (242, 210, 122), (216, 168, 64), '1127', 1.2), ((20, 60, 44), (240, 230, 190), (200, 170, 80), 'TEA HOUSE', 2.4)]
+        tot = sum(s[4] for s in signs); avail = W - 80 - 10 * (len(signs) - 1); bx = x
+        for bg, ink, rim, t, wt in signs:
+            bw = avail * wt / tot; c.setFillColorRGB(*rgb(bg)); c.rect(bx, y_top - h, bw, h, stroke=0, fill=1)
+            c.setStrokeColorRGB(*rgb(rim)); c.setLineWidth(2.5); c.rect(bx + 4, y_top - h + 4, bw - 8, h - 8)
+            text(c, f, t, bx + bw / 2, y_top - h / 2 - 9, 26, rgb(ink), 1, 'center', maxw=bw - 24); bx += bw + 10
+
+
+def overview(c, faces, meta, lab, pages, T):
+    fam = meta['family']; head = faces[0]; n = len(faces)
+    _frame(c, T, 1, pages, lab, meta['maker'], meta['license'])
+    acc, ink, dim = rgb(T['accent']), rgb(T['ink']), rgb(T['dim'])
+    text(c, lab, 'FONT FAMILY', 40, H - 52, 9, acc, 2.2)
+    info = '%s   \u2022   %d STYLE%s' % (('VERSION ' + meta['version']) if meta['version'] else '', n, '' if n == 1 else 'S')
+    text(c, lab, info.strip(' \u2022'), W - 40, H - 52, 9, dim, 1.2, 'right')
+    if T.get('align') == 'center': text(c, head, fam.upper() if not head.has_lower else fam, W / 2, H - 128, 64, rgb(T['title']), 6, 'center', maxw=W - 80)
+    else: text(c, head, fam, 40, H - 128, 64, rgb(T['title']), 0, maxw=W - 80)
+    if T.get('maker_under'): text(c, head, meta['maker'], 42, H - 148, 11, acc, 1, maxw=W / 2)
+    c.setStrokeColorRGB(*rgb(T['rule'])); c.setLineWidth(1.2 if T['frame'] == 'rules' else 0.6); c.line(40, H - 162, W - 40, H - 162)
+    top, bot = H - 176, 66
+    if n <= 3:                                             # room for the family's own panel and the confusables strip
+        bot += _confusables(c, T, faces, lab, bot + 16 + 14 * n) + 10
+        if T.get('extra'): eh = 70; _extra(c, T, faces, lab, bot + eh, eh); bot += eh + 14
+    row = (top - bot) / n
     for i, f in enumerate(faces):
-        y0 = top - i * row                                     # top of the row
+        y0 = top - i * row
         tag = (f.full[:-8] if f.full.endswith(' Regular') else f.full).upper()
-        text(c, lab, tag, 40, y0 - 11, 7.5, GOLD, 1.4, maxw=W - 80)
+        text(c, lab, tag, 40, y0 - 11, 7.5, acc, 1.4, maxw=W - 80)
         caps, low, figs = f.has_chars('ABCDEFGHIJKLMNOPQRSTUVWXYZ'), f.has_chars('abcdefghijklmnopqrstuvwxyz') if f.has_lower else '', f.has_chars('0123456789')
         extra = [l for l in (caps, low, figs + '  ' + f.has_chars('&@$%#?!')) if l.strip()]
         big = min(row * 0.46, 54)
         if row > 140: big = min(row * 0.24, 60)
-        if 140 < row <= 220: extra = [caps, (low + '  ' if low else '') + figs]                       # few styles: the sample plus the full alphabet, bigger
+        if 140 < row <= 220: extra = [caps, (low + '  ' if low else '') + figs]
         yb = y0 - 13 - big * f.cap / f.upm * 1.18 - 4
-        text(c, f, f.has_chars(_sample(f)), 40, yb, big, PALE, 0, maxw=W - 80)
+        text(c, f, _sample(f, T), 40, yb, big, ink, 0, maxw=W - 80)
         if row > 140:
             room = yb - (y0 - row + 14); step = room / len(extra); sz = min(step * 0.62 * f.upm / max(f.cap, 1), 40)
-            for k, l in enumerate(extra): text(c, f, l, 40, yb - step * (k + 1) + step * 0.2, sz, DIM, 1, maxw=W - 80)
+            for k, l in enumerate(extra): text(c, f, l, 40, yb - step * (k + 1) + step * 0.2, sz, dim, 1, maxw=W - 80)
         elif row > 70:
             small = min(row * 0.17, 15)
-            text(c, f, caps + '  ' + (low + '  ' if low else '') + figs, 40, yb - small * 1.55, small, DIM, 0.3, maxw=W - 80)
+            text(c, f, caps + '  ' + (low + '  ' if low else '') + figs, 40, yb - small * 1.55, small, dim, 0.3, maxw=W - 80)
         if i < n - 1:
-            c.setStrokeColorRGB(*DEEP); c.setLineWidth(0.8); c.line(40, y0 - row + 4, W - 40, y0 - row + 4)
+            c.setStrokeColorRGB(*rgb(T['panel'])); c.setLineWidth(0.8); c.line(40, y0 - row + 4, W - 40, y0 - row + 4)
 
 
-def style_page(c, f, meta, lab, page, pages):
-    _frame(c, meta['family'], page, pages, lab, meta['maker'], meta['license'])
-    text(c, lab, (f.full[:-8] if f.full.endswith(' Regular') else f.full).upper(), 40, H - 52, 9, GOLD, 2.2, maxw=W / 2)
-    text(c, lab, meta['family'].upper() + ('  ' + meta['version'] if meta['version'] else ''), W - 40, H - 52, 9, PALE, 1.2, 'right')
-    # big pair on the left
-    c.setFillColorRGB(*DEEP); c.rect(40, H - 330, 220, 260, stroke=0, fill=1)
+def style_page(c, f, meta, lab, page, pages, T):
+    _frame(c, T, page, pages, lab, meta['maker'], meta['license'])
+    acc, ink, dim = rgb(T['accent']), rgb(T['ink']), rgb(T['dim'])
+    text(c, lab, (f.full[:-8] if f.full.endswith(' Regular') else f.full).upper(), 40, H - 52, 9, acc, 2.2, maxw=W / 2)
+    text(c, lab, meta['family'].upper() + ('  ' + meta['version'] if meta['version'] else ''), W - 40, H - 52, 9, dim, 1.2, 'right')
+    c.setFillColorRGB(*rgb(T['panel'])); c.rect(40, H - 330, 220, 260, stroke=0, fill=1)
     pair = f.has_chars('Aa' if f.has_lower else 'AG') or f.has_chars('A')
-    text(c, f, pair, 150, H - 290, 150, GOLD, 0, 'center', maxw=200)
-    # character set on the right
+    text(c, f, pair, 150, H - 290, 150, rgb(T['title']), 0, 'center', maxw=200)
     x0, cw = 290, W - 330
     rows = [f.has_chars('ABCDEFGHIJKLMNOPQRSTUVWXYZ')]
     if f.has_lower: rows.append(f.has_chars('abcdefghijklmnopqrstuvwxyz'))
@@ -153,17 +250,17 @@ def style_page(c, f, meta, lab, page, pages):
     for r in rows:
         r = r.replace(' ', '')
         if not r: continue
-        _, used = text(c, f, r, x0, y, 30, PALE, 3, maxw=cw)
+        _, used = text(c, f, r, x0, y, 30, ink, 3, maxw=cw)
         y -= max(used * 1.55, 26)
-    # waterfall
     y = H - 352
-    text(c, lab, 'SIZES', 40, y, 7.5, GOLD, 1.6); y -= 12
-    s = f.has_chars('Veridian Police, a tactical game by NiteCorp. ' + _sample(f) + '.') if f.has_lower else f.has_chars('VERIDIAN POLICE, A TACTICAL GAME BY NITECORP. ' + PANGRAM_CAPS + '.')
+    text(c, lab, 'SIZES', 40, y, 7.5, acc, 1.6); y -= 12
+    s = f.has_chars('Veridian Police, a tactical game by NiteCorp. ' + PANGRAM + '.') if f.has_lower else f.has_chars('VERIDIAN POLICE, A TACTICAL GAME BY NITECORP. ' + PANGRAM_CAPS + '.')
     for size in (36, 24, 16, 11, 8):
         y -= size * f.cap / f.upm * 1.25 + 8
-        if y < 66: break
-        text(c, lab, '%d pt' % size, 40, y, 7, DIM, 0.4)
-        text(c, f, s, 80, y, size, PALE, 0, maxw=W - 120, cut=True)
+        if y < 104: break
+        text(c, lab, '%d pt' % size, 40, y, 7, dim, 0.4)
+        text(c, f, s, 80, y, size, ink, 0, maxw=W - 120, cut=True)
+    _confusables(c, T, [f], lab, 98)
 
 
 def order(faces):
@@ -178,13 +275,14 @@ def order(faces):
 
 def make(ttfs, out_dir, meta):
     """ttfs: the family's .ttf files, main style first. meta: family, version, maker, license, description."""
-    lab = Face(LABEL if os.path.exists(LABEL) else ttfs[0]); faces = order([Face(p) for p in ttfs])
+    faces = order([Face(p) for p in ttfs]); T = dict(dict(NAVYGOLD, align='left'), **THEMES.get(meta['family'], {})) if meta.get('theme', True) else NAVYGOLD
+    lab = faces[0] if T.get('labels') == 'own' else Face(LABEL if os.path.exists(LABEL) else ttfs[0])
     base = ''.join(ch for ch in meta['family'] if ch.isalnum() or ch in '-_')
     pdf = os.path.join(out_dir, base + '-family-specimen.pdf'); png = os.path.join(out_dir, base + '-family-specimen.png')
     pages = 1 + len(faces)
     c = rlcanvas.Canvas(pdf, pagesize=(W, H)); c.setTitle(meta['family'] + ' font family specimen'); c.setAuthor(meta['maker'].title())
-    overview(c, faces, meta, lab, pages); c.showPage()
-    for i, f in enumerate(faces): style_page(c, f, meta, lab, i + 2, pages); c.showPage()
+    overview(c, faces, meta, lab, pages, T); c.showPage()
+    for i, f in enumerate(faces): style_page(c, f, meta, lab, i + 2, pages, T); c.showPage()
     c.save()
     with tempfile.TemporaryDirectory() as t:
         subprocess.run(['pdftoppm', '-png', '-f', '1', '-l', '1', '-scale-to-x', '2400', '-scale-to-y', '-1', pdf, os.path.join(t, 'p')], check=True)
