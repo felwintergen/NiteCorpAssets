@@ -4,3 +4,4 @@ Fonts, scripts and files the kit no longer uses (rule 25). One line each: what i
 Nothing here is deleted until Chief asks, and then only what he named.
 
 - 2026-12-18 (Chief: "make sure kit fonts are up to date with fonts repo"): `valorious-old-zip-2026-12-18/Valorious-font.zip`, the old Valorious zip (font 1.200, an old NAMECHECK.md); replaced by the fonts repo's zip (1.201, full CC BY license, preview with the CONFUSABLES panel).
+- 2026-12-18 (Chief: "make better specimens for families to share"): `NiteLetter-family-specimen-2.4.0.png`, NiteLetter's old family picture (three styles, plain black); replaced by `fonts/NiteLetter/NiteLetter-family-specimen.png` and `.pdf` from `fontkit.py family`.

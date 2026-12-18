@@ -14,6 +14,9 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
                                      missing settings, metric flags; custom styles and the base style (Regular or first style) skip the weight check
   proof <font | file.ttf> [text ..]  a plain proof picture of the built font
   specimen <font> [--title TEXT]     the 4:3 specimen sheet
+  family <font | file.ttf ..> [--out DIR] [--maker TEXT] [--license TEXT]
+                                     the family specimen to share: <Family>-family-specimen.pdf (every style on page 1, then a
+                                     page per style: character set and sizes) and a 2400 px .png of page 1; all drawn from the .ttf
   info <file.ttf>                    names, license, sizes, embedding, characters
   name-check <font> <Name> --searched "what was searched" --result "what turned up"
                                      check a name against our fonts and the banned list, and record the web search
@@ -64,7 +67,7 @@ def need(path):
     if not os.path.isfile(path): raise SystemExit('no such file: %s' % path)
 
 # how many words each command needs, for a plain message instead of a crash
-NEEDS = {'check': 1, 'std-check': 1, 'proof': 1, 'specimen': 1, 'info': 1, 'new': 1, 'build': 1, 'pack': 1, 'license-ok': 1, 'edit': 2, '--seal-rules': 1}
+NEEDS = {'check': 1, 'std-check': 1, 'proof': 1, 'specimen': 1, 'family': 1, 'info': 1, 'new': 1, 'build': 1, 'pack': 1, 'license-ok': 1, 'edit': 2, '--seal-rules': 1}
 EDIT_NEEDS = {'rename': 1, 'version': 1, 'respace': 1, 'line-up': 1, 'auto-kern': 1, 'transform': 1, 'set-kern': 2, 'add-set': 1}
 
 def main(a):
@@ -138,6 +141,30 @@ def main(a):
         lic, maker = 'Licensed CC BY 4.0  \u2022  Attribution: NiteCorp, LLC', 'PRODUCT OF NITECORP, LLC'
         if c.get('third_party'): lic, maker = c.get('license_name', c['license']), 'FONT BY ' + c.get('author', '').upper()   # someone else's font: their name and license
         show.specimen(path, os.path.join(c['dir'], re.sub(r'[^A-Za-z0-9_.-]', '', c['family']) + '-specimen.png'), title, label, lic, maker)
+    elif cmd == 'family':
+        from fktool import family
+        opt = lambda k: a[a.index(k) + 1] if k in a else None
+        files = [x for i, x in enumerate(a) if not x.startswith('--') and (i == 0 or a[i - 1] not in ('--out', '--maker', '--license'))]
+        lic, maker = 'Licensed CC BY 4.0  \u2022  Attribution: NiteCorp, LLC', 'PRODUCT OF NITECORP, LLC'
+        if files[0].lower().endswith('.ttf'):                 # bare files: names and license come from the first file
+            for f in files: need(f)
+            from fontTools.ttLib import TTFont
+            n = {r.nameID: str(r) for r in TTFont(files[0])['name'].names if r.platformID == 3}
+            meta = {'family': n.get(16) or n.get(1), 'version': (n.get(5) or '').replace('Version ', '').split(';')[0].strip(), 'description': ''}
+            cp, lt = n.get(0) or '', (n.get(13) or '') + ' ' + (n.get(14) or '')
+            if 'Open Font License' in lt or 'OFL' in lt:
+                lic = 'SIL Open Font License 1.1  \u2022  ' + cp.split('.')[0].replace('Copyright (c)', '\u00a9').strip()
+                maker = 'MODIFIED BY NITECORP, LLC' if 'NiteCorp' in cp and not cp.startswith('Copyright (c) 2026 NiteCorp') else maker
+            out = os.path.dirname(os.path.abspath(files[0]))
+        else:
+            c = common.config(files[0]); fl = c.get('files') or sorted(os.path.basename(p) for p in glob.glob(os.path.join(c['dir'], '*.ttf')))
+            files = [os.path.join(c['dir'], f) for f in fl]
+            for f in files: need(f)
+            meta = {'family': c['family'], 'version': str(c.get('version', '')), 'description': c.get('description', '')}
+            if c.get('third_party'): lic, maker = c.get('license_name', c['license']), 'FONT BY ' + c.get('author', '').upper()
+            out = c['dir']
+        meta['maker'], meta['license'] = (opt('--maker') or maker).upper(), opt('--license') or lic
+        out = opt('--out') or out; os.makedirs(out, exist_ok=True); family.make(files, out, meta)
     elif cmd == 'info':
         from fktool import show
         p = resolve(a[0])[0]; need(p); show.info(p)
