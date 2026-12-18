@@ -268,8 +268,10 @@ def li():
 
 def lj():
     g = G(); xs = 130
-    stroke(g, [(xs + T / 2, 60, T), (xs + T / 2, -20, T)] + arcpts(xs + T / 2 - 150, -56, 150, -56 - (DESC + hl / 2), -6, -170, T, hl, 8, w1=96), 240)
-    lstem(g, xs, 0, XH, foot=None); disc(g, xs + T / 2 - 2, ASC - 66, 66); return g
+    # 1.302 (Chief 2026-12-18: "j tail can get slightly longer if needed to not clip the i"): the hook drops 30 lower (to -240),
+    # so it clears the i's foot serif when i j is kerned close; the full-width stem runs down to where the hook starts
+    stroke(g, [(xs + T / 2, -40, T), (xs + T / 2, -50, T)] + arcpts(xs + T / 2 - 150, -86, 150, -86 - (DESC - 30 + hl / 2), -6, -170, T, hl, 8, w1=96), 240)
+    lstem(g, xs, -60, XH, foot=None); disc(g, xs + T / 2 - 2, ASC - 66, 66); return g
 
 def lk():
     g = G(); x1, y1 = 305, XH; sl = 222 / 340.0; y0 = 70; x0 = x1 - sl * (y1 - y0); wh = hw(thin, sl, 1)
