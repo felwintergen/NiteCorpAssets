@@ -1,5 +1,5 @@
-NiteZen 1.5 - product of NiteCorp, LLC
-Brush-wedge display capitals and figures (A-Z, 0-9, . , : - ! ? & / # ' "); lowercase maps to caps. From 1.4 also kana, zhuyin and pinyin tone vowels (see 1.4).
+NiteZen 1.6 - product of NiteCorp, LLC
+Brush-wedge display capitals and figures (A-Z, 0-9, . , : ; - ! ? & / # $ ( ) ' "); lowercase maps to caps. From 1.4 also kana, zhuyin and pinyin tone vowels (see 1.4).
 Made for Asian-restaurant shop signs in Veridian Police (first use: Red Lantern's RED LANTERN and NOODLES signs).
 Original design, drawn from scratch with fontTools by make_nitezen_font.py; no other font's outlines used.
 License: CC BY 4.0 (LICENSE.txt). Credit line: "NiteZen font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)".
@@ -11,3 +11,4 @@ Metrics: UPM 1750, cap height 1400, ascent 1600 / descent -400.
 1.3 (2026-12-08): ! ? & / fitted to the baseline and cap line like the letters (tips at most 18 units past; they poked up to 100 past) (Chief: "make sure nitezen lines up"). Letters, figures and their spacing unchanged.
 1.5 (2026-12-09): figures 3, 6 and 9 redrawn to suit the font (Chief: "make nitezen 6,3,9 better suited to the font"): brushed like the O and S, heavy on the sides and thin at the top and bottom, landing with the slanted knob and lifting to a point; the square cut in the 3 and the even, thin rings of the 6 and 9 are gone (the 9 is the 6 turned round). Everything else unchanged.
 1.4 (2026-12-08): basic Japanese and Chinese phonetic (keyboard) characters, drawn from scratch in the same brush strokes (Chief: "add basic phonetic/keyboard characters only of chinese and japenese to nitezen"): hiragana and katakana (gojuon, small kana, voiced and half-voiced forms, ヴ, ー) with 、。「」・〜; zhuyin / bopomofo ㄅ-ㄩ with tone marks ˉ ˊ ˇ ˋ ˙; pinyin tone vowels Ā Á Ǎ À ... Ü Ǖ Ǘ Ǚ Ǜ (lowercase mapped to them). No kanji / hanzi. Source: nitezen_cjk.py. Latin letters, figures and kerning unchanged.
+1.6 (2026-12-18): new marks $ ; ( ) drawn in the same brush strokes (Chief: "add to nitezen: these symbols $ \" : ; ( ) / - . , '"; " : / - . , ' were already in the font): the semicolon is the colon's top dot over the comma, the brackets are tall brush curves landing at the top and lifting at the bottom, the dollar is the S, a little smaller, with a thin brush bar through it. Every other glyph, width and kern unchanged (checked glyph by glyph against 1.5). Specimen glyph line shows the new marks.
