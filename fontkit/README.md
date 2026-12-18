@@ -52,6 +52,7 @@ Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp use
 | First Time Writing! | `FirstTimeWriting` | 1.40 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Handwriting |
 | Guanine | `Guanine` | 3.201 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Display |
 | Husky Stash | `HuskyStash` | 3.002 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Display |
+| Jupiteroid | `Jupiteroid` | 1.000 / 1.100 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Sans, Display |
 | Letra De Su Hija | `LetraDeSuHija` | 001.005 | María del Carmen Martínez García | Public domain | Handwriting |
 | Magnetic Drawing | `MagneticDrawing` | 1.00 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Handwriting |
 | Minisystem | `Minisystem` | 3.100 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Pixel |

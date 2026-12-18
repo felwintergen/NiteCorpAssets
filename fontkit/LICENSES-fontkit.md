@@ -27,6 +27,7 @@ Each font folder in `fonts/` holds its own `LICENSE.txt`.
 | First Time Writing! | GGBotNet | CC0 1.0 Universal (public domain dedication) | First Time Writing! font by GGBotNet (CC0 1.0) |
 | Guanine | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Guanine font by Ray Larabie (CC0 1.0) |
 | Husky Stash | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Husky Stash font by Ray Larabie (CC0 1.0) |
+| Jupiteroid | GGBotNet | CC0 1.0 Universal (public domain dedication) | Jupiteroid font by GGBotNet (CC0 1.0) |
 | Letra De Su Hija | María del Carmen Martínez García | Public domain | Letra De Su Hija font by María del Carmen Martínez García (public domain) |
 | Magnetic Drawing | GGBotNet | CC0 1.0 Universal (public domain dedication) | Magnetic Drawing font by GGBotNet (CC0 1.0) |
 | Minisystem | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Minisystem font by Ray Larabie (CC0 1.0) |

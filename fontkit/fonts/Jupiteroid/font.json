@@ -1,0 +1,29 @@
+{
+  "family": "Jupiteroid",
+  "chief_named": true,
+  "third_party": true,
+  "author": "GGBotNet",
+  "license": "cc0-1.0",
+  "license_name": "CC0 1.0 Universal (public domain dedication)",
+  "version": "1.000 / 1.100",
+  "prebuilt": true,
+  "files": [
+    "Jupiteroid-Regular.ttf",
+    "Jupiteroid-Italic.ttf",
+    "Jupiteroid-Light.ttf",
+    "Jupiteroid-LightItalic.ttf",
+    "Jupiteroid-Bold.ttf",
+    "Jupiteroid-BoldItalic.ttf"
+  ],
+  "styles": [
+    "Sans",
+    "Display"
+  ],
+  "ignore": [],
+  "side_bearing": 83,
+  "upm": 2048,
+  "cap": 1434,
+  "xheight": 958,
+  "source": "felwintergen/vp-fonts zips/jupiteroid.zip",
+  "description": "Jupiteroid by GGBotNet, CC0 1.0 Universal (public domain dedication)"
+}
