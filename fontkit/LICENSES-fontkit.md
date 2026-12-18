@@ -27,6 +27,7 @@ Each font folder in `fonts/` holds its own `LICENSE.txt`.
 | [removed] | GGBotNet | CC0 1.0 Universal (public domain dedication) | [removed] font by GGBotNet (CC0 1.0) |
 | [removed] | Ray Larabie | CC0 1.0 Universal (public domain dedication) | [removed] font by Ray Larabie (CC0 1.0) |
 | [removed] | Ray Larabie | CC0 1.0 Universal (public domain dedication) | [removed] font by Ray Larabie (CC0 1.0) |
+| [removed] | GGBotNet | CC0 1.0 Universal (public domain dedication) | [removed] font by GGBotNet (CC0 1.0) |
 | [removed] | María del Carmen Martínez García | Public domain | [removed] font by María del Carmen Martínez García (public domain) |
 | [removed] | GGBotNet | CC0 1.0 Universal (public domain dedication) | [removed] font by GGBotNet (CC0 1.0) |
 | [removed] | Ray Larabie | CC0 1.0 Universal (public domain dedication) | [removed] font by Ray Larabie (CC0 1.0) |

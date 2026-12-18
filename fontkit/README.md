@@ -52,6 +52,7 @@ Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp use
 | [removed] | `[removed]` | 1.40 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Handwriting |
 | [removed] | `[removed]` | 3.201 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Display |
 | [removed] | `[removed]` | 3.002 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Display |
+| [removed] | `[removed]` | 1.000 / 1.100 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Sans, Display |
 | [removed] | `[removed]` | 001.005 | María del Carmen Martínez García | Public domain | Handwriting |
 | [removed] | `[removed]` | 1.00 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Handwriting |
 | [removed] | `[removed]` | 3.100 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Pixel |
