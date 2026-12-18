@@ -2,6 +2,7 @@
 import os, glob, re
 from fontTools.ttLib import TTFont
 from . import policy as hardrules
+from . import common
 
 FLAT_CAPS, FLAT_LC, FLAT_XH = 'BDEFHIKLMNPRTXZ', 'hiklmnrvwxz', 'vwxz'
 FULL_SET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?\'"()-/&'
@@ -88,7 +89,7 @@ def check_folder(cfg):
     for need in ('LICENSE.txt', 'README.txt'):
         if not os.path.exists(os.path.join(d, need)): out.append((16, 'FAIL', 'missing ' + need))
     if not glob.glob(os.path.join(d, '*-specimen.png')): out.append((16, 'FAIL', 'missing the 4:3 specimen sheet (`fontkit.py specimen`)'))
-    if not cfg.get('third_party') and not os.path.exists(os.path.join(d, 'NAMECHECK.md')): out.append((5, 'FAIL', 'no recorded name check (`fontkit.py name-check`)'))
+    if not cfg.get('third_party') and not common.namecheck_recorded(cfg): out.append((5, 'FAIL', 'no recorded name check in NAMECHECK.md (`fontkit.py name-check`)'))
     for p in glob.glob(os.path.join(d, '*.txt')) + glob.glob(os.path.join(d, '*.md')):
         if re.search(r'licen[c]e', open(p, encoding='utf8').read(), re.I): out.append((15, 'FAIL', os.path.basename(p) + ' spells "licence"'))
     return out
