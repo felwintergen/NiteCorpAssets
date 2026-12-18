@@ -1,8 +1,8 @@
 Valorious - an original badge-style display serif drawn from scratch by NiteCorp, LLC. No outside font data.
 
-Valorious (1.201)   Valorious.ttf   heavy upright strokes, lighter level strokes, a bracketed wedge serif on every stroke end
+Valorious (1.300)   Valorious.ttf   heavy upright strokes, lighter level strokes, a bracketed wedge serif on every stroke end
 
-A-Z, a-z, 0-9, punctuation and symbols (101 glyphs with the space and .notdef); UPM 1000, cap height 700, x-height 500,
+A-Z, a-z, 0-9, punctuation and symbols (106 glyphs with the space and .notdef; every character of the standard USA keyboard); UPM 1000, cap height 700, x-height 500,
 ascender 740, descender -210. Every letter, figure and full-size symbol sits exactly on its lines (no overshoot); smaller glyphs
 (periods, commas, quotes, dashes, the TM) keep their own place. Every pair of glyphs gets the same 84-unit gap, no exceptions.
 Embedding allowed (fsType 0). License: CC BY 4.0 (LICENSE.txt).
@@ -15,3 +15,5 @@ History: 1.000 first build; 1.100 one gap for every pair of glyphs; round letter
 dots reach the ascender line, the (C) and (R) rings and the % are cap height; 1.200 named Valorious, no change to the letters;
 1.201 the .notdef (missing character) is a box with Valorious's own "?" inside (Chief 2026-12-12: "nitecorp notdef symbol should show
 a ? in thats fonts style inside the box"), no change to the letters.
+1.300 (2026-12-18) every standard USA keyboard character: ^ ` { } ~ added in the same engraved style (Chief: "valorious: add any missing
+for entire standard USA keyboard"); every other glyph, width and kern unchanged (checked glyph by glyph against 1.201).
