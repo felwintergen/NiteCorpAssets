@@ -81,6 +81,38 @@ def ess(g, W, H, tk, hl_, fl):
     stroke(g, pts, 300)
     return g
 
+
+def ess2(W, H, tk, lev, top_k=0.97, beak=None):
+    """1.304 (Chief 2026-12-18: "make both lowercase and uppercase S from scratch"): the S built like the C and O. Two bowls cut
+    from the font's own rings (heavy sides, light top and bottom), a heavy spine running through the middle, and the C's beak serif
+    on both ends. The bottom half is the top half turned half a turn, a little bigger, so the S stands steady. Nothing rotated
+    or slanted: the rings are upright and the beaks hang straight down / stand straight up."""
+    beak = beak or lev * 1.55
+    P = (W / 2, H * 0.505)                                   # where the two halves of the spine meet
+    def half(rx, ry, cx, cy, tl, tr):
+        g = G(); ri = ring(g, cx, cy, rx, ry, tl, tr, lev); a_ = G()
+        xc = ri[0] + ri[2] * 0.66                            # the terminal cut, inside the counter like the C's
+        g.cutrect(xc, cy - ry * 0.10, FAR, H + 200)          # the open mouth on the right
+        g.cut([(cx - rx - 60, cy), (cx + rx + 60, cy), (cx + rx + 60, cy - ry - 60), (cx - rx - 60, cy - ry - 60)])   # the lower half: the spine takes over here
+        # the spine: from the middle of the left side (heavy) down through P, leaving P along one fixed line
+        mx, my = cx - rx + tl / 2, cy + 2
+        a = math.radians(-30); ex, ey = P[0] + math.cos(a) * 14, P[1] + math.sin(a) * 14
+        c1 = (mx, my - ry * 0.55); c2 = (P[0] - math.cos(a) * rx * 0.75, P[1] - math.sin(a) * rx * 0.75)
+        pts = []
+        for i in range(13):
+            t = i / 12.0; u = 1 - t
+            x = u ** 3 * mx + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t ** 3 * ex
+            y = u ** 3 * my + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t ** 3 * ey
+            pts.append((x, y, tl * (1 - t) + tk * 1.04 * t))
+        stroke(a_, pts, 160)
+        beak_top(a_, (cx, cy, rx, ry), ri, xc, beak)
+        return g, a_                                           # the ring with its cuts, then what is added on top
+    rxt, ryt = W * 0.47 * top_k, H * 0.255
+    top = half(rxt, ryt, W / 2 + W * 0.02, H - ryt, tk * 0.94, lev + 14)
+    rxb, ryb = W * 0.50, H * 0.27                             # bottom bowl, drawn as a top bowl in the turned frame
+    bot = half(rxb, ryb, 2 * P[0] - (W / 2 - W * 0.005), 2 * P[1] - ryb, tk * 0.98, lev + 14)
+    g = G(); g.put(top[0]); g.put(rot180(bot[0], P[0], P[1])); g.put(top[1]); g.put(rot180(bot[1], P[0], P[1])); return g
+
 # ------------------------------------------------------------------ capitals
 def cA():
     g = G(); W = 640; cx = W / 2; k = 54
@@ -181,7 +213,7 @@ def cR():
     g.add(wedge(xb, xb + wl, 0, True, 10, S, SH, sl=dx / dy))
     return stem(g, 0, foot='lr', head='l')
 
-def cS(): return ess(G(), 470, CAP, TC, HL, 102)
+def cS(): return ess2(500, CAP, TC, HL)
 
 def cT():
     g = G(); W = 590
@@ -303,16 +335,8 @@ def lr():
     return lstem(g, 0)
 
 def ls():
-    # 1.303 (Chief 2026-12-18: "make lowercase s look better"): narrower (345, was 385), a lighter spine, smaller end flares,
-    # and the top bowl a little narrower than the bottom one so the s stands steady
-    g = G(); W, H, tk = 345, XH, T - 6
-    top, bot = H - hl / 2 + OS, hl / 2 - OS
-    pts = [(W * .885, H * .79, 76), (W * .765, H * .93, hl + 12), (W * .505, top, hl), (W * .25, H * .925, hl + 14),
-           (tk * .47 + 14, H * .755, tk * .84), (W * .28, H * .605, tk * .95), (W * .5, H * .5, tk + 2), (W * .72, H * .405, tk * .95),
-           (W - tk * .47 - 2, H * .25, tk * .86), (W * .78, H * .078, hl + 14), (W * .49, bot, hl), (W * .2, H * .082, hl + 12),
-           (W * .07, H * .245, 80)]
-    stroke(g, pts, 300)
-    return g
+    # 1.304 (Chief 2026-12-18: "make both lowercase and uppercase S from scratch"): the same build as the capital, at x-height
+    return ess2(350, XH, T, hl, beak=hl * 1.5)
 
 def lt():
     g = G()
@@ -486,7 +510,7 @@ def p_at():
     stroke(g, [(cx + 116, cy - 110, 84), (cx + 170, cy - 180, 60), (cx + 270, cy - 196, 50), (cx + 362, cy - 120, 52), (cx + 393, cy, 54), (cx + 393, cy + 60, 54)], 160)
     return g
 def p_dollar():
-    g = cS(); g.rect(235 - 30, -92, 235 + 30, CAP + 92); return g
+    g = cS(); g.rect(250 - 30, -92, 250 + 30, CAP + 92); return g      # 1.304: the bar on the new S's middle
 def _circled(inner, k, dx, dy):
     g = G(); R = 350
     g.add(sell(R, 350, R, R, 0, 360, 2.0, 160)); g.cut(sell(R, 350, R - 46, R - 46, 0, 360, 2.0, 160))

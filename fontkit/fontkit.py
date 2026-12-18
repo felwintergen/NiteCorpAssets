@@ -14,6 +14,10 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
                                      missing settings, metric flags; custom styles and the base style (Regular or first style) skip the weight check
   proof <font | file.ttf> [text ..]  a plain proof picture of the built font
   specimen <font> [--title TEXT]     the 4:3 specimen sheet
+  dismiss <font> "<flag>" --reason "why"
+                                     dismiss a flag the checks keep raising: "spacing ij" for a spacing pair, or any text of a
+                                     check finding ("rule 13 ...", "tilted lines"); it is listed as dismissed, not counted. Kept in
+                                     the font's font.json "dismissed" with the reason and date. `undismiss <font> "<flag>"` brings it back
   family <font | file.ttf ..> [--out DIR] [--maker TEXT] [--license TEXT]
                                      the family specimen to share: <Family>-family-specimen.pdf (every style on page 1, then each
                                      style's pages: every glyph, sizes) and a 2400 x 2400 .png (every style and every glyph of the main style); all drawn from the .ttf
@@ -67,14 +71,14 @@ def need(path):
     if not os.path.isfile(path): raise SystemExit('no such file: %s' % path)
 
 # how many words each command needs, for a plain message instead of a crash
-NEEDS = {'check': 1, 'std-check': 1, 'proof': 1, 'specimen': 1, 'family': 1, 'info': 1, 'new': 1, 'build': 1, 'pack': 1, 'license-ok': 1, 'edit': 2, '--seal-rules': 1}
+NEEDS = {'check': 1, 'std-check': 1, 'proof': 1, 'specimen': 1, 'family': 1, 'dismiss': 2, 'undismiss': 2, 'info': 1, 'new': 1, 'build': 1, 'pack': 1, 'license-ok': 1, 'edit': 2, '--seal-rules': 1}
 EDIT_NEEDS = {'rename': 1, 'version': 1, 'respace': 1, 'line-up': 1, 'auto-kern': 1, 'transform': 1, 'set-kern': 2, 'add-set': 1}
 
 def main(a):
     if a and len(a) - 1 < NEEDS.get(a[0], 0): raise SystemExit('%s: missing what to work on (see `fontkit.py help`)' % a[0])
     if a and a[0] == 'edit' and len(a) < 3: raise SystemExit('edit %s: missing the .ttf to edit (see `fontkit.py help`)' % a[1])
     if a and a[0] == 'edit' and len([w for w in a[3:] if not w.startswith('--')]) < EDIT_NEEDS.get(a[1], 0): raise SystemExit('edit %s: missing a value (see `fontkit.py help`)' % a[1])
-    for flag in ('--out', '--title', '--only', '--bottom', '--top', '--strength', '--dx', '--dy', '--rotate', '--scale', '--source-license'):
+    for flag in ('--out', '--reason', '--title', '--only', '--bottom', '--top', '--strength', '--dx', '--dy', '--rotate', '--scale', '--source-license'):
         if a and flag in a and a.index(flag) == len(a) - 1: raise SystemExit('%s needs a value after it' % flag)
     if a and a[0] == 'edit' and len(a) > 2 and a[1] != 'add-set': need(a[2])
     if a and a[0] == 'edit' and a[1] == 'add-set' and len(a) > 2: need(a[2])
@@ -89,9 +93,23 @@ def main(a):
         n = jn.audit(path, a[a.index('--chars') + 1] if '--chars' in a else None, True, a[a.index('--marks') + 1] if '--marks' in a else None)
         sys.exit(1 if n else 0)
     elif cmd == 'spacing':
-        import fktool.spacing as sp; path, _ = resolve(a[0]); show = int(a[a.index('--show') + 1]) if '--show' in a else 30
-        n = sp.words(path, a[a.index('--words') + 1]) if '--words' in a else sp.audit(path, show=show)
+        import fktool.spacing as sp; path, c = resolve(a[0]); show = int(a[a.index('--show') + 1]) if '--show' in a else 30
+        dz = {d['flag'] for d in (c or {}).get('dismissed', [])}
+        n = sp.words(path, a[a.index('--words') + 1]) if '--words' in a else sp.audit(path, show=show, dismissed=dz)
         sys.exit(1 if n else 0)
+    elif cmd in ('dismiss', 'undismiss'):                   # (2.7.0) Chief 2026-12-18: "fontkit: allow flags to be dismissed"
+        import json, datetime
+        c = common.config(a[0]); flag = a[1]; p = os.path.join(c['dir'], 'font.json'); j = json.load(open(p))
+        if not c.get('dir') or '/' in a[0] or a[0].endswith('.ttf'): raise SystemExit('dismiss works on a kit font by name (its font.json keeps the list)')
+        lst = [d for d in j.get('dismissed', []) if d['flag'] != flag]
+        if cmd == 'dismiss':
+            why = a[a.index('--reason') + 1] if '--reason' in a else ''
+            if not why: raise SystemExit('dismiss needs --reason "why" (who said so and why the flag is wrong or accepted)')
+            lst.append({'flag': flag, 'reason': why, 'date': datetime.date.today().isoformat()})
+        j['dismissed'] = lst
+        if not lst: j.pop('dismissed')
+        open(p, 'w').write(json.dumps(j, indent=2) + '\n')
+        print(('dismissed' if cmd == 'dismiss' else 'restored'), repr(flag), 'for', c['family'], '(font.json "dismissed": %d)' % len(lst))
     elif cmd == 'list':
         for d in sorted(os.listdir(common.FONTS)):
             c = common.config(d); print('%-24s %-8s %-12s %-26s %s' % (c['family'], c['version'], c['license'], ', '.join(c.get('styles', [])) or '-',
@@ -120,7 +138,7 @@ def main(a):
                 f += g
             if len(alls) > 1: print('all files:')
         else: f += check.check_ttf(path)
-        sys.exit(1 if check.report(f) else 0)
+        sys.exit(1 if check.report(check.dismiss(f, c)) else 0)
     elif cmd == 'std-check':
         from fktool import stdcheck
         path, c = resolve(a[0]); stdcheck.report(stdcheck.check(path, c))

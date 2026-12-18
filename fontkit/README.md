@@ -80,7 +80,13 @@ Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp use
 | NiteStone | `NiteStone` | 2.100 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Sans |
 | NiteType | `NiteType` | 1.200 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Serif |
 | NiteZen | `NiteZen` | 1.7 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Brush |
-| Valorious | `Valorious` | 1.303 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | - |
+| Valorious | `Valorious` | 1.304 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | - |
 | Vascaro | `Vascaro` | 1.000 / 1.500 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Script |
 
 `font.json` can hold `auto_kern` (2.6.1): `{"glyphs": "abc...", "strength": 100}` kerns every pair among those glyphs on every `build` (the same as `edit auto-kern`), so the kerning is part of the font and survives rebuilds. Valorious uses it for its lowercase (Chief 2026-12-18: "fix lowercase valorious kerning"). `kern_pairs` (2.6.2): `{"ij": -230}` sets single pairs by eye after `auto_kern` (Valorious i j and f g, Chief 2026-12-18).
+
+2.7.0 (Chief 2026-12-18: "fontkit: allow flags to be dismissed", "make sure all glyphs arent rotated/tilted at all"):
+- `fontkit.py dismiss <font> "<flag>" --reason "why"` dismisses a flag the checks keep raising: "spacing ij" for a spacing pair, or any text of a `check` finding. Dismissed flags are listed, not counted; they live in the font's font.json "dismissed" with the reason and date. `undismiss` brings one back.
+- `check` looks for tilted lines: a straight edge up to 1.5 degrees off upright or level. It fails a font drawn in the kit and is a note for the rest (traced fonts have many).
+- `build` straightens every traced edge that is within 1.5 degrees of upright or level, so a font drawn in the kit comes out with no tilt.
+- Family specimen glyph lists draw every glyph at one size (a wide glyph such as the j was shrunk, so its dot sat lower than the i's).
