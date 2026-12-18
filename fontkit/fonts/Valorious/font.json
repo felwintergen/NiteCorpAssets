@@ -1,7 +1,7 @@
 {
   "family": "Valorious",
   "chief_named": true,
-  "version": "1.300",
+  "version": "1.301",
   "style": "Regular",
   "license": "cc-by-4.0",
   "weight_class": 700,
@@ -49,5 +49,10 @@
     "Serif",
     "Display"
   ],
-  "ignore": []
+  "ignore": [],
+  "auto_kern": {
+    "glyphs": "abcdefghijklmnopqrstuvwxyz",
+    "strength": 100,
+    "why": "Chief 2026-12-18: \"fix lowercase valorious kerning\": every lowercase pair kerned to look as far apart as n n"
+  }
 }

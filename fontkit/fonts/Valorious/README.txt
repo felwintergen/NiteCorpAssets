@@ -1,10 +1,10 @@
 Valorious - an original badge-style display serif drawn from scratch by NiteCorp, LLC. No outside font data.
 
-Valorious (1.300)   Valorious.ttf   heavy upright strokes, lighter level strokes, a bracketed wedge serif on every stroke end
+Valorious (1.301)   Valorious.ttf   heavy upright strokes, lighter level strokes, a bracketed wedge serif on every stroke end
 
 A-Z, a-z, 0-9, punctuation and symbols (106 glyphs with the space and .notdef; every character of the standard USA keyboard); UPM 1000, cap height 700, x-height 500,
 ascender 740, descender -210. Every letter, figure and full-size symbol sits exactly on its lines (no overshoot); smaller glyphs
-(periods, commas, quotes, dashes, the TM) keep their own place. Every pair of glyphs gets the same 84-unit gap, no exceptions.
+(periods, commas, quotes, dashes, the TM) keep their own place. Every pair of glyphs gets the same 84-unit gap; lowercase pairs are then kerned to look as far apart as n n (1.301).
 Embedding allowed (fsType 0). License: CC BY 4.0 (LICENSE.txt).
 
 Built with nc-fontkit: python3 fontkit.py build Valorious   (drawing: glyphs.py, settings: font.json)
@@ -17,3 +17,5 @@ dots reach the ascender line, the (C) and (R) rings and the % are cap height; 1.
 a ? in thats fonts style inside the box"), no change to the letters.
 1.300 (2026-12-18) every standard USA keyboard character: ^ ` { } ~ added in the same engraved style (Chief: "valorious: add any missing
 for entire standard USA keyboard"); every other glyph, width and kern unchanged (checked glyph by glyph against 1.201).
+1.301 (2026-12-18) lowercase kerning: every lowercase pair kerned to look as far apart as n n (594 pairs), made on every build from
+font.json "auto_kern" (Chief: "fix lowercase valorious kerning"); no outline or width changed.
