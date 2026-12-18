@@ -104,17 +104,17 @@ def rgb(t): return tuple(v / 255.0 for v in t)
 
 # Each family keeps the colours and the look of its own specimen (Chief 2026-12-18: "they can keep their unique color schemes
 # and layouts"). bg / ink (samples) / title / dim / rule / panel (confusables strip) / accent (small labels), the frame, and the
-# family's own extra panel (Chief 2026-12-18: Militaire keeps its cream, NiteZen green, CorpGrid gray): CorpGrid's hazard stripe, Militaire's label colours, NiteZen's shop signs.
+# family's own extra panel (Chief 2026-12-18: Militaire keeps its cream, NiteZen tea-house green, CorpGrid gray): CorpGrid's hazard stripe, Militaire's label colours, NiteZen's shop signs.
 NAVYGOLD = dict(bg=(11, 22, 40), ink=(227, 215, 184), title=(197, 166, 64), dim=(140, 146, 160), rule=(197, 166, 64), panel=(33, 44, 62),
                 accent=(197, 166, 64), frame='double', align='center', labels='own-lab')
 THEMES = {
     'Valorious': dict(NAVYGOLD, pattern=('lattice', (21, 36, 62))),
     'CorpGrid': dict(bg=(46, 48, 52), ink=(242, 237, 225), title=(242, 237, 225), dim=(170, 173, 178), rule=(92, 96, 102), panel=(34, 36, 40),
                      accent=(228, 186, 82), frame='corners', grid=(56, 58, 63), maker_under=True, extra='hazard', labels='own'),
-    'Militaire': dict(bg=(238, 233, 222), pattern=('hatch', (232, 227, 214)), ink=(20, 20, 20), title=(20, 20, 20), dim=(90, 90, 90), rule=(40, 40, 40), panel=(200, 199, 194),
+    'Militaire': dict(bg=(238, 233, 222), pattern=('topo', (222, 214, 196)), ink=(20, 20, 20), title=(20, 20, 20), dim=(90, 90, 90), rule=(40, 40, 40), panel=(200, 199, 194),
                       accent=(60, 60, 60), frame='rules', maker_under=True, extra='labels', labels='own'),
-    'NiteZen': dict(bg=(112, 142, 104), ink=(18, 24, 16), title=(18, 24, 16), dim=(36, 52, 32), rule=(30, 44, 28), panel=(96, 124, 88), pattern=('waves', (104, 133, 96)),
-                    accent=(60, 60, 60), frame='rules', maker_under=True, extra='signs', labels='own'),
+    'NiteZen': dict(bg=(22, 64, 47), ink=(240, 230, 190), title=(240, 230, 190), dim=(170, 186, 160), rule=(200, 170, 80), panel=(15, 48, 35), accent=(216, 186, 100), pattern=('waves', (28, 74, 55)),
+                    frame='rules', maker_under=True, extra='signs', labels='own'),
     'NiteBlock': dict(bg=(255, 255, 255), ink=(0, 0, 0), title=(0, 0, 0), dim=(110, 110, 110), rule=(0, 0, 0), panel=(233, 233, 233),
                       accent=(90, 90, 90), frame='none', labels='own'),
     'NiteLetter': dict(bg=(255, 255, 255), ink=(0, 0, 0), title=(0, 0, 0), dim=(110, 110, 110), rule=(204, 204, 204), panel=(233, 233, 233),
@@ -141,6 +141,19 @@ def _frame(c, T, page, pages, lab, foot_l, foot_r):
         if kind == 'hatch':                                # Militaire: diagonal stencil-tape lines
             c.setLineWidth(5)
             for k in range(-int(H), int(W), 22): c.line(k, 0, k + H, H)
+        elif kind == 'topo':                               # Militaire: map contour lines
+            import numpy as np
+            from skimage import measure
+            gx, gy = np.meshgrid(np.linspace(0, 1, 200), np.linspace(0, 0.773, 155)); rnd = np.random.RandomState(7); z = np.zeros_like(gx)
+            for _ in range(9):
+                fx, fy, ph, a = rnd.uniform(1.5, 5), rnd.uniform(1.5, 5), rnd.uniform(0, 6.3), rnd.uniform(0.5, 1)
+                z += a * np.sin(fx * 6.28 * gx + ph) * np.cos(fy * 6.28 * gy + ph * 0.7)
+            c.setLineWidth(0.9)
+            for k, lv in enumerate(np.linspace(z.min(), z.max(), 26)[1:-1]):
+                c.setLineWidth(1.6 if k % 5 == 0 else 0.8)
+                for ct in measure.find_contours(z, lv):
+                    p = c.beginPath(); pts = [(q[1] / 199 * W, q[0] / 154 * H) for q in ct]
+                    p.moveTo(*pts[0]); [p.lineTo(*q) for q in pts[1:]]; c.drawPath(p, stroke=1, fill=0)
         elif kind == 'lattice':                            # Valorious: an engraved diamond lattice
             c.setLineWidth(0.7)
             for k in range(-int(H), int(W) + int(H), 26): c.line(k, 0, k + H, H); c.line(k, H, k + H, 0)
