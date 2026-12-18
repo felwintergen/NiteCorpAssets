@@ -302,7 +302,17 @@ def lr():
     stroke(g, arcpts(T - 26 + 178, XH - 205, 178, 205 - hl / 2 + OS, 180, 52, T * .5, hl, 8, w0=46, w1=104), 240)
     return lstem(g, 0)
 
-def ls(): return ess(G(), 385, XH, T + 2, hl, 92)
+def ls():
+    # 1.303 (Chief 2026-12-18: "make lowercase s look better"): narrower (345, was 385), a lighter spine, smaller end flares,
+    # and the top bowl a little narrower than the bottom one so the s stands steady
+    g = G(); W, H, tk = 345, XH, T - 6
+    top, bot = H - hl / 2 + OS, hl / 2 - OS
+    pts = [(W * .885, H * .79, 76), (W * .765, H * .93, hl + 12), (W * .505, top, hl), (W * .25, H * .925, hl + 14),
+           (tk * .47 + 14, H * .755, tk * .84), (W * .28, H * .605, tk * .95), (W * .5, H * .5, tk + 2), (W * .72, H * .405, tk * .95),
+           (W - tk * .47 - 2, H * .25, tk * .86), (W * .78, H * .078, hl + 14), (W * .49, bot, hl), (W * .2, H * .082, hl + 12),
+           (W * .07, H * .245, 80)]
+    stroke(g, pts, 300)
+    return g
 
 def lt():
     g = G()

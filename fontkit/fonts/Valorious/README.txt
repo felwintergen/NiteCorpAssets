@@ -1,6 +1,6 @@
 Valorious - an original badge-style display serif drawn from scratch by NiteCorp, LLC. No outside font data.
 
-Valorious (1.302)   Valorious.ttf   heavy upright strokes, lighter level strokes, a bracketed wedge serif on every stroke end
+Valorious (1.303)   Valorious.ttf   heavy upright strokes, lighter level strokes, a bracketed wedge serif on every stroke end
 
 A-Z, a-z, 0-9, punctuation and symbols (106 glyphs with the space and .notdef; every character of the standard USA keyboard); UPM 1000, cap height 700, x-height 500,
 ascender 740, descender -210. Every letter, figure and full-size symbol sits exactly on its lines (no overshoot); smaller glyphs
@@ -22,3 +22,5 @@ font.json "auto_kern" (Chief: "fix lowercase valorious kerning"); no outline or 
 1.302 (2026-12-18) i j and f g kerned closer by eye (i j -230, f g -160; font.json "kern_pairs"); the j's hook drops 30 lower
 (to -240) so it tucks under the i without touching it (Chief: "fix lowercase kerning for valorious between i-j and f-g", "j tail can get
 slightly longer if needed to not clip the i"); every other glyph unchanged.
+1.303 (2026-12-18) new lowercase s: narrower (345, was 385), lighter spine, smaller end flares, top bowl a little narrower
+than the bottom (Chief: "make lowercase s look better"); every other glyph unchanged.
