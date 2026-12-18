@@ -6,6 +6,7 @@ Checked before use (rule 5). A web search is not a legal clearance.
 
 - 2026-12-12: Chief confirmed the name: "our names are all good" (no further search asked for).
 - 2026-12-14: "CorpGrid Solid" (new style, 1.5): web search found no font or trademark by that name (nearest: Ulga Grid Solid, ULGA Type, a different name). "Solid" is a common style word.
+- 2026-12-18: renamed (Chief): CorpGrid Solid -> CorpGrid, CorpGrid -> CorpGrid Grunt. No font named Grunt found (only Grunt Grotesk, OFL).
 
 ## Name check: NiteBlock
 
@@ -25,6 +26,7 @@ Recorded in the font library (felwintergen/vp-fonts NiteLetter/README.txt):
 Checked before use (rule 5). A web search is not a legal clearance.
 
 - 2026-12-12: Chief confirmed the name: "our names are all good" (no further search asked for).
+- 2026-12-18: renamed (Chief): Militaire United -> Militaire, Militaire Standard -> Militaire Midline (Recon: paid font by Device; Militia: Canada Type trademark, both rejected). "Midline" is a typography term; a script/serif duo "Midline" and a blackletter "Midline" exist (personal-use demos, no trademark claim found), different styles. Rough fonts retired.
 
 ## Name check: NiteStone
 

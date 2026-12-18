@@ -71,8 +71,8 @@ Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp use
 ## NiteCorp, LLC Fonts
 | Font | Folder | Version | By | License | Styles |
 |---|---|---|---|---|---|
-| CorpGrid (CorpGrid, CorpGrid Solid) | `CorpGrid` | 1.5 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Stencil; Solid: Display |
-| Militaire | `Militaire` | 3.3 / 4.1 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Stencil |
+| CorpGrid (CorpGrid, CorpGrid Grunt) | `CorpGrid` | 1.6 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Display; Grunt: Stencil |
+| Militaire (Militaire, Militaire Midline, Militaire Retro) | `Militaire` | 4.2 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Stencil; Militaire: Display |
 | NiteBlock | `NiteBlock` | 1.000 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Pixel, Blocky |
 | NiteLetter | `NiteLetter` | 5.400 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Serif |
 | NiteStone | `NiteStone` | 2.100 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Sans |
