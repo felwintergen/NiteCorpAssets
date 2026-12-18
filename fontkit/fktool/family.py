@@ -104,16 +104,16 @@ def rgb(t): return tuple(v / 255.0 for v in t)
 
 # Each family keeps the colours and the look of its own specimen (Chief 2026-12-18: "they can keep their unique color schemes
 # and layouts"). bg / ink (samples) / title / dim / rule / panel (confusables strip) / accent (small labels), the frame, and the
-# family's own extra panel: CorpGrid's hazard stripe, Militaire's label colours, NiteZen's shop signs.
+# family's own extra panel (Chief 2026-12-18: Militaire keeps its cream, NiteZen soft red, CorpGrid gray): CorpGrid's hazard stripe, Militaire's label colours, NiteZen's shop signs.
 NAVYGOLD = dict(bg=(11, 22, 40), ink=(227, 215, 184), title=(197, 166, 64), dim=(140, 146, 160), rule=(197, 166, 64), panel=(33, 44, 62),
                 accent=(197, 166, 64), frame='double', align='center', labels='own-lab')
 THEMES = {
     'Valorious': NAVYGOLD,
-    'CorpGrid': dict(bg=(13, 27, 46), ink=(242, 237, 225), title=(242, 237, 225), dim=(150, 162, 180), rule=(58, 82, 120), panel=(35, 49, 68),
-                     accent=(228, 186, 82), frame='corners', grid=(24, 42, 68), maker_under=True, extra='hazard', labels='own'),
+    'CorpGrid': dict(bg=(72, 75, 80), ink=(242, 237, 225), title=(242, 237, 225), dim=(178, 181, 186), rule=(110, 114, 120), panel=(56, 59, 64),
+                     accent=(228, 186, 82), frame='corners', grid=(84, 87, 92), maker_under=True, extra='hazard', labels='own'),
     'Militaire': dict(bg=(236, 232, 222), ink=(20, 20, 20), title=(20, 20, 20), dim=(90, 90, 90), rule=(40, 40, 40), panel=(200, 199, 194),
                       accent=(60, 60, 60), frame='rules', maker_under=True, extra='labels', labels='own'),
-    'NiteZen': dict(bg=(236, 232, 222), ink=(20, 20, 20), title=(20, 20, 20), dim=(90, 90, 90), rule=(40, 40, 40), panel=(214, 210, 200),
+    'NiteZen': dict(bg=(234, 196, 188), ink=(20, 20, 20), title=(20, 20, 20), dim=(92, 60, 56), rule=(60, 30, 28), panel=(218, 172, 163),
                     accent=(60, 60, 60), frame='rules', maker_under=True, extra='signs', labels='own'),
     'NiteBlock': dict(bg=(255, 255, 255), ink=(0, 0, 0), title=(0, 0, 0), dim=(110, 110, 110), rule=(0, 0, 0), panel=(233, 233, 233),
                       accent=(90, 90, 90), frame='none', labels='own'),
