@@ -108,12 +108,12 @@ def rgb(t): return tuple(v / 255.0 for v in t)
 NAVYGOLD = dict(bg=(11, 22, 40), ink=(227, 215, 184), title=(197, 166, 64), dim=(140, 146, 160), rule=(197, 166, 64), panel=(33, 44, 62),
                 accent=(197, 166, 64), frame='double', align='center', labels='own-lab')
 THEMES = {
-    'Valorious': NAVYGOLD,
-    'CorpGrid': dict(bg=(72, 75, 80), ink=(242, 237, 225), title=(242, 237, 225), dim=(178, 181, 186), rule=(110, 114, 120), panel=(56, 59, 64),
-                     accent=(228, 186, 82), frame='corners', grid=(84, 87, 92), maker_under=True, extra='hazard', labels='own'),
-    'Militaire': dict(bg=(236, 232, 222), ink=(20, 20, 20), title=(20, 20, 20), dim=(90, 90, 90), rule=(40, 40, 40), panel=(200, 199, 194),
+    'Valorious': dict(NAVYGOLD, pattern=('lattice', (21, 36, 62))),
+    'CorpGrid': dict(bg=(46, 48, 52), ink=(242, 237, 225), title=(242, 237, 225), dim=(170, 173, 178), rule=(92, 96, 102), panel=(34, 36, 40),
+                     accent=(228, 186, 82), frame='corners', grid=(56, 58, 63), maker_under=True, extra='hazard', labels='own'),
+    'Militaire': dict(bg=(238, 233, 222), pattern=('hatch', (232, 227, 214)), ink=(20, 20, 20), title=(20, 20, 20), dim=(90, 90, 90), rule=(40, 40, 40), panel=(200, 199, 194),
                       accent=(60, 60, 60), frame='rules', maker_under=True, extra='labels', labels='own'),
-    'NiteZen': dict(bg=(234, 196, 188), ink=(20, 20, 20), title=(20, 20, 20), dim=(92, 60, 56), rule=(60, 30, 28), panel=(218, 172, 163),
+    'NiteZen': dict(bg=(206, 142, 132), ink=(20, 20, 20), title=(20, 20, 20), dim=(78, 40, 36), rule=(60, 30, 28), panel=(190, 122, 112), pattern=('waves', (196, 130, 120)),
                     accent=(60, 60, 60), frame='rules', maker_under=True, extra='signs', labels='own'),
     'NiteBlock': dict(bg=(255, 255, 255), ink=(0, 0, 0), title=(0, 0, 0), dim=(110, 110, 110), rule=(0, 0, 0), panel=(233, 233, 233),
                       accent=(90, 90, 90), frame='none', labels='own'),
@@ -135,6 +135,21 @@ CONF_CAPS, CONF_LOW = 'B8  D0  O0Q  S5  I1  Z2  6G9  A4  E3', 'Il1|  rn m  cl d 
 
 def _frame(c, T, page, pages, lab, foot_l, foot_r):
     c.setFillColorRGB(*rgb(T['bg'])); c.rect(0, 0, W, H, stroke=0, fill=1)
+    pat = T.get('pattern')
+    if pat:                                                # a simple background design, low contrast (Chief 2026-12-18)
+        kind, col = pat; c.setStrokeColorRGB(*rgb(col)); c.saveState()
+        if kind == 'hatch':                                # Militaire: diagonal stencil-tape lines
+            c.setLineWidth(5)
+            for k in range(-int(H), int(W), 22): c.line(k, 0, k + H, H)
+        elif kind == 'lattice':                            # Valorious: an engraved diamond lattice
+            c.setLineWidth(0.7)
+            for k in range(-int(H), int(W) + int(H), 26): c.line(k, 0, k + H, H); c.line(k, H, k + H, 0)
+        elif kind == 'waves':                              # NiteZen: rows of overlapping wave scales
+            c.setLineWidth(1.3); r = 22
+            for row, yy in enumerate(range(-r, int(H) + r, r // 2)):
+                for xx in range(-2 * r + (r if row % 2 else 0), int(W) + 2 * r, 2 * r):
+                    for rr in (r, r * 0.68, r * 0.36): c.arc(xx - rr, yy - rr, xx + rr, yy + rr, 0, 180)
+        c.restoreState()
     if T.get('grid'):
         c.setStrokeColorRGB(*rgb(T['grid'])); c.setLineWidth(0.4)
         for gx in range(0, int(W), 24): c.line(gx, 0, gx, H)
