@@ -31,7 +31,7 @@ Every number field can be typed or picked from its button bar, and every list is
 
 ## Rules
 
-The kit's rules are locked: kept encrypted in `rules.lock` (and inside the app). The checks run without them; reading or changing them needs the password.
+The kit's rules are locked: kept encrypted in `rules.lock` (and inside the app). The checks run without them; reading or changing them needs the password. The password is the key file on Chief's PC, `D:\key-fontkit.txt` (25 KB, one line; kept in no repo). (2.4.3) Re-keyed 2026-12-18 (Chief: "reroll it as only a 25kb key, update anything that points at it"): the old key no longer opens `rules.lock` or the app.
 
 ## Layout
 
