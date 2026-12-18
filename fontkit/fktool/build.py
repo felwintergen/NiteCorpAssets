@@ -108,4 +108,11 @@ def build(name, only=None):
     if ak:
         from fktool import edit
         tmp = out + '.kern.ttf'; edit.auto_kern(out, ak['glyphs'], ak.get('strength', 100) / 100.0, tmp); os.replace(tmp, out)
+    kp = {k: v for k, v in (c.get('kern_pairs') or {}).items() if k != 'why'}   # (2.6.2) pairs set by eye, after auto_kern
+    if kp:
+        from fontTools.ttLib import TTFont
+        from fktool import edit
+        f = TTFont(out); cm = f.getBestCmap(); sub = edit._kern0(f)
+        for pr, v in kp.items(): sub.kernTable[(cm[ord(pr[0])], cm[ord(pr[1])])] = int(v)
+        edit._gpos(f); f.save(out + '.kp.ttf'); os.replace(out + '.kp.ttf', out); print('set', len(kp), 'kern pair(s) from font.json')
     return out
