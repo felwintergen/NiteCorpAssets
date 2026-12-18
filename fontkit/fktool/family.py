@@ -5,13 +5,19 @@ Writes <Family>-family-specimen.pdf (page 1: every style of the family; then one
 size waterfall) and <Family>-family-specimen.png (page 1, 2400 px wide). Every letter is drawn from the built .ttf (rule 17)
 as vector outlines, with the font's own kerning, so the PDF prints crisp at any size. The labels are set in NiteType.
 """
-import os, glob, subprocess, tempfile
+import os, glob, math, subprocess, tempfile
 from PIL import ImageFont
 from fontTools.ttLib import TTFont
 from fontTools.pens.basePen import BasePen
 from reportlab.pdfgen import canvas as rlcanvas
 
-W, H = 792.0, 612.0                                   # US Letter, landscape (points)
+W, H = 792.0, 612.0                                   # the page being drawn (points): US Letter landscape for the PDF, square for the PNG
+LETTER, SQUARE = (792.0, 612.0), (720.0, 720.0)      # (2.6.0) the PNG is page 1 on a square page, 2400 x 2400 (Chief 2026-12-18)
+
+
+def set_page(size):
+    global W, H
+    W, H = size
 NAVY, DEEP, GOLD, PALE, DIM = (0.043, 0.086, 0.157), (0.067, 0.122, 0.208), (0.831, 0.686, 0.216), (0.886, 0.839, 0.706), (0.55, 0.56, 0.60)
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LABEL = os.path.join(HERE, 'fonts', 'NiteType', 'NiteType-Regular.ttf')
@@ -111,7 +117,7 @@ THEMES = {
     'Valorious': dict(NAVYGOLD, pattern=('lattice', (21, 36, 62))),
     'CorpGrid': dict(bg=(46, 48, 52), ink=(242, 237, 225), title=(242, 237, 225), dim=(170, 173, 178), rule=(92, 96, 102), panel=(34, 36, 40),
                      accent=(228, 186, 82), frame='corners', grid=(56, 58, 63), maker_under=True, extra='hazard', labels='own'),
-    'Militaire': dict(bg=(238, 233, 222), pattern=('topo', (222, 214, 196)), ink=(20, 20, 20), title=(20, 20, 20), dim=(90, 90, 90), rule=(40, 40, 40), panel=(200, 199, 194),
+    'Militaire': dict(bg=(214, 204, 182), pattern=('topo', (201, 190, 166)), ink=(20, 20, 20), title=(20, 20, 20), dim=(90, 90, 90), rule=(40, 40, 40), panel=(194, 184, 160),
                       accent=(60, 60, 60), frame='rules', maker_under=True, extra='labels', labels='own'),
     'NiteZen': dict(bg=(22, 64, 47), ink=(240, 230, 190), title=(240, 230, 190), dim=(170, 186, 160), rule=(200, 170, 80), panel=(15, 48, 35), accent=(216, 186, 100), pattern=('waves', (28, 74, 55)),
                     frame='rules', maker_under=True, extra='signs', labels='own'),
@@ -225,7 +231,41 @@ def _extra(c, T, faces, lab, y_top, h):
             text(c, f, t, bx + bw / 2, y_top - h / 2 - 9, 26, rgb(ink), 1, 'center', maxw=bw - 24); bx += bw + 10
 
 
-def overview(c, faces, meta, lab, pages, T):
+def every_glyph(f):
+    """(2.6.0) every glyph in the font that has ink, in the font's own order (Chief 2026-12-18: "specimens should show every glyph in the font")"""
+    from fontTools.pens.boundsPen import BoundsPen
+    out = []
+    for n in f.tt.getGlyphOrder():
+        b = BoundsPen(f.gs); f.gs[n].draw(b)
+        if b.bounds: out.append(n)
+    return out
+
+
+def glyph_grid(c, f, T, names, x0, ytop, w, h, label=None, lab=None, min_cell=0):
+    """Every glyph in names, in a grid of square cells as big as fit in w x h. Returns how many were drawn (all, unless the cell would
+    be smaller than min_cell: then as many as fit at min_cell, the rest go on the next page)."""
+    if label: text(c, lab, label, x0, ytop - 8, 7, rgb(T['accent']), 1.4); ytop -= 16; h -= 16
+    n = len(names); cell = 0
+    for cols in range(1, n + 1):
+        sz = w / cols
+        if math.ceil(n / cols) * sz <= h: cell = sz; break
+    if cell < min_cell:
+        cell = min_cell; cols = int(w // cell); n = min(n, cols * int(h // cell))
+    asc, desc = f.tt['hhea'].ascent, f.tt['hhea'].descent; k = cell * 0.74 / max(asc - desc, 1)
+    c.setStrokeColorRGB(*rgb(T['panel'])); c.setLineWidth(0.5)
+    for i, g in enumerate(names[:n]):
+        cx, cy = x0 + (i % cols) * cell, ytop - (i // cols + 1) * cell
+        c.rect(cx + 0.5, cy + 0.5, cell - 1, cell - 1, stroke=1, fill=0)
+        adv = f.hmtx[g][0] if g in f.hmtx.metrics else f.upm / 2
+        from fontTools.pens.boundsPen import BoundsPen
+        b = BoundsPen(f.gs); f.gs[g].draw(b); bx0, _, bx1, _ = b.bounds
+        kk = min(k, cell * 0.82 / max(bx1 - bx0, 1))
+        p = c.beginPath(); f.gs[g].draw(_Pen(f.gs, p, cx + cell / 2 - (bx0 + bx1) / 2 * kk, cy + cell * 0.13 - desc * kk, kk))
+        c.setFillColorRGB(*rgb(T['ink'])); c.drawPath(p, stroke=0, fill=1, fillMode=1)
+    return n
+
+
+def overview(c, faces, meta, lab, pages, T, grid=False):
     fam = meta['family']; head = faces[0]; n = len(faces)
     _frame(c, T, 1, pages, lab, meta['maker'], meta['license'])
     acc, ink, dim = rgb(T['accent']), rgb(T['ink']), rgb(T['dim'])
@@ -237,7 +277,16 @@ def overview(c, faces, meta, lab, pages, T):
     if T.get('maker_under'): text(c, head, meta['maker'], 42, H - 148, 11, acc, 1, maxw=W / 2)
     c.setStrokeColorRGB(*rgb(T['rule'])); c.setLineWidth(1.2 if T['frame'] == 'rules' else 0.6); c.line(40, H - 162, W - 40, H - 162)
     top, bot = H - 176, 66
-    if n <= 3:                                             # room for the family's own panel and the confusables strip
+    if grid:                                               # (2.6.0) the square PNG: every glyph of the main style under the styles
+        g = every_glyph(head); fixed = (16 + 14 * n + 10 + (84 if T.get('extra') else 0)) if n <= 3 else 0
+        gh = (top - bot - fixed) * 0.52
+        lbl = 'EVERY GLYPH  \u2022  %s  \u2022  %d' % ((head.full[:-8] if head.full.endswith(' Regular') else head.full).upper(), len(g))
+        glyph_grid(c, head, T, g, 40, bot + fixed + gh + 8, W - 80, gh, lbl, lab)
+        if n <= 3:
+            bot += _confusables(c, T, faces, lab, bot + 16 + 14 * n) + 10
+            if T.get('extra'): eh = 70; _extra(c, T, faces, lab, bot + eh, eh); bot += eh + 14
+        bot += gh + 12
+    elif n <= 3:                                             # room for the family's own panel and the confusables strip
         bot += _confusables(c, T, faces, lab, bot + 16 + 14 * n) + 10
         if T.get('extra'): eh = 70; _extra(c, T, faces, lab, bot + eh, eh); bot += eh + 14
     row = (top - bot) / n
@@ -262,33 +311,31 @@ def overview(c, faces, meta, lab, pages, T):
             c.setStrokeColorRGB(*rgb(T['panel'])); c.setLineWidth(0.8); c.line(40, y0 - row + 4, W - 40, y0 - row + 4)
 
 
-def style_page(c, f, meta, lab, page, pages, T):
-    _frame(c, T, page, pages, lab, meta['maker'], meta['license'])
+def style_pages(c, f, meta, lab, page, pages, T):
+    """(2.6.0) A style's pages fill the whole page (Chief 2026-12-18: "pdf pages can take up one whole page"): every glyph in the
+    font in a grid, then the sizes and the CONFUSABLES strip. Returns how many pages it used."""
     acc, ink, dim = rgb(T['accent']), rgb(T['ink']), rgb(T['dim'])
-    text(c, lab, (f.full[:-8] if f.full.endswith(' Regular') else f.full).upper(), 40, H - 52, 9, acc, 2.2, maxw=W / 2)
-    text(c, lab, meta['family'].upper() + ('  ' + meta['version'] if meta['version'] else ''), W - 40, H - 52, 9, dim, 1.2, 'right')
-    c.setFillColorRGB(*rgb(T['panel'])); c.rect(40, H - 330, 220, 260, stroke=0, fill=1)
-    pair = f.has_chars('Aa' if f.has_lower else 'AG') or f.has_chars('A')
-    text(c, f, pair, 150, H - 290, 150, rgb(T['title']), 0, 'center', maxw=200)
-    x0, cw = 290, W - 330
-    rows = [f.has_chars('ABCDEFGHIJKLMNOPQRSTUVWXYZ')]
-    if f.has_lower: rows.append(f.has_chars('abcdefghijklmnopqrstuvwxyz'))
-    rows += [f.has_chars('0123456789'), f.has_chars(PUNCT)]
-    y = H - 100
-    for r in rows:
-        r = r.replace(' ', '')
-        if not r: continue
-        _, used = text(c, f, r, x0, y, 30, ink, 3, maxw=cw)
-        y -= max(used * 1.55, 26)
-    y = H - 352
-    text(c, lab, 'SIZES', 40, y, 7.5, acc, 1.6); y -= 12
-    s = f.has_chars('Veridian Police, a tactical game by NiteCorp. ' + PANGRAM + '.') if f.has_lower else f.has_chars('VERIDIAN POLICE, A TACTICAL GAME BY NITECORP. ' + PANGRAM_CAPS + '.')
-    for size in (36, 24, 16, 11, 8):
-        y -= size * f.cap / f.upm * 1.25 + 8
-        if y < 104: break
-        text(c, lab, '%d pt' % size, 40, y, 7, dim, 0.4)
-        text(c, f, s, 80, y, size, ink, 0, maxw=W - 120, cut=True)
-    _confusables(c, T, [f], lab, 98)
+    names = every_glyph(f); used = 0; first = True
+    while names or first:
+        _frame(c, T, page + used, pages, lab, meta['maker'], meta['license'])
+        name = (f.full[:-8] if f.full.endswith(' Regular') else f.full).upper()
+        text(c, lab, name + ('' if first else '  (CONTINUED)'), 40, H - 52, 9, acc, 2.2, maxw=W / 2)
+        text(c, lab, meta['family'].upper() + ('  ' + meta['version'] if meta['version'] else ''), W - 40, H - 52, 9, dim, 1.2, 'right')
+        foot = 66 + 30 + 132                                  # the sizes band and the confusables strip under the grid
+        label = 'EVERY GLYPH  \u2022  %d' % len(every_glyph(f)) if first else None
+        k = glyph_grid(c, f, T, names, 40, H - 66, W - 80, H - 66 - foot - 10, label, lab, min_cell=26)
+        names = names[k:]
+        y = foot - 6
+        text(c, lab, 'SIZES', 40, y, 7.5, acc, 1.6)
+        s = f.has_chars('Veridian Police, a tactical game by NiteCorp. ' + PANGRAM + '.') if f.has_lower else f.has_chars('VERIDIAN POLICE, A TACTICAL GAME BY NITECORP. ' + PANGRAM_CAPS + '.')
+        y -= 6
+        for size in (30, 20, 13, 9):
+            y -= size * f.cap / f.upm * 1.2 + 6
+            text(c, lab, '%d pt' % size, 40, y, 7, dim, 0.4)
+            text(c, f, s, 80, y, size, ink, 0, maxw=W - 120, cut=True)
+        _confusables(c, T, [f], lab, 96)
+        c.showPage(); used += 1; first = False
+    return used
 
 
 def order(faces):
@@ -307,13 +354,19 @@ def make(ttfs, out_dir, meta):
     lab = faces[0] if T.get('labels') == 'own' else Face(LABEL if os.path.exists(LABEL) else ttfs[0])
     base = ''.join(ch for ch in meta['family'] if ch.isalnum() or ch in '-_')
     pdf = os.path.join(out_dir, base + '-family-specimen.pdf'); png = os.path.join(out_dir, base + '-family-specimen.png')
-    pages = 1 + len(faces)
+    set_page(LETTER)
+    from io import BytesIO                                 # count the pages first (a big font can run to two)
+    probe = rlcanvas.Canvas(BytesIO(), pagesize=(W, H)); per = [style_pages(probe, f, meta, lab, 0, 0, T) for f in faces]
+    pages = 1 + sum(per)
     c = rlcanvas.Canvas(pdf, pagesize=(W, H)); c.setTitle(meta['family'] + ' font family specimen'); c.setAuthor(meta['maker'].title())
-    overview(c, faces, meta, lab, pages, T); c.showPage()
-    for i, f in enumerate(faces): style_page(c, f, meta, lab, i + 2, pages, T); c.showPage()
+    overview(c, faces, meta, lab, pages, T); c.showPage(); pg = 2
+    for f in faces: pg += style_pages(c, f, meta, lab, pg, pages, T)
     c.save()
+    set_page(SQUARE)                                       # the PNG: page 1 on a square page with every glyph of the main style
     with tempfile.TemporaryDirectory() as t:
-        subprocess.run(['pdftoppm', '-png', '-f', '1', '-l', '1', '-scale-to-x', '2400', '-scale-to-y', '-1', pdf, os.path.join(t, 'p')], check=True)
+        sq = os.path.join(t, 'sq.pdf'); c = rlcanvas.Canvas(sq, pagesize=(W, H)); overview(c, faces, meta, lab, 1, T, grid=True); c.showPage(); c.save()
+        subprocess.run(['pdftoppm', '-png', '-scale-to-x', '2400', '-scale-to-y', '2400', sq, os.path.join(t, 'p')], check=True)
         os.replace(glob.glob(os.path.join(t, 'p*.png'))[0], png)
+    set_page(LETTER)
     print('family specimen ->', pdf); print('family specimen ->', png)
     return pdf, png

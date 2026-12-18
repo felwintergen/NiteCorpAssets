@@ -15,8 +15,8 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
   proof <font | file.ttf> [text ..]  a plain proof picture of the built font
   specimen <font> [--title TEXT]     the 4:3 specimen sheet
   family <font | file.ttf ..> [--out DIR] [--maker TEXT] [--license TEXT]
-                                     the family specimen to share: <Family>-family-specimen.pdf (every style on page 1, then a
-                                     page per style: character set and sizes) and a 2400 px .png of page 1; all drawn from the .ttf
+                                     the family specimen to share: <Family>-family-specimen.pdf (every style on page 1, then each
+                                     style's pages: every glyph, sizes) and a 2400 x 2400 .png (every style and every glyph of the main style); all drawn from the .ttf
   info <file.ttf>                    names, license, sizes, embedding, characters
   name-check <font> <Name> --searched "what was searched" --result "what turned up"
                                      check a name against our fonts and the banned list, and record the web search

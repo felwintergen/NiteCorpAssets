@@ -484,6 +484,16 @@ def p_registered(): return _circled(cR(), 0.48, 350 - 0.48 * 270, 350 - 0.48 * 3
 def p_trademark():
     g = scaled(cT(), 0.42, 0, CAP - 0.42 * CAP); return g.put(scaled(cM(), 0.42, 0.42 * 590 + 60, CAP - 0.42 * CAP))
 def p_bullet(): return disc(G(), 110, 350, 110)
+# 1.300 (Chief 2026-12-18: "valorious: add any missing for entire standard USA keyboard"): ^ ` { } ~
+def p_asciicircum(): return G().add([(0, 430), (84, 430), (185, 628), (286, 430), (370, 430), (220, CAP), (150, CAP)])
+def p_grave(): return G().add([(0, ASC - 5), (104, ASC - 5), (175, ASC - 165), (128, ASC - 165)])
+def p_braceleft():
+    g = G(); M = 310
+    stroke(g, [(250, 768, 36), (172, 735, 56), (140, 640, 74), (138, 470, 74), (110, 360, 56), (40, M, 34)], 160)
+    stroke(g, [(40, M, 34), (110, 2 * M - 360, 56), (138, 2 * M - 470, 74), (140, 2 * M - 640, 74), (172, 2 * M - 735, 56), (250, 2 * M - 768, 36)], 160)
+    return g
+def p_braceright(): return mirror_x(p_braceleft(), 290)
+def p_asciitilde(): return stroke(G(), [(0, 300, 52), (70, 370, 66), (170, 352, 70), (260, 300, 70), (360, 282, 66), (430, 352, 52)], 160)
 
 GLYPHS = {}
 for ch, fn in zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', [cA, cB, cC, cD, cE, cF, cG, cH, cI, cJ, cK, cL, cM, cN, cO, cP, cQ, cR, cS, cT, cU, cV, cW, cX, cY, cZ]): GLYPHS[ch] = fn
@@ -494,4 +504,4 @@ for ch, fn in {'.': p_period, ',': p_comma, ':': p_colon, ';': p_semicolon, '!':
                '_': p_underscore, '/': p_slash, '\\': p_backslash, '|': p_bar, '+': p_plus, '=': p_equal, '<': p_less, '>': p_greater,
                '*': p_asterisk, '#': p_numbersign, '%': p_percent, '&': p_ampersand, '@': p_at, '$': p_dollar,
                '©': p_copyright, '®': p_registered, '™': p_trademark, '–': p_endash, '—': p_emdash,
-               '‘': p_ql, '’': p_qr, '“': p_dql, '”': p_dqr, '•': p_bullet}.items(): GLYPHS[ch] = fn
+               '‘': p_ql, '’': p_qr, '“': p_dql, '”': p_dqr, '•': p_bullet, '^': p_asciicircum, '`': p_grave, '{': p_braceleft, '}': p_braceright, '~': p_asciitilde}.items(): GLYPHS[ch] = fn
