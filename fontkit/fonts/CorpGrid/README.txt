@@ -1,4 +1,4 @@
-CorpGrid 1.5 (formerly VP Stencil): CorpGrid (stencil) and CorpGrid Solid
+CorpGrid 1.6 (formerly VP Stencil): CorpGrid (joined) and CorpGrid Grunt (stencil)
 Product of NiteCorp, LLC
 
 LICENSE
@@ -9,15 +9,16 @@ LICENSE
   If you change it, say so.
 
 FILES
-  CorpGrid.ttf                 the stencil font (TrueType, 53 glyphs)
-  CorpGrid-Solid.ttf           CorpGrid Solid: the same letters joined, no stencil bridges (TrueType, 53 glyphs)
-  CorpGrid-specimen.png        specimen sheet (stencil)
-  CorpGrid-Solid-specimen.png  specimen sheet (Solid)
+  CorpGrid.ttf                 CorpGrid, the main font: every letter joined, no stencil bridges (TrueType, 53 glyphs)
+  CorpGrid-Grunt.ttf           CorpGrid Grunt: the stencil, a duct-taped look (TrueType, 53 glyphs)
+  CorpGrid-specimen.png        specimen sheet (CorpGrid)
+  CorpGrid-Grunt-specimen.png  specimen sheet (CorpGrid Grunt)
   LICENSE.txt                  CC BY 4.0 legal code
-  source/make_corpgrid_font.py the script that builds the fonts (Python 3, fontTools; CORPGRID_SOLID=1 builds Solid)
-  source/make_corpgrid_specimen.py the script that draws the Solid specimen sheet
+  source/make_corpgrid_font.py the script that builds the fonts (Python 3, fontTools; CORPGRID_GRUNT=1 builds CorpGrid Grunt)
+  source/make_corpgrid_specimen.py the script that draws both specimen sheets
 
 ABOUT
+  CorpGrid Grunt's look: duct-taped (Chief 2026-12-18), strips of tape laid edge to edge.
   An original hand-cut military stencil caps font for equipment markings in Veridian Police, drawn from scratch
   (no third-party outlines). A-Z, 0-9 and . , - : / ' " ! ? ( ) + = _ *; lowercase types as caps.
   Same size and spacing standard as Militaire: UPM 1750, cap height 1400 (0.80 em), every letter and digit on 0..1400,
@@ -25,6 +26,9 @@ ABOUT
   Marks sit on exact lines, as in Militaire: . : ! ? / on the baseline, quotes and * hang from the cap line, ( ) reach -160..1560, _ sits under the baseline.
 
 CHANGES
+  1.6 (2026-12-18): renamed (Chief 2026-12-18: "corpgrid gets same rename logic with standard becoming CorpGrid Grunt"): the joined style (was
+      CorpGrid Solid) is now the main font, CorpGrid; the stencil (was CorpGrid) is now CorpGrid Grunt, "a duct-taped look". Names only: the
+      letters, spacing and kerning are unchanged. Both specimen sheets redrawn with make_corpgrid_specimen.py; the old ones are in quarantine.
   1.5 (2026-12-14): new style CorpGrid Solid: every letter and figure joined into one piece, no stencil bridges (marks such as ! ? : = keep their dots and bars) (the stencil's 50-unit
       gaps closed; corner cuts kept clean; 8 has one middle bar). Same sizes, spacing and kerning as CorpGrid. The stencil CorpGrid is unchanged
       apart from the version number (Chief 2026-12-14: "fix unconnected letters in corpgrid, make it a new version" / "join every letter, only as a

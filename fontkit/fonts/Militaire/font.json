@@ -1,36 +1,21 @@
 {
   "family": "Militaire",
   "chief_named": true,
-  "version": "3.3 / 4.1",
+  "version": "4.2",
   "license": "cc-by-4.0",
   "license_name": "CC BY 4.0, attribution NiteCorp, LLC",
   "prebuilt": true,
   "files": [
-    "Militaire-Retro-Rough.ttf",
-    "Militaire-Retro.ttf",
-    "Militaire-Standard-Rough.ttf",
-    "Militaire-Standard.ttf",
-    "Militaire-United-Rough.ttf",
-    "Militaire-United.ttf"
+    "Militaire.ttf",
+    "Militaire-Midline.ttf",
+    "Militaire-Retro.ttf"
   ],
   "styles": [
     "Stencil"
   ],
   "file_styles": {
-    "Militaire-United.ttf": [
+    "Militaire.ttf": [
       "Display"
-    ],
-    "Militaire-United-Rough.ttf": [
-      "Display",
-      "Grunge"
-    ],
-    "Militaire-Standard-Rough.ttf": [
-      "Stencil",
-      "Grunge"
-    ],
-    "Militaire-Retro-Rough.ttf": [
-      "Stencil",
-      "Grunge"
     ]
   },
   "ignore": [],

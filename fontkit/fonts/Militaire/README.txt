@@ -1,7 +1,7 @@
-MILITAIRE 4.1  -  Veridian Police stencil font (NiteCorp)
+MILITAIRE 4.2  -  Veridian Police stencil font (NiteCorp)
 
 LICENSE
-  Militaire Standard, Militaire Retro and Militaire United are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+  Militaire, Militaire Midline and Militaire Retro are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
   Full text: LICENSE.txt in this zip, or https://creativecommons.org/licenses/by/4.0/
   Attribution: NiteCorp, LLC. When you use or share the font, credit it like this:
     Militaire font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
@@ -9,15 +9,13 @@ LICENSE
 
 
 Files
-  Militaire-Standard.ttf    the font, hand-cut figures: 0 and 1 blocky, 2-9 in the base font's strokes, each with the line cut through
+  Militaire-Midline.ttf     Militaire Midline (was Militaire Standard): the stencil font, hand-cut figures: 0 and 1 blocky, 2-9 in the base font's strokes, each with the line cut through
   Militaire-Retro.ttf       the same font with every figure blocky like the 0 (straight sides, chamfered corners), each with the line cut through
-  Militaire-United.ttf      Militaire Standard with no stencil cut at all (letters and figures closed); same shapes, weight, size and spacing
-                            Both: 121 glyphs ( A-Z 0-9 . , - : ; / ' " ! ? ( ) [ ] < > | + = _ * # $ % & and space; { } @ ^ and ~ are icons (see below); beyond the keyboard (icons share one blocky style: octagon rings, flat ends, faceted curves, one stroke weight): x . o No. radiation, radiation inverted (private-use U+E000: type E000 then Alt+X in Word), biohazard (traced from a supplied reference sign) 4 arrows cross; lowercase maps to caps, there is no lowercase design; also: yen lira won, degree C and F, copyright registered trademark, circled i, no sign, skull, anchor, caduceus, bolt, plane, envelope, pencil, comet, check, X mark, pointing hands, circled star, pentagram, pinwheel star, fleur-de-lis, crosshair, crossed swords, double !, regulus crown, hammer and sickle; U+1D4E is a small tick for the flanked ! mark; variation selectors FE0E/FE0F draw nothing)
-  Militaire-Standard-Rough.ttf, Militaire-Retro-Rough.ttf, Militaire-United-Rough.ttf   the 3.2 fonts with the rough, uneven edges, kept
-                            as their own families (Militaire Standard Rough, Retro Rough, United Rough)
-  Militaire-specimen.png   the one preview picture: the specimen of Standard, Retro and United stacked (full set, real label lines on label colours, size ramp)
-  source/make_militaire_font.py   generator (MILITAIRE_VARIANT=standard|retro|united python3 make_militaire_font.py [out.ttf]; needs numpy, scipy, scikit-image, opencv, pillow, fonttools)
-  source/smooth_militaire.py   4.0 smoothing (python3 smooth_militaire.py rough.ttf out.ttf "Militaire Standard" 4.0)
+  Militaire.ttf             Militaire, the main font (was Militaire United): Militaire Midline with no stencil cut at all (letters and figures closed); same shapes, weight, size and spacing
+                            All three: 121 glyphs ( A-Z 0-9 . , - : ; / ' " ! ? ( ) [ ] < > | + = _ * # $ % & and space; { } @ ^ and ~ are icons (see below); beyond the keyboard (icons share one blocky style: octagon rings, flat ends, faceted curves, one stroke weight): x . o No. radiation, radiation inverted (private-use U+E000: type E000 then Alt+X in Word), biohazard (traced from a supplied reference sign) 4 arrows cross; lowercase maps to caps, there is no lowercase design; also: yen lira won, degree C and F, copyright registered trademark, circled i, no sign, skull, anchor, caduceus, bolt, plane, envelope, pencil, comet, check, X mark, pointing hands, circled star, pentagram, pinwheel star, fleur-de-lis, crosshair, crossed swords, double !, regulus crown, hammer and sickle; U+1D4E is a small tick for the flanked ! mark; variation selectors FE0E/FE0F draw nothing)
+  Militaire-specimen.png   the one preview picture: the specimens of Militaire, Militaire Midline and Militaire Retro stacked (full set, real label lines on label colours, size ramp)
+  source/make_militaire_font.py   generator (MILITAIRE_VARIANT=midline|retro|main python3 make_militaire_font.py [out.ttf]; needs numpy, scipy, scikit-image, opencv, pillow, fonttools)
+  source/smooth_militaire.py   4.0 smoothing (python3 smooth_militaire.py rough.ttf out.ttf "Militaire Midline" 4.0)
   source/align_lines.py   4.1 / Rough 3.3 line-up (python3 align_lines.py font.ttf [out.ttf] [version])
   source/fix_d.py   3.2 D fix, run on each generator build (python3 fix_d.py font.ttf)
   source/make_militaire_preview.py   the one preview picture (python3 make_militaire_preview.py BarlowCondensed-Bold.ttf)
@@ -74,7 +72,7 @@ History
 - Cuts go clean through: the middle cut runs the full width of the glyph on R (so the bowl is split from the bar and leg, like P) and on the symbols # & $ ! ? % ( ) [ ] | < > and the currency marks. Bars of H E B P A 8 stay whole.
 - Clean line on B K N (Chief, 2026-11-12): their halves are opened at the cut line like 0 3 8, so every letter and digit shows the same empty band at the same height; nothing bridges the line.
 - Larger (Chief, 2026-11-12): the em is now 1750 units (was 2048) with the cap still 1400, so caps are 0.80 em and the font sets about 17% larger at the same point size. Line metrics: ascent 1600, descent -400, no line gap. CorpGrid uses the same standard.
-- In use: the ADI flash grenade and tear gas label textures (Veridian Police) are set in Militaire Standard.
+- In use: the ADI flash grenade and tear gas label textures (Veridian Police) are set in Militaire Standard (named Militaire Midline since 4.2).
 - Digits like the letters (Chief, 2026-11-12, Standard): 1 2 4 5 7 are now opened at the cut line like 0 3 8 and B K N (they used to be sliced, which nicked the 4's crossbar and the curves of 2 and 5). Every digit has the same clean line; 6 and 9 keep their hook-and-bowl build.
 - 3.1 (Chief, 2026-11-23): sharper, cleaner outlines: the outline is traced finer and written as smooth TrueType curves (corners stay sharp
   points, straight runs stay straight), so curves no longer show facets when set large; every glyph stays within about 8 units of 3.0
@@ -95,3 +93,9 @@ History
   figure 0-9 in all six fonts sits exactly on the baseline (0) and reaches exactly the cap line (1400). The smoothing (4.0) had left
   letters up to 35 units short; the Rough fonts were off by 1-2. Each glyph is stretched in two halves around the middle of the cut
   (700) so the stencil cut stays level. source/align_lines.py.
+- 4.2 (Chief, 2026-12-18): renamed. Militaire United is now the main font, Militaire (Militaire.ttf), and Militaire Standard is now
+  Militaire Midline (Militaire-Midline.ttf) (Chief: "Militaire Uniform is now the standard Militaire", "what was the standard Militaire
+  becomes Militaire Recon", then "Militaire Midline": Recon and Militia are names of existing fonts). Militaire Retro keeps its name.
+  The three Rough fonts are retired (Chief: "rough militaires get retired"); they are in the repo's quarantine. Names only: the letters,
+  spacing and kerning are unchanged. Generator variants are now MILITAIRE_VARIANT=midline|retro|main. Preview remade with
+  make_militaire_preview.py (small print in Liberation Sans Narrow Bold, SIL OFL, because Barlow Condensed was not at hand).
