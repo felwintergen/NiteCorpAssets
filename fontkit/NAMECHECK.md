@@ -28,6 +28,7 @@ Checked before use (rule 5). A web search is not a legal clearance.
 - 2026-12-12: Chief confirmed the name: "our names are all good" (no further search asked for).
 - 2026-12-18: renamed (Chief): Militaire United -> Militaire, Militaire Standard -> Militaire Midline (Recon: paid font by Device; Militia: Canada Type trademark, both rejected). "Midline" is a typography term; a script/serif duo "Midline" and a blackletter "Midline" exist (personal-use demos, no trademark claim found), different styles. Rough fonts retired.
 - 2026-12-18: "Militaire United Plain" (another agent, 4.1) renamed "Militaire Plain" with the 4.2 renames. "Plain" is a common style word; no font named Militaire Plain found.
+- 2026-12-19: "Militaire Plain" named "Militaire Pro" (Chief: "pro"). "Pro" is a common style word, not a trademark; no font named Militaire Pro found (web search, 2026-12-19). Nearest: Militia Pro, a Canada Type stencil (Militia is their trademark; a different name, as checked for Militaire in 2026-11).
 
 ## Name check: NiteStone
 

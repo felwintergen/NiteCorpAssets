@@ -5,3 +5,6 @@ Licensed under the Creative Commons Attribution 4.0 International License (CC BY
 https://creativecommons.org/licenses/by/4.0/
 
 Attribution: NiteCorp, LLC
+
+Embedding: allowed. The font files are marked Installable (OS/2 fsType 0): they may be embedded in documents, apps, games and other
+software and shipped with them, under this license (Chief 2026-12-19: "all our font licenses should note if embedding is allowed").

@@ -74,14 +74,14 @@ Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp use
 | Font | Folder | Version | By | License | Styles |
 |---|---|---|---|---|---|
 | CorpGrid (CorpGrid, CorpGrid Grunt) | `CorpGrid` | 1.6 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Display; Grunt: Stencil |
-| Militaire (Militaire, Militaire Plain, Militaire Midline, Militaire Retro) | `Militaire` | 4.2 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Stencil; Militaire: Display |
+| Militaire (Militaire, Militaire Pro, Militaire Midline, Militaire Retro) | `Militaire` | 4.2 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Stencil; Militaire: Display |
 | NiteBlock | `NiteBlock` | 1.000 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Pixel, Blocky |
 | NiteLetter | `NiteLetter` | 5.400 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Serif |
 | NiteStone | `NiteStone` | 2.100 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Sans |
 | NiteType | `NiteType` | 1.200 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Serif |
 | NiteZen | `NiteZen` | 1.7 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Brush |
 | Valorious | `Valorious` | 1.306 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | - |
-| Vascaro | `Vascaro` | 1.000 / 1.500 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Script |
+| Vascaro | `Vascaro` | 1.500 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Script |
 
 `font.json` can hold `auto_kern` (2.6.1): `{"glyphs": "abc...", "strength": 100}` kerns every pair among those glyphs on every `build` (the same as `edit auto-kern`), so the kerning is part of the font and survives rebuilds. Valorious uses it for its lowercase (Chief 2026-12-18: "fix lowercase valorious kerning"). `kern_pairs` (2.6.2): `{"ij": -230}` sets single pairs by eye after `auto_kern` (Valorious i j and f g, Chief 2026-12-18).
 
@@ -94,3 +94,5 @@ Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp use
 2.7.1 (Chief 2026-12-19: "make it smoother"): `font.json` can hold `smooth`, a string of glyphs that `build` writes as true curves instead of short straight lines, so they show no flat facets at large sizes. Corners and long straight edges stay sharp.
 
 2.7.2 (Chief 2026-12-19: "smoother", "shaped better"): a glyph drawing can carry exact curves (`g.exact`: contours of `('move', p)`, `('line', p)`, `('curve', c1, c2, p)`). `build` writes those straight into the font as true curves, with no fill and trace, so the edge is as smooth as drawn. Valorious draws S, s and $ this way.
+
+2.7.3 (Chief 2026-12-19: "all our font licenses should note if embedding is allowed"): `check` fails a NiteCorp font (not third_party) whose folder LICENSE.txt has no "Embedding:" line. Every NiteCorp font license now says "Embedding: allowed" (all are fsType 0, Installable).
