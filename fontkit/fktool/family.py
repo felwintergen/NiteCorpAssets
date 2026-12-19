@@ -10,6 +10,7 @@ from PIL import ImageFont
 from fontTools.ttLib import TTFont
 from fontTools.pens.basePen import BasePen
 from reportlab.pdfgen import canvas as rlcanvas
+from . import design
 
 W, H = 792.0, 612.0                                   # the page being drawn (points): US Letter landscape for the PDF, square for the PNG
 LETTER, SQUARE = (792.0, 612.0), (720.0, 720.0)      # (2.6.0) the PNG is page 1 on a square page, 2400 x 2400 (Chief 2026-12-18)
@@ -144,9 +145,9 @@ CONF_CAPS, CONF_LOW = 'B8  D0  O0Q  S5  I1  Z2  6G9  A4  E3', 'Il1|  rn m  cl d 
 
 
 def _frame(c, T, page, pages, lab, foot_l, foot_r):
-    c.setFillColorRGB(*rgb(T['bg'])); c.rect(0, 0, W, H, stroke=0, fill=1)
+    design.background(c, T, W, H)                          # (2.9.0) solid, gradient, vignette or a texture
     pat = T.get('pattern')
-    if pat:                                                # a simple background design, low contrast (Chief 2026-12-18)
+    if pat and pat[0] in design.OLD_PATTERNS:                                                # a simple background design, low contrast (Chief 2026-12-18)
         kind, col = pat; c.setStrokeColorRGB(*rgb(col)); c.saveState()
         if kind == 'hatch':                                # Militaire: diagonal stencil-tape lines
             c.setLineWidth(5)
@@ -173,6 +174,7 @@ def _frame(c, T, page, pages, lab, foot_l, foot_r):
                 for xx in range(-2 * r + (r if row % 2 else 0), int(W) + 2 * r, 2 * r):
                     for rr in (r, r * 0.68, r * 0.36): c.arc(xx - rr, yy - rr, xx + rr, yy + rr, 0, 180)
         c.restoreState()
+    design.pattern(c, T, W, H); design.accent_under(c, T, W, H)   # (2.9.0) the new patterns and the band / slash accents
     if T.get('grid'):
         c.setStrokeColorRGB(*rgb(T['grid'])); c.setLineWidth(0.4)
         for gx in range(0, int(W), 24): c.line(gx, 0, gx, H)
@@ -184,6 +186,8 @@ def _frame(c, T, page, pages, lab, foot_l, foot_r):
         c.setStrokeColorRGB(*rgb(T['accent'])); c.setLineWidth(1.5)
         for x, y, dx, dy in ((20, 20, 1, 1), (W - 20, 20, -1, 1), (20, H - 20, 1, -1), (W - 20, H - 20, -1, -1)):
             c.line(x, y, x + 26 * dx, y); c.line(x, y, x, y + 26 * dy)
+    design.border(c, T, W, H)                              # (2.9.0) the new borders
+    if T.get('accent_kind') == 'ribbon': design.accent_over(c, T, W, H, lab, {}, text)
     c.setStrokeColorRGB(*rgb(T['rule'])); c.setLineWidth(0.6 if T['frame'] != 'rules' else 1.2); c.line(40, 52, W - 40, 52)
     text(c, lab, foot_l, 40, 36, 8.5, rgb(T['accent'] if T['frame'] != 'none' else T['ink']), 1.2)
     text(c, lab, foot_r + ('   \u2022   %d / %d' % (page, pages) if pages > 1 else ''), W - 40, 36, 7.5, rgb(T['dim']), 0.5, 'right', maxw=W / 2 - 40)
@@ -286,9 +290,10 @@ def overview(c, faces, meta, lab, pages, T, grid=False):
     acc, ink, dim = rgb(T['accent']), rgb(T['ink']), rgb(T['dim'])
     text(c, lab, 'FONT FAMILY', 40, H - 52, 9, acc, 2.2)
     info = '%s   \u2022   %d STYLE%s' % (('VERSION ' + meta['version']) if meta['version'] else '', n, '' if n == 1 else 'S')
-    text(c, lab, info.strip(' \u2022'), W - 40, H - 52, 9, dim, 1.2, 'right')
-    if T.get('align') == 'center': text(c, head, fam.upper() if not head.has_lower else fam, W / 2, H - 128, 64, rgb(T['title']), 6, 'center', maxw=W - 80)
-    else: text(c, head, fam, 40, H - 128, 64, rgb(T['title']), 0, maxw=W - 80)
+    text(c, lab, info.strip(' \u2022'), W - 40 - (design.stamp_room(T) if T.get('accent_kind') == 'ribbon' else 0), H - 52, 9, dim, 1.2, 'right')
+    room = design.stamp_room(T)
+    if T.get('align') == 'center': text(c, head, fam.upper() if not head.has_lower else fam, (W - room) / 2, H - 128, 64, rgb(T['title']), 6, 'center', maxw=W - 80 - room)
+    else: text(c, head, fam, 40, H - 128, 64, rgb(T['title']), 0, maxw=W - 80 - room)
     if T.get('maker_under'): text(c, head, meta['maker'], 42, H - 148, 11, acc, 1, maxw=W / 2)
     c.setStrokeColorRGB(*rgb(T['rule'])); c.setLineWidth(1.2 if T['frame'] == 'rules' else 0.6); c.line(40, H - 162, W - 40, H - 162)
     top, bot = H - 176, 66
@@ -329,6 +334,7 @@ def overview(c, faces, meta, lab, pages, T, grid=False):
         if g:
             lbl = 'MORE GLYPHS  \u2022  %s  \u2022  %d NOT SHOWN ABOVE' % ((head.full[:-8] if head.full.endswith(' Regular') else head.full).upper(), len(g))
             glyph_grid(c, head, T, g, 40, pending[0], W - 80, pending[1], lbl, lab)
+    if T.get('accent_kind') == 'stamp': design.accent_over(c, T, W, H, lab, meta, text)
 
 
 def style_pages(c, f, meta, lab, page, pages, T):
@@ -380,7 +386,12 @@ def order(faces):
 
 def make(ttfs, out_dir, meta):
     """ttfs: the family's .ttf files, main style first. meta: family, version, maker, license, description."""
-    faces = order([Face(p) for p in ttfs]); T = dict(dict(NAVYGOLD, align='left'), **THEMES.get(meta['family'], {})) if meta.get('theme', True) else NAVYGOLD
+    faces = order([Face(p) for p in ttfs]); T = dict(dict(NAVYGOLD, align='left'), **THEMES.get(meta['family'], {})) if meta.get('theme', True) else dict(NAVYGOLD)
+    d = meta.get('design') or {}                           # (2.9.0) a design: only the parts asked for change the family's theme
+    if d.get('bg'): T['bg_kind'] = design.check('bg', d['bg'])
+    if d.get('pattern'): T['pattern'] = None if design.check('pattern', d['pattern']) == 'none' else (d['pattern'], None if d['pattern'] not in design.OLD_PATTERNS else design.toward(T['bg'], 0.06))
+    if d.get('border'): T['frame'] = design.check('border', d['border'])
+    if d.get('accent'): T['accent_kind'] = design.check('accent', d['accent'])
     lab = faces[0] if T.get('labels') == 'own' else Face(LABEL if os.path.exists(LABEL) else ttfs[0])
     base = ''.join(ch for ch in meta['family'] if ch.isalnum() or ch in '-_')
     pdf = os.path.join(out_dir, base + '-family-specimen.pdf'); png = os.path.join(out_dir, base + '-family-specimen.png')
@@ -398,5 +409,7 @@ def make(ttfs, out_dir, meta):
         subprocess.run(['pdftoppm', '-png', '-scale-to-x', '2400', '-scale-to-y', '2400', sq, os.path.join(t, 'p')], check=True)
         os.replace(glob.glob(os.path.join(t, 'p*.png'))[0], png)
     set_page(LETTER)
-    print('family specimen ->', pdf); print('family specimen ->', png)
+    from . import shrink
+    small = shrink.reduce(png)                             # (2.9.0) the reduced copy for the zip, made from the full version
+    print('family specimen ->', pdf); print('family specimen ->', png); print('family specimen (zip copy) ->', small)
     return pdf, png

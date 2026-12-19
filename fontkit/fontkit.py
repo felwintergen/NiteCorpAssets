@@ -18,9 +18,11 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
                                      dismiss a flag the checks keep raising: "spacing ij" for a spacing pair, or any text of a
                                      check finding ("rule 13 ...", "tilted lines"); it is listed as dismissed, not counted. Kept in
                                      the font's font.json "dismissed" with the reason and date. `undismiss <font> "<flag>"` brings it back
-  family <font | file.ttf ..> [--out DIR] [--maker TEXT] [--license TEXT]
+  family <font | file.ttf ..> [--out DIR] [--maker TEXT] [--license TEXT] [--bg B] [--pattern P] [--border R] [--accent A] [--save-design]
                                      the family specimen to share: <Family>-family-specimen.pdf (every style on page 1, then each
-                                     style's pages: every glyph, sizes) and a 2400 x 2400 .png (every style and every glyph of the main style); all drawn from the .ttf
+                                     style's pages: every glyph, sizes) and a 2400 x 2400 .png (every style and every glyph of the main style); all drawn from the .ttf.
+                                     (2.9.0) also writes the reduced copy for the zip, <Family>-family-specimen-min.png (half size, from the full one)
+  designs                            the specimen designs: backgrounds, textures, patterns, borders, accents
   info <file.ttf>                    names, license, sizes, embedding, characters
   name-check <font> <Name> --searched "what was searched" --result "what turned up"
                                      check a name against our fonts and the banned list, and record the web search
@@ -72,7 +74,7 @@ def need(path):
     if not os.path.isfile(path): raise SystemExit('no such file: %s' % path)
 
 # how many words each command needs, for a plain message instead of a crash
-NEEDS = {'check': 1, 'std-check': 1, 'proof': 1, 'specimen': 1, 'family': 1, 'dismiss': 2, 'undismiss': 2, 'info': 1, 'new': 1, 'build': 1, 'pack': 1, 'license-ok': 1, 'edit': 2, '--seal-rules': 1}
+NEEDS = {'designs': 0, 'check': 1, 'std-check': 1, 'proof': 1, 'specimen': 1, 'family': 1, 'dismiss': 2, 'undismiss': 2, 'info': 1, 'new': 1, 'build': 1, 'pack': 1, 'license-ok': 1, 'edit': 2, '--seal-rules': 1}
 EDIT_NEEDS = {'rename': 1, 'version': 1, 'respace': 1, 'line-up': 1, 'auto-kern': 1, 'transform': 1, 'set-kern': 2, 'add-set': 1}
 
 def main(a):
@@ -163,7 +165,8 @@ def main(a):
     elif cmd == 'family':
         from fktool import family
         opt = lambda k: a[a.index(k) + 1] if k in a else None
-        files = [x for i, x in enumerate(a) if not x.startswith('--') and (i == 0 or a[i - 1] not in ('--out', '--maker', '--license'))]
+        files = [x for i, x in enumerate(a) if not x.startswith('--') and (i == 0 or a[i - 1] not in ('--out', '--maker', '--license', '--bg', '--pattern', '--border', '--accent'))]
+        cfg = None
         lic, maker = policy.NITE_LINE, 'PRODUCT OF NITECORP, LLC'
         if files[0].lower().endswith('.ttf'):                 # bare files: names and license come from the first file
             for f in files: need(f)
@@ -176,14 +179,28 @@ def main(a):
                 maker = 'MODIFIED BY NITECORP, LLC' if 'NiteCorp' in cp and not cp.startswith('Copyright (c) 2026 NiteCorp') else maker
             out = os.path.dirname(os.path.abspath(files[0]))
         else:
-            c = common.config(files[0]); fl = c.get('files') or sorted(os.path.basename(p) for p in glob.glob(os.path.join(c['dir'], '*.ttf')))
+            c = common.config(files[0]); cfg = c; fl = c.get('files') or sorted(os.path.basename(p) for p in glob.glob(os.path.join(c['dir'], '*.ttf')))
             files = [os.path.join(c['dir'], f) for f in fl]
             for f in files: need(f)
             meta = {'family': c['family'], 'version': str(c.get('version', '')), 'description': c.get('description', '')}
             if c.get('third_party'): lic, maker = c.get('license_name', c['license']), 'FONT BY ' + c.get('author', '').upper()
             out = c['dir']
         meta['maker'], meta['license'] = (opt('--maker') or maker).upper(), opt('--license') or lic
+        dsg = dict((cfg or {}).get('specimen') or {})        # (2.9.0) the font's saved design, then any asked for now
+        for k in ('bg', 'pattern', 'border', 'accent'):
+            if opt('--' + k): dsg[k] = opt('--' + k)
+        meta['design'] = dsg
+        if '--save-design' in a and cfg:                     # keep this design in font.json for every rebuild
+            p = os.path.join(cfg['dir'], 'font.json'); j = json.load(open(p)); j['specimen'] = dsg; json.dump(j, open(p, 'w'), indent=2)
+            print('design saved in font.json "specimen":', dsg)
         out = opt('--out') or out; os.makedirs(out, exist_ok=True); family.make(files, out, meta)
+    elif cmd == 'designs':
+        from fktool import design
+        print('specimen designs (2.9.0): `family <font> --bg B --pattern P --border R --accent A [--save-design]`')
+        print('  bg      ', ', '.join(design.BGS)); print('  pattern ', ', '.join(design.PATTERNS))
+        print('  border  ', ', '.join(design.BORDERS)); print('  accent  ', ', '.join(design.ACCENTS))
+        print('  each family keeps its own colours; only the parts named change. --save-design keeps them in font.json "specimen".')
+        print('  every family specimen is written in full (2400 x 2400 .png, .pdf) and as a reduced copy for the zip (-min.png, half size).')
     elif cmd == 'info':
         from fktool import show
         p = resolve(a[0])[0]; need(p); show.info(p)
