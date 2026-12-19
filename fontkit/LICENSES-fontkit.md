@@ -53,7 +53,6 @@ Each font folder in `fonts/` holds its own `LICENSE.txt`.
 | NiteZen | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | NiteZen font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
 | Valorious | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Valorious font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
 | Veridian | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Veridian font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
-| Veridian Vigilant | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Veridian Vigilant font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
 | Vascaro | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Vascaro font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
 
 CC0 and public-domain fonts need no credit, but the fontkit credits every font it uses.

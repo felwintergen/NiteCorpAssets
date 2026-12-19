@@ -20,5 +20,4 @@ Only NiteLicense fonts are here. Fonts built on another open font (Veridian Prem
 | NiteZen | 1.8 | NiteZen.ttf |
 | Valorious | 1.400 | Valorious.ttf |
 | Vascaro | 1.600 | Vascaro-Pure.ttf, Vascaro-Rough.ttf, Vascaro-Smooth.ttf, Vascaro-Standard.ttf |
-| Veridian | 1.100 | Veridian-Bold.ttf, Veridian-Regular.ttf |
-| VeridianVigilant | 1.100 | VeridianVigilant-Bold.ttf, VeridianVigilant-Regular.ttf |
+| Veridian | 1.200 | Veridian-Regular.ttf, Veridian-Bold.ttf, Veridian-Vigilant.ttf, Veridian-VigilantBold.ttf (Vigilant is a style of Veridian: Chief 2026-12-19: "Veridian is the font family, Veridian Vigilant is a style of it") |

@@ -15,7 +15,7 @@ This info is subject to change and may change in the future.
 
 ## Contents
 
-- [fonts](fonts/): the NiteFonts, NiteCorp, LLC's own fonts (11 families, latest versions), NiteLicense fonts only (Chief 2026-12-19: "add fonts folder to assets repo with OUR NITELICENSE fonts only"). List in `fonts/README.md`.
+- [fonts](fonts/): the NiteFonts, NiteCorp, LLC's own fonts (10 families, latest versions), NiteLicense fonts only (Chief 2026-12-19: "add fonts folder to assets repo with OUR NITELICENSE fonts only"). List in `fonts/README.md`.
 - [fontkit](fontkit/): NiteCorp Fontkit, an app and command-line kit to create, edit and work with fonts. NiteLicense 1.3, NiteCorp, LLC. Open `fontkit/NiteCorp-Fontkit.html` in a browser. First font: Valorious.
 
 ## Links

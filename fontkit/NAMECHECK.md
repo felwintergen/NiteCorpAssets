@@ -72,3 +72,4 @@ Checked before use (rule 5). A web search is not a legal clearance.
 Checked before use (rule 5). A web search is not a legal clearance.
 
 - 2026-12-19: "Veridian Vigilant": kit check: clear; web search (fonts and trademarks): web: "Veridian" font typeface; "Vigilant" font typeface trademark (2026-12-19); result: no font named Veridian Vigilant found; VIGILANT is a US word mark (reg. 4775135, classes 009/042, Vigilant IP Holdings LLC, cybersecurity), not a font mark; reported to Chief 2026-12-19; chosen by Chief: yes
+- 2026-12-19: "Veridian Vigilant" is now the Vigilant style of Veridian (Chief: "Veridian is the font family, Veridian Vigilant is a style of it"); the name check above still covers the full name.

@@ -22,6 +22,7 @@ def set_page(size):
 NAVY, DEEP, GOLD, PALE, DIM = (0.043, 0.086, 0.157), (0.067, 0.122, 0.208), (0.831, 0.686, 0.216), (0.886, 0.839, 0.706), (0.55, 0.56, 0.60)
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LABEL = os.path.join(HERE, 'fonts', 'NiteType', 'NiteType-Regular.ttf')
+MADE_WITH = 'Made with NiteCorp fontkit.'
 PANGRAM = 'The quick brown fox jumps over the lazy dog'
 PANGRAM_CAPS = 'THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG'
 PUNCT = '.,:;!?\'"\u2018\u2019\u201c\u201d()[]{}<>-\u2013\u2014/\\|+=_*#%$&@^`~\u00a9\u00ae\u2122'
@@ -137,6 +138,9 @@ THEMES = {
     'Vascaro': dict(bg=(255, 255, 255), ink=(0, 0, 0), title=(0, 0, 0), dim=(110, 110, 110), rule=(204, 203, 201), panel=(233, 233, 233),
                     accent=(139, 127, 100), frame='none', sample="Vascaro's Pizzeria  Fresh Slices  Main St  Open 24/7"),
 }
+# Veridian (2.9.1): the navy-and-gold look on a dark gray page (Chief 2026-12-19: "for veridian: i want canvas halftone ticket stamp
+# specimen, dark gray background"; the design itself is in fonts/Veridian/font.json "specimen")
+THEMES['Veridian'] = dict(NAVYGOLD, align='left', bg=(38, 40, 44), panel=(56, 59, 65))
 for _n in ('Veridian Premium', 'Veridian Modified', 'Kirovna Serif'):
     THEMES[_n] = dict(bg=(236, 232, 222), ink=(20, 20, 20), title=(20, 20, 20), dim=(90, 90, 90), rule=(160, 158, 151), panel=(214, 210, 200),
                       accent=(64, 63, 62), frame='rules', labels='own')
@@ -190,7 +194,8 @@ def _frame(c, T, page, pages, lab, foot_l, foot_r):
     if T.get('accent_kind') == 'ribbon': design.accent_over(c, T, W, H, lab, {}, text)
     c.setStrokeColorRGB(*rgb(T['rule'])); c.setLineWidth(0.6 if T['frame'] != 'rules' else 1.2); c.line(40, 52, W - 40, 52)
     text(c, lab, foot_l, 40, 36, 8.5, rgb(T['accent'] if T['frame'] != 'none' else T['ink']), 1.2)
-    text(c, lab, foot_r + ('   \u2022   %d / %d' % (page, pages) if pages > 1 else ''), W - 40, 36, 7.5, rgb(T['dim']), 0.5, 'right', maxw=W / 2 - 40)
+    text(c, lab, foot_r + ('   \u2022   %d / %d' % (page, pages) if pages > 1 else ''), W - 40, 36, 7.5, rgb(T['dim']), 0.5, 'right', maxw=W / 2 - 110)
+    text(c, lab, MADE_WITH, W / 2, 36, 6, rgb(T['dim']), 0.3, 'center')   # (2.9.1) Chief 2026-12-19: "fontkit will put a small "Made with NiteCorp fontkit." text at bottom"
 
 
 def _confusables(c, T, faces, lab, y_top):
@@ -379,7 +384,7 @@ def order(faces):
     fam = os.path.commonprefix([f.full for f in faces]).strip()
     def key(f):
         words = f.full[len(fam):].split(); w = f.tt['OS/2'].usWeightClass
-        variant = any(x in ('True', 'Rough', 'Grunge') for x in words)
+        variant = any(x in ('True', 'Rough', 'Grunge', 'Vigilant') for x in words)   # Vigilant: Veridian's serif styles, after Regular and Bold
         return (variant, 0 if w == 400 else (1 if w > 400 else 2), w if w > 400 else -w)
     return sorted(faces, key=key)
 

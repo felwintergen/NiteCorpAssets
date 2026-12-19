@@ -81,8 +81,7 @@ Every NiteCorp font (NiteLicense 1.3) and every CC0 or public-domain font NiteCo
 | NiteType | `NiteType` | 1.300 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Serif |
 | NiteZen | `NiteZen` | 1.8 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Brush |
 | Valorious | `Valorious` | 1.400 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
-| Veridian (Regular, Bold) | `Veridian` | 1.100 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
-| Veridian Vigilant (Regular, Bold) | `VeridianVigilant` | 1.100 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
+| Veridian (Regular, Bold, Vigilant, Vigilant Bold) | `Veridian` | 1.200 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
 | Vascaro | `Vascaro` | 1.600 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Script |
 
 `font.json` can hold `auto_kern` (2.6.1): `{"glyphs": "abc...", "strength": 100}` kerns every pair among those glyphs on every `build` (the same as `edit auto-kern`), so the kerning is part of the font and survives rebuilds. Valorious uses it for its lowercase (Chief 2026-12-18: "fix lowercase valorious kerning"). `kern_pairs` (2.6.2): `{"ij": -230}` sets single pairs by eye after `auto_kern` (Valorious i j and f g, Chief 2026-12-18).
@@ -109,3 +108,6 @@ Veridian and Veridian Vigilant 1.100 (2026-12-19): { and } added (Chief 2026-12-
 - Backgrounds: solid, gradient, vignette, and the textures paper, concrete, canvas, brushed, carbon, grain (drawn in a few tones of the page colour). Patterns: hatch, topo, lattice, waves, dots, grid, hex, chevron, stripes, crosshatch, circuit, halftone, blueprint. Borders: double, corners, rules, ornate, dashed, ticket, thick, brackets, film, inset. Accents: band, slash, stamp (a NITEFONTS seal with the version), ribbon (fktool/design.py).
 - Every family specimen is now written in full (2400 x 2400 .png and the .pdf) and as the reduced copy for the zip, <Family>-family-specimen-min.png, at the same time: half the width and height, made from the full version by exact 2 x 2 area averaging and stored without any further loss (fktool/shrink.py).
 - `pack` puts only the latest specimen in the zip, as its reduced copy (Chief 2026-12-19: "zips only get the latest updated specimen").
+Veridian 1.200 (2026-12-19): Veridian Vigilant is now the Vigilant and Vigilant Bold styles of Veridian (Chief 2026-12-19: "Veridian is the font family, Veridian Vigilant is a style of it"); the kit's VeridianVigilant folder is in quarantine/. Its specimen design: canvas, halftone, ticket, stamp on a dark gray page (font.json "specimen"; Chief: "for veridian: i want canvas halftone ticket stamp specimen, dark gray background").
+
+2.9.1 (2026-12-19): every specimen carries a small "Made with NiteCorp fontkit." line at the bottom (Chief 2026-12-19: "fontkit will put a small \"Made with NiteCorp fontkit.\" text at bottom"); Vigilant styles sort after Regular and Bold.
