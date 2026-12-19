@@ -140,7 +140,7 @@ THEMES = {
 }
 # Veridian (2.9.1): the navy-and-gold look on a dark gray page (Chief 2026-12-19: "for veridian: i want canvas halftone ticket stamp
 # specimen, dark gray background"; the design itself is in fonts/Veridian/font.json "specimen")
-THEMES['Veridian'] = dict(NAVYGOLD, align='left', bg=(24, 25, 28), panel=(40, 42, 47))   # darker gray (Chief 2026-12-19: "darker gray")
+THEMES['Veridian'] = dict(NAVYGOLD, align='left', bg=(24, 25, 28), panel=(40, 42, 47), caps_beside=True)   # darker gray (Chief 2026-12-19: "darker gray")
 for _n in ('Veridian Premium', 'Veridian Modified', 'Kirovna Serif'):
     THEMES[_n] = dict(bg=(236, 232, 222), ink=(20, 20, 20), title=(20, 20, 20), dim=(90, 90, 90), rule=(160, 158, 151), panel=(214, 210, 200),
                       accent=(64, 63, 62), frame='rules', labels='own')
@@ -325,7 +325,16 @@ def overview(c, faces, meta, lab, pages, T, grid=False):
         if row > 140: big = min(row * 0.24, 60)
         if 140 < row <= 220: extra = [caps, (low + '  ' if low else '') + figs]
         yb = y0 - 13 - big * f.cap / f.upm * 1.18 - 4
-        text(c, f, _sample(f, T), 40, yb, big, ink, 0, maxw=W - 80)
+        if T.get('caps_beside') and f.has_lower:          # (2.9.2) the sentence in lowercase and in capitals side by side, a divider
+            half = (W - 80 - 24) / 2                       # between (Chief 2026-12-19: "veridian specimen: have capitalized sentences
+            low = _sample(f, T); caps = f.has_chars(low.upper())   # next to the lowercase ones, separated by divider")
+            sz = big                                        # one size for both halves, the largest that fits each
+            while (f.width(low, sz) > half or f.width(caps, sz) > half) and sz > 4: sz *= 0.97
+            text(c, f, low, 40, yb, sz, ink, 0); text(c, f, caps, 40 + half + 24, yb, sz, ink, 0)
+            c.setStrokeColorRGB(*rgb(T['rule'])); c.setLineWidth(0.8)
+            mx = 40 + half + 12; c.line(mx, yb - sz * 0.25, mx, yb + sz * f.cap / f.upm * 1.1)
+        else:
+            text(c, f, _sample(f, T), 40, yb, big, ink, 0, maxw=W - 80)
         if row > 140:
             room = yb - (y0 - row + 14); step = room / len(extra); sz = min(step * 0.62 * f.upm / max(f.cap, 1), 40)
             for k, l in enumerate(extra): text(c, f, l, 40, yb - step * (k + 1) + step * 0.2, sz, dim, 1, maxw=W - 80)
