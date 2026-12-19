@@ -1,7 +1,7 @@
 # NiteCorpAssets
 A collection of tools and assets created by **NiteCorp, LLC**.
 
-Items in this repo are created by **NiteCorp, LLC**. Copyright 2027, all rights reserved.
+Items in this repo are created by **NiteCorp, LLC**. Copyright 2026, all rights reserved.
 
 License: NiteLicense 1.3 for everything NiteCorp, LLC made here (`LICENSE.txt`; Chief 2026-12-19: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3"). Third-party fonts keep their own licenses. Everything is free of charge. No payment is expected for usage or download of any assets in this repository.
 
