@@ -233,7 +233,7 @@ def ess4(W, H, tl, ty, tk, xr, dn, back, ry=0.27, a1=196):
     P = P + [(W / 2, H / 2, tk)] + [(W - x, H - y, w) for x, y, w in reversed(P)]
     stroke(g, P, 300); return g
 
-def _cub(a, b, c, d, n=28):
+def _cub(a, b, c, d, n=90):
     return [((1-t)**3*a[0]+3*(1-t)**2*t*b[0]+3*(1-t)*t*t*c[0]+t**3*d[0], (1-t)**3*a[1]+3*(1-t)**2*t*b[1]+3*(1-t)*t*t*c[1]+t**3*d[1])
             for t in [i / n for i in range(1, n + 1)]]
 
@@ -243,13 +243,13 @@ def ess6(W, H, tl, ty, hs, tip):
     k = H / 700.0; q = W / 520.0; xc = W * .905; cx = W / 2; my = H / 2
     o0 = (xc, H - 50 * k)                         # top end, outer corner
     side = [o0]
-    side += _cub(o0, (xc - 40 * q, H - 14 * k), (cx + 90 * q, H), (cx - 6 * q, H))                       # over the top
-    side += _cub(side[-1], (cx - 150 * q, H), (2, H - 64 * k), (2, H - 175 * k))                  # down the left
+    t0 = (cx - 6 * q, H); side += _cub(o0, (xc - 36 * q, H - 18 * k), (cx + 0.55 * (xc - cx), H), t0)                       # over the top
+    l0 = (2, H - 175 * k); side += _cub(t0, (t0[0] - 0.56 * (t0[0] - 2), H), (2, l0[1] + 0.56 * (H - l0[1])), l0)                  # down the left
     lo = (cx, my - hs)                                                                          # spine, lower edge at the middle
-    side += _cub(side[-1], (2, H - 280 * k), (cx - 150 * q, my + 42 * k - hs), lo)               # into the spine
+    side += _cub(l0, (2, H - 285 * k), (cx - 150 * q, my + 42 * k - hs), lo)               # into the spine
     side += _cub(lo, (cx + 120 * q, my - hs - 33.6 * k),     # same heading out of the middle as in: no corner
                   (W - tl, my - hs - 40 * k), (W - tl, 175 * k))   # into the bottom bowl's inside
-    side += _cub(side[-1], (W - tl, 95 * k), (cx + 80 * q, ty), (cx - 4, ty))                    # inside of the bottom
+    b0 = side[-1]; side += _cub(b0, (W - tl, b0[1] - 0.56 * (b0[1] - ty)), (cx - 4 + 0.56 * (W - tl - cx + 4), ty), (cx - 4, ty))                    # inside of the bottom
     jx = W - (xc - 64 * q)
     side += _cub(side[-1], (cx - 70 * q, ty), (jx + 30 * q, ty + 6), (jx, ty + 18))                  # to the bottom beak's join
     # top end: from the beak's join on the inside down to the beak tip, then up the upright cut

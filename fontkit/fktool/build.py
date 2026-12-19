@@ -41,6 +41,27 @@ def straighten(p, min_len=40, max_dev=1.5):
             elif abs(math.degrees(math.atan2(abs(dy), abs(dx)))) <= max_dev: m = (a[1] + b[1]) / 2; a[1] = b[1] = m
     return [tuple(q) for q in p]
 
+def _smooth(pen, r, corner=32, long=34):
+    """(2.7.1) font.json "smooth": glyphs whose traced edge is written as true curves, not short straight lines (Chief
+    2026-12-19: "make it smoother"): each soft point becomes a curve control point, so the edge bends evenly through it;
+    corners (a turn of more than `corner` degrees) and the ends of long straight edges stay sharp"""
+    import math
+    n = len(r)
+    def turn(i):
+        a, b, d = r[i - 1], r[i], r[(i + 1) % n]
+        t = math.degrees(math.atan2(d[1] - b[1], d[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0]))
+        return abs((t + 180) % 360 - 180)
+    def seg(i, j): return math.hypot(r[j][0] - r[i][0], r[j][1] - r[i][1])
+    hard = [turn(i) > corner or seg(i - 1, i) > long or seg(i, (i + 1) % n) > long for i in range(n)]
+    if not any(hard): hard[0] = True
+    s0 = hard.index(True); order = [(s0 + k) % n for k in range(n)] + [s0]
+    pen.moveTo(r[s0]); offs = []
+    for i in order[1:]:
+        if hard[i]:
+            pen.qCurveTo(*offs, r[i]) if offs else pen.lineTo(r[i]); offs = []
+        else: offs.append(r[i])
+    pen.closePath()
+
 def orient(cs):
     """outer contours clockwise, holes counter-clockwise"""
     def inside(p, poly):
@@ -92,6 +113,7 @@ def build(name, only=None):
                 if not r or r[-1] != p: r.append(p)
             if len(r) > 1 and r[0] == r[-1]: r.pop()
             if len(r) < 3: continue
+            if ch in c.get('smooth', ''): _smooth(pen, r); continue
             pen.moveTo(r[0]); [pen.lineTo(p) for p in r[1:]]; pen.closePath()
         pens[gname(ch)] = pen.glyph(); metrics[gname(ch)] = (round(xmax - xmin + lsb + SB + c['rsb_extra'].get(ch, 0)), lsb)
     pen = TTGlyphPen(None)
