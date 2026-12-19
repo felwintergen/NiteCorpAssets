@@ -70,7 +70,7 @@ Every NiteCorp font (NiteLicense 1.3) and every CC0 or public-domain font NiteCo
 | Velvenda Cooler | `VelvendaCooler` | 3.201 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Display |
 | Zerove | `Zerove` | 0.60 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Display |
 
-## NiteCorp, LLC Fonts
+## NiteFonts (NiteCorp, LLC's own fonts; Chief 2026-12-19: "our fonts now referred to as NiteFonts")
 | Font | Folder | Version | By | License | Styles |
 |---|---|---|---|---|---|
 | CorpGrid (CorpGrid, CorpGrid Grunt) | `CorpGrid` | 1.7 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Display; Grunt: Stencil |
@@ -95,6 +95,6 @@ Every NiteCorp font (NiteLicense 1.3) and every CC0 or public-domain font NiteCo
 
 2.7.2 (Chief 2026-12-19: "smoother", "shaped better"): a glyph drawing can carry exact curves (`g.exact`: contours of `('move', p)`, `('line', p)`, `('curve', c1, c2, p)`). `build` writes those straight into the font as true curves, with no fill and trace, so the edge is as smooth as drawn. Valorious draws S, s and $ this way.
 
-2.7.3 (Chief 2026-12-19: "all our font licenses should note if embedding is allowed"): `check` fails a NiteCorp font (not third_party) whose folder LICENSE.txt has no "Embedding:" line. Every NiteCorp font license now says "Embedding: allowed" (all are fsType 0, Installable).
+2.7.3 (Chief 2026-12-19: "all our font licenses should note if embedding is allowed"): `check` fails a NiteFont (not third_party) whose folder LICENSE.txt has no "Embedding:" line. Every NiteCorp font license now says "Embedding: allowed" (all are fsType 0, Installable).
 
-2.8.0 (Chief 2026-12-19: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3"): the kit and every NiteCorp font move from CC BY 4.0 to NiteLicense 1.3 (`LICENSE.txt`, also at https://github.com/felwintergen/NiteCorpAssets/blob/main/LICENSE.txt). Locked rules 1 and 4 changed (and 29: NiteLicense's "all rights reserved" notice is ours, not a kept-out license), opened with the key from Chief's PC and sealed again. `build` writes NiteLicense names (copyright notice, trademark, license text and link); `check` rule 4 wants them in our fonts; `edit nitelicense <file> --version V` sets them on a font made outside the kit. Each family went up one first decimal (Chief: "bump to next first decimal"): CorpGrid 1.7, Militaire 4.3, NiteBlock 1.100, NiteLetter 5.500, NiteStone 2.200, NiteType 1.300, NiteZen 1.8, Valorious 1.400, Vascaro 1.600; glyphs unchanged. Copies released before 2026-12-19 keep CC BY 4.0. Third-party fonts keep their own licenses.
+2.8.0 (Chief 2026-12-19: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3"): the kit and every NiteFont move from CC BY 4.0 to NiteLicense 1.3 (`LICENSE.txt`, also at https://github.com/felwintergen/NiteCorpAssets/blob/main/LICENSE.txt). Locked rules 1 and 4 changed (and 29: NiteLicense's "all rights reserved" notice is ours, not a kept-out license), opened with the key from Chief's PC and sealed again. `build` writes NiteLicense names (copyright notice, trademark, license text and link); `check` rule 4 wants them in our fonts; `edit nitelicense <file> --version V` sets them on a font made outside the kit. Each family went up one first decimal (Chief: "bump to next first decimal"): CorpGrid 1.7, Militaire 4.3, NiteBlock 1.100, NiteLetter 5.500, NiteStone 2.200, NiteType 1.300, NiteZen 1.8, Valorious 1.400, Vascaro 1.600; glyphs unchanged. Copies released before 2026-12-19 keep CC BY 4.0. Third-party fonts keep their own licenses.

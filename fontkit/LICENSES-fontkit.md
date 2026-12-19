@@ -41,7 +41,7 @@ Each font folder in `fonts/` holds its own `LICENSE.txt`.
 | Velvenda Cooler | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Velvenda Cooler font by Ray Larabie (CC0 1.0) |
 | Zerove | GGBotNet | CC0 1.0 Universal (public domain dedication) | Zerove font by GGBotNet (CC0 1.0) |
 
-## NiteCorp, LLC Fonts
+## NiteFonts (NiteCorp, LLC's own fonts; Chief 2026-12-19: "our fonts now referred to as NiteFonts")
 | Font | By | License | Credit line |
 |---|---|---|---|
 | CorpGrid, CorpGrid Grunt | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | CorpGrid font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
