@@ -4,15 +4,16 @@ from fontTools.ttLib import TTFont
 from . import policy as hardrules
 
 def _open(path, source_license=None):
-    """open a font for editing only if its license keeps the kit CC BY (rule 1)"""
+    """open a font for editing only if its license fits the kit (rule 1): NiteCorp's own (NiteLicense 1.3), CC0, public domain or CC BY"""
     f = TTFont(path); nm = {n.nameID: str(n) for n in f['name'].names}
     text = ' '.join(nm.get(i, '') for i in (0, 13, 14)).lower() + ' ' + (source_license or '').lower()
     if f['OS/2'].fsType != 0: raise SystemExit('refused (rule 2): this font restricts embedding')
     for b in hardrules.BANNED_LICENSES:
+        if b == 'All rights reserved' and 'nitecorp' in text and 'nitelicense' in text: continue   # NiteLicense's own notice (2.8.0)
         if b.lower() in text: raise SystemExit('refused (rule 29): this font is under "%s"; the kit never edits it' % b)
-    ours = 'nitecorp' in text and 'cc by 4.0' in text
-    ok = ours or any(k in text for k in ('cc0', 'public domain', 'creativecommons.org/publicdomain', 'cc by 4.0', 'creativecommons.org/licenses/by/4.0'))
-    if not ok: raise SystemExit('refused (rule 1): no CC BY, CC0 or public domain license found in this font. If its license file says '
+    ours = 'nitecorp' in text and ('nitelicense' in text or 'cc by 4.0' in text)
+    ok = ours or any(k in text for k in ('nitelicense', 'cc0', 'public domain', 'creativecommons.org/publicdomain', 'cc by 4.0', 'creativecommons.org/licenses/by/4.0'))
+    if not ok: raise SystemExit('refused (rule 1): no NiteLicense, CC BY, CC0 or public domain license found in this font. If its license file says '
                                 'one of those, pass --source-license "CC0 1.0" (or "Public domain", "CC BY 4.0") after checking it.')
     return f
 
@@ -63,6 +64,18 @@ def notdef(path, out=None, sl=None):
     from . import notdef as nd
     f = _open(path, sl); used = nd.apply(f); o = _out(path, out); f.save(o)
     print('.notdef is a box with the font\'s "?" inside ->' if used else '.notdef is a plain box (the font has no "?") ->', o)
+
+def set_nitelicense(path, out=None, sl=None, version=None):
+    """(2.8.0) NiteLicense 1.3 names (Chief 2026-12-19): our own fonts only; with version, also the version (name IDs 3 and 5, head)"""
+    f = _open(path, sl)
+    _setname(f, 0, hardrules.NITE_COPYRIGHT); _setname(f, 7, hardrules.NITE_TRADEMARK); _setname(f, 13, hardrules.NITE_TEXT); _setname(f, 14, hardrules.NITE_URL); f['OS/2'].fsType = 0
+    if version:
+        old = {n.nameID: str(n) for n in f['name'].names}.get(5, '').replace('Version ', '')
+        for n in f['name'].names:
+            if n.nameID == 5: n.string = 'Version ' + version
+            if n.nameID == 3 and old: n.string = str(n).replace(old, version)
+        f['head'].fontRevision = float(version)
+    o = _out(path, out); f.save(o); print(hardrules.NITE_LICENSE + ', embedding allowed' + (', version ' + version if version else '') + ' ->', o)
 
 def set_cc_by(path, out=None, sl=None):
     f = _open(path, sl)

@@ -2,13 +2,13 @@
 
 NiteCorp's kit to create, edit and work with fonts. Product of NiteCorp, LLC. Version in `VERSION`.
 
-License: CC BY 4.0, attribution NiteCorp, LLC (`LICENSE.txt`). The kit never contains or edits anything under a license that would invalidate that: CC BY, CC0 and public domain only.
+License: NiteLicense 1.3, NiteCorp, LLC (`LICENSE.txt`; Chief 2026-12-19: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3"; CC BY 4.0 until then). The kit never contains or edits anything under a license that would conflict with that: NiteCorp's own work, CC BY, CC0 and public domain only.
 
 ## The app
 
 Open **`NiteCorp-Fontkit.html`** in a browser. It is one offline file, no install.
 
-- Open a .ttf (CC BY, CC0 or public domain only; other licenses are refused) or a saved project, or start a new font. Drag and drop works too.
+- Open a .ttf (NiteCorp's own, CC BY, CC0 or public domain only; other licenses are refused) or a saved project, or start a new font. Drag and drop works too.
 - **Glyphs**: every character at a glance; failing glyphs are outlined in red. Find, add, delete, copy shapes between glyphs.
 - **Edit glyph**: select, box-select and drag points, the pen for new shapes, double-click to add a point, corner / curve, flip, reverse, scale, "sit on its lines", copy / paste; zoom, pan, snapping to the font's lines; checks for the glyph as you work.
 - **Spacing**: one gap for every pair of glyphs, the word space, and a table of every glyph's gaps. **Line up** the glyphs you choose (bottom and top exactly on their own lines or ones you pick; widths and gaps stay) and **auto-kern** every pair among the glyphs you choose (each pair looks as far apart as H H; strength %, editable pair list). **Move and rotate** the glyphs you choose (X and Y in units, Z = rotation in degrees), **scale** them (%), **set one kerning value** for every pair among them or for one pair. Every option works on the glyphs you type or on **All glyphs**. Kerning shows in Preview and is exported in the .ttf as both a kern table and a GPOS 'kern' feature (GPOS has no pair limit).
@@ -46,7 +46,7 @@ The kit's rules are locked: kept encrypted in `rules.lock` (and inside the app).
 
 ## Fonts in the kit
 
-Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp uses (rule 39). Each folder in `fonts/` holds the font files, `LICENSE.txt`, `README.txt`, `font.json` (styles, license) and its specimen. Fonts brought in already built keep their drawing scripts in the font library (felwintergen/fonts). Kept out: OFL fonts (Kirovna Serif, Veridian Premium, Veridian Modified, Barlow and others, rule 29) and fonts whose files block embedding (Rule 2; Dream Orphans, Ferrum, Tempo, Vegur).
+Every NiteCorp font (NiteLicense 1.3) and every CC0 or public-domain font NiteCorp uses (rule 39). Each folder in `fonts/` holds the font files, `LICENSE.txt`, `README.txt`, `font.json` (styles, license) and its specimen. Fonts brought in already built keep their drawing scripts in the font library (felwintergen/fonts). Kept out: OFL fonts (Kirovna Serif, Veridian Premium, Veridian Modified, Barlow and others, rule 29) and fonts whose files block embedding (Rule 2; Dream Orphans, Ferrum, Tempo, Vegur).
 
 | Font | Folder | Version | By | License | Styles |
 |---|---|---|---|---|---|
@@ -73,15 +73,15 @@ Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp use
 ## NiteCorp, LLC Fonts
 | Font | Folder | Version | By | License | Styles |
 |---|---|---|---|---|---|
-| CorpGrid (CorpGrid, CorpGrid Grunt) | `CorpGrid` | 1.6 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Display; Grunt: Stencil |
-| Militaire (Militaire, Militaire Pro, Militaire Midline, Militaire Retro) | `Militaire` | 4.2 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Stencil; Militaire: Display |
-| NiteBlock | `NiteBlock` | 1.000 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Pixel, Blocky |
-| NiteLetter | `NiteLetter` | 5.400 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Serif |
-| NiteStone | `NiteStone` | 2.100 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Sans |
-| NiteType | `NiteType` | 1.200 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Serif |
-| NiteZen | `NiteZen` | 1.7 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Brush |
-| Valorious | `Valorious` | 1.306 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | - |
-| Vascaro | `Vascaro` | 1.500 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Script |
+| CorpGrid (CorpGrid, CorpGrid Grunt) | `CorpGrid` | 1.7 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Display; Grunt: Stencil |
+| Militaire (Militaire, Militaire Pro, Militaire Midline, Militaire Retro) | `Militaire` | 4.3 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Stencil; Militaire: Display |
+| NiteBlock | `NiteBlock` | 1.100 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Pixel, Blocky |
+| NiteLetter | `NiteLetter` | 5.500 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Serif |
+| NiteStone | `NiteStone` | 2.200 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Sans |
+| NiteType | `NiteType` | 1.300 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Serif |
+| NiteZen | `NiteZen` | 1.8 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Brush |
+| Valorious | `Valorious` | 1.400 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
+| Vascaro | `Vascaro` | 1.600 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Script |
 
 `font.json` can hold `auto_kern` (2.6.1): `{"glyphs": "abc...", "strength": 100}` kerns every pair among those glyphs on every `build` (the same as `edit auto-kern`), so the kerning is part of the font and survives rebuilds. Valorious uses it for its lowercase (Chief 2026-12-18: "fix lowercase valorious kerning"). `kern_pairs` (2.6.2): `{"ij": -230}` sets single pairs by eye after `auto_kern` (Valorious i j and f g, Chief 2026-12-18).
 
@@ -96,3 +96,5 @@ Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp use
 2.7.2 (Chief 2026-12-19: "smoother", "shaped better"): a glyph drawing can carry exact curves (`g.exact`: contours of `('move', p)`, `('line', p)`, `('curve', c1, c2, p)`). `build` writes those straight into the font as true curves, with no fill and trace, so the edge is as smooth as drawn. Valorious draws S, s and $ this way.
 
 2.7.3 (Chief 2026-12-19: "all our font licenses should note if embedding is allowed"): `check` fails a NiteCorp font (not third_party) whose folder LICENSE.txt has no "Embedding:" line. Every NiteCorp font license now says "Embedding: allowed" (all are fsType 0, Installable).
+
+2.8.0 (Chief 2026-12-19: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3"): the kit and every NiteCorp font move from CC BY 4.0 to NiteLicense 1.3 (`LICENSE.txt`, also at https://github.com/felwintergen/NiteCorpAssets/blob/main/LICENSE.txt). Locked rules 1 and 4 changed (and 29: NiteLicense's "all rights reserved" notice is ours, not a kept-out license), opened with the key from Chief's PC and sealed again. `build` writes NiteLicense names (copyright notice, trademark, license text and link); `check` rule 4 wants them in our fonts; `edit nitelicense <file> --version V` sets them on a font made outside the kit. Each family went up one first decimal (Chief: "bump to next first decimal"): CorpGrid 1.7, Militaire 4.3, NiteBlock 1.100, NiteLetter 5.500, NiteStone 2.200, NiteType 1.300, NiteZen 1.8, Valorious 1.400, Vascaro 1.600; glyphs unchanged. Copies released before 2026-12-19 keep CC BY 4.0. Third-party fonts keep their own licenses.

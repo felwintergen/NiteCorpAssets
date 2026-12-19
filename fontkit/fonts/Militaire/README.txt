@@ -1,10 +1,10 @@
-MILITAIRE 4.2  -  Veridian Police stencil font (NiteCorp)
+MILITAIRE 4.3  -  Veridian Police stencil font (NiteCorp)
 
 LICENSE
-  Militaire, Militaire Midline and Militaire Retro are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
-  Full text: LICENSE.txt in this zip, or https://creativecommons.org/licenses/by/4.0/
+  Militaire, Militaire Pro, Militaire Midline and Militaire Retro are licensed under NiteLicense 1.3 (NiteCorp, LLC; CC BY 4.0 until 2026-12-19).
+  Full text: LICENSE.txt in this zip, or https://github.com/felwintergen/NiteCorpAssets/blob/main/LICENSE.txt
   Attribution: NiteCorp, LLC. When you use or share the font, credit it like this:
-    Militaire font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+    Militaire font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3)
   If you change it, say so. The base font, Operation Napalm by GGBot, is CC0 1.0 and needs no credit (credited anyway).
 
 
@@ -41,7 +41,7 @@ Stencil-break system (3.0)
   The base font's own breaks (vertical gaps in B D P R O Q 0 6 8 9) are closed first. The base A is two loose strokes, so the A is redrawn closed.
 
 Provenance
-  Based on Operation Napalm by GGBot (https://ggbot.net), licence CC0 1.0 (stated in the font's own name table and info.txt).
+  Based on Operation Napalm by GGBot (https://ggbot.net), license CC0 1.0 (stated in the font's own name table and info.txt).
   Changes: heavier strokes, brought to the same weight on every letter and digit (per-glyph dilation); every glyph on the same baseline and cap line (0..1400); the stencil-break system above; A redrawn; S 3 1 $ and the 0 redrawn blocky (straight sides, flat ends, chamfered corners); biohazard remade; 27 new symbols; longer flag drawn on the 1; new per-glyph spacing; 56 kerning pairs.
   CorpGrid v1.1 (the earlier from-scratch font) is a separate font and is unchanged.
 
@@ -106,3 +106,5 @@ History
   spacing and kerning are unchanged. Generator variants are now MILITAIRE_VARIANT=midline|retro|main. Preview remade with
   make_militaire_preview.py (small print in Liberation Sans Narrow Bold, SIL OFL, because Barlow Condensed was not at hand).
   Militaire United Plain is renamed Militaire Pro (Militaire-Pro.ttf) with the others.
+4.3 (2026-12-19) licensed under NiteLicense 1.3, NiteCorp, LLC (Chief: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3";
+  "bump to next first decimal"); was CC BY 4.0. License, name table and version only; every glyph unchanged.

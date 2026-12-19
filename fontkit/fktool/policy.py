@@ -1,13 +1,20 @@
 """What the kit's checks enforce. The rules themselves are locked in rules.lock (rule 31); this file only holds the lists the
 checks need to run without the password."""
-KIT_LICENSE = 'CC BY 4.0'
-ALLOWED_LICENSES = ['CC0 1.0', 'Public domain', 'CC BY 4.0']
+KIT_LICENSE = 'NiteLicense 1.3'   # (2.8.0, Chief 2026-12-19: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3"; was CC BY 4.0)
+ALLOWED_LICENSES = ['NiteLicense 1.3', 'CC0 1.0', 'Public domain', 'CC BY 4.0']
 BANNED_LICENSES = ['SIL OFL', 'Open Font License', 'GUST', 'Freeware', 'CC BY-SA', 'CC BY-ND', 'CC BY-NC', 'GPL', 'LGPL',
                    'Apache', '1001Fonts Free For Commercial Use', 'FFC', 'All rights reserved', 'EULA']
 BANNED_FONTS = ['[removed]', '[removed]', '[removed]', '[removed]', '[removed]', '[removed]', '[removed]', '[removed]',
                 '[removed]', '[removed]', '[removed]']
 ATTRIBUTION = 'NiteCorp, LLC'
-CC_BY_URL = 'https://creativecommons.org/licenses/by/4.0/'
+CC_BY_URL = 'https://creativecommons.org/licenses/by/4.0/'   # third-party CC BY fonts, and NiteCorp copies released before 2026-12-19
+NITE_LICENSE = 'NiteLicense 1.3'
+NITE_URL = 'https://github.com/felwintergen/NiteCorpAssets/blob/main/LICENSE.txt'
+NITE_TEXT = ('This Font Software is licensed under NiteLicense 1.3 (NiteCorp, LLC): it may be embedded in and shipped with a larger '
+             'work, but not sold or shared on its own or used to train AI. Attribution: NiteCorp, LLC.')
+NITE_COPYRIGHT = 'Copyright (c) 2026 NiteCorp, LLC. All rights reserved. Licensed under NiteLicense 1.3.'   # the license's font metadata notice
+NITE_TRADEMARK = 'NiteLicense and NiteCorp are trademarks of NiteCorp, LLC.'
+NITE_LINE = 'Licensed NiteLicense 1.3  \u2022  NiteCorp, LLC'
 
 # Font styles (Chief 2026-12-12): a font can be given any of these; its styles change what the checks hold it to.
 STYLES = ['Serif', 'Sans', 'Slab', 'Display', 'Monospace', 'Script', 'Calligraphy', 'Handwriting', 'Graffiti', 'Brush', 'Painted',

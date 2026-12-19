@@ -125,10 +125,9 @@ def orient(cs):
 def gname(ch): return UV2AGL.get(ord(ch), 'uni%04X' % ord(ch))
 
 def license_names(c):
-    if c['license'] == 'cc-by-4.0':
-        return ('Copyright (c) 2026 NiteCorp, LLC', 'This Font Software is licensed under the Creative Commons Attribution 4.0 '
-                'International License (CC BY 4.0). Attribution: NiteCorp, LLC.', hardrules.CC_BY_URL)
-    raise SystemExit('font.json license must be cc-by-4.0: the kit makes CC BY fonts only (rules 1 and 4)')
+    if c['license'] == 'nitelicense-1.3':
+        return (hardrules.NITE_COPYRIGHT, hardrules.NITE_TEXT, hardrules.NITE_URL)
+    raise SystemExit('font.json license must be nitelicense-1.3: the kit makes NiteLicense 1.3 fonts only (rules 1 and 4; was CC BY 4.0 until 2026-12-19)')
 
 def build(name, only=None):
     c = common.config(name)
@@ -185,7 +184,7 @@ def build(name, only=None):
     fb.setupNameTable({'familyName': full, 'styleName': 'Regular', 'uniqueFontIdentifier': 'NiteCorp, LLC: %s: %s' % (full, ver),
                        'fullName': full, 'psName': full.replace(' ', '-') if sty != 'Regular' else fam.replace(' ', '') + '-Regular',
                        'version': 'Version ' + ver, 'copyright': cr, 'manufacturer': 'NiteCorp, LLC', 'designer': 'NiteCorp, LLC',
-                       'description': c['description'], 'licenseDescription': lic, 'licenseInfoURL': url,
+                       'description': c['description'], 'licenseDescription': lic, 'licenseInfoURL': url, 'trademark': hardrules.NITE_TRADEMARK,
                        **({'typographicFamily': fam, 'typographicSubfamily': sty} if sty != 'Regular' else {})})
     fb.setupOS2(sTypoAscender=c['ascent'], sTypoDescender=c['descent'], sTypoLineGap=0, usWinAscent=c['ascent'] + 20,
                 usWinDescent=-c['descent'] + 20, sxHeight=c['xheight'], sCapHeight=c['cap'], achVendID='NITE', fsType=0,

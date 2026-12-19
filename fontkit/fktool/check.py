@@ -23,10 +23,11 @@ def check_ttf(path, cfg=None, others=()):
     lic = (nm.get(13, '') + ' ' + nm.get(14, '')).lower()
     ours = 'nitecorp' in nm.get(0, '').lower() or 'nitecorp' in nm.get(8, '').lower()
     if ours:
-        if 'cc by 4.0' not in lic or hardrules.CC_BY_URL not in nm.get(14, ''): add(4, 'FAIL', 'NiteCorp font without the CC BY 4.0 license text and link')
+        if 'nitelicense 1.3' not in lic or hardrules.NITE_URL not in nm.get(14, ''): add(4, 'FAIL', 'NiteCorp font without the NiteLicense 1.3 license text and link')
         if 'attribution: nitecorp, llc' not in lic: add(4, 'FAIL', 'license text lacks "Attribution: NiteCorp, LLC"')
     alltext = (nm.get(0, '') + ' ' + lic).lower()
     for b in hardrules.BANNED_LICENSES:
+        if ours and 'nitelicense' in alltext and b == 'All rights reserved': continue   # NiteLicense's own notice (2.8.0)
         if b.lower() in alltext: add(29, 'FAIL', 'license "%s" is kept out of the kit' % b)
     if not ours: add(1, 'NOTE', 'not a NiteCorp font: it may be in the kit only under %s' % ', '.join(hardrules.ALLOWED_LICENSES))
     for i, s in nm.items():

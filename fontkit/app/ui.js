@@ -227,7 +227,7 @@ async function openFile(f) {
     if (/\.json$/i.test(f.name)) { const j = JSON.parse(new TextDecoder().decode(buf)); if (!j.font || !j.font.glyphs) throw new Error('This is not a fontkit project file.'); font = j.font; if (isNamed(font.info.family)) font.info.named = true; }
     else {
       const r = parseTTF(buf); let v = licenseVerdict(r.licText, r.fsType);
-      if (v.ok === false) { await ask('<h3 style="margin-top:0">Not opened</h3><p>' + esc(v.why) + '</p><p style="color:var(--mut)">The kit is CC BY and only opens fonts under CC BY, CC0 or public domain, so nothing in it can undo that.</p>', [['ok', 'OK', 1]]); return; }
+      if (v.ok === false) { await ask('<h3 style="margin-top:0">Not opened</h3><p>' + esc(v.why) + '</p><p style="color:var(--mut)">The kit is NiteLicense 1.3 and only opens NiteCorp's own fonts and fonts under CC BY, CC0 or public domain, so nothing in it can undo that.</p>', [['ok', 'OK', 1]]); return; }
       if (v.ok === null) { const a = await ask('<h3 style="margin-top:0">License not found in the font</h3><p>' + esc(f.name) + ' does not say its license. Open it only if its license file says one of these:</p>', [['no', 'Cancel'], ['cc0', 'CC0'], ['pd', 'Public domain'], ['ccby', 'CC BY 4.0', 1]]); if (!['cc0', 'pd', 'ccby'].includes(a)) return; v = { ok: true, src: a }; }
       font = r.font;
       if (v.src !== 'nitecorp') { font.info.base = 'Based on ' + r.srcFamily + (r.licText.trim() ? ' (' + r.licText.trim().slice(0, 160) + ')' : '') + ', ' + ({ cc0: 'CC0', pd: 'public domain', ccby: 'CC BY 4.0, credit kept' }[v.src]);
@@ -304,7 +304,7 @@ function fillStyles() { const I = font.info, bar = $('i-styles'); I.styles = I.s
 function fillLicense() { const t = $('lic-this'), I = font && font.info, L = I && I.lic, kf = I && I.kit && typeof KIT_FONTS !== 'undefined' ? KIT_FONTS.fonts[I.kit] : null;
   t.innerHTML = '<h2>This font</h2>' + (!I ? '<p>No font open.</p>' : kf ? '<p><b>' + esc(kf.family) + '</b> is in the kit (<code>fonts/' + esc(kf.folder) + '</code>): ' + esc(kf.license_name) + (kf.author ? ', by ' + esc(kf.author) : '') + '.<br>Credit line: "' + esc(kf.credit) + '"</p>' + (L && L.text ? '<p style="color:var(--mut)">' + esc(L.copyright) + '<br>' + esc(L.text) + (L.url ? '<br>' + esc(L.url) : '') + '</p>' : '')
     : L && (L.text || L.copyright) ? '<p>From the opened file:<br>' + esc(L.copyright) + '<br>' + esc(L.text) + (L.url ? '<br>' + esc(L.url) : '') + '</p><p style="color:var(--mut)">What you export from it is NiteCorp\'s: CC BY 4.0, attribution NiteCorp, LLC' + (I.base ? '; ' + esc(I.base) : '') + '.</p>'
-    : '<p>A font made with the kit: CC BY 4.0, attribution NiteCorp, LLC.</p>');
+    : '<p>A font made with the kit: NiteLicense 1.3, NiteCorp, LLC.</p>');
   const tb = $('lic-kit').tBodies[0]; tb.innerHTML = ''; if (typeof KIT_FONTS === 'undefined') return;
   for (const f of Object.values(KIT_FONTS.fonts)) { const tr = document.createElement('tr'); tr.innerHTML = '<td>' + esc(f.family) + '</td><td>' + esc(f.author || 'NiteCorp, LLC') + '</td><td>' + esc(f.license_name) + '</td><td>' + esc(f.credit) + '</td>'; tb.appendChild(tr); } }
 function fillInfo() { if (!font) return; fillStyles(); for (const [id, k] of Object.entries(INFO)) $(id).value = font.info[k]; $('i-named').checked = !!font.info.named; $('i-first').checked = font.info.first !== false; fillNameChecks(); }
@@ -395,7 +395,7 @@ const LAYOUTS = {
       ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.strokeRect(160, 1275, W - 320, 270); ctx.fillStyle = NAVY; if (!cleared) ctx.fillRect(196, 1258, 250, 34);
       ctx.fillStyle = GOLD; ctx.font = 'bold 30px sans-serif'; ctx.fillText('CONFUSABLES', 206, 1286);
       const cw = (W - 400) / 6; CONFUSABLES.forEach((t, i) => { const cx = 200 + (i % 6) * cw, cy = 1300 + Math.floor(i / 6) * 120; line(t, cy, 84, PALE, 10, cx, cx + cw, 30); });
-      ctx.fillStyle = GOLD; ctx.fillRect(300, 1590, W - 600, 3); line('PRODUCT OF NITECORP, LLC', 1615, 56, GOLD, 180); line('Licensed CC BY 4.0  Attribution: NiteCorp, LLC', 1690, 38, PALE, 40);
+      ctx.fillStyle = GOLD; ctx.fillRect(300, 1590, W - 600, 3); line('PRODUCT OF NITECORP, LLC', 1615, 56, GOLD, 180); line('Licensed NiteLicense 1.3  NiteCorp, LLC', 1690, 38, PALE, 40);
       // caution box
       const bx = W - 440, by = 1612, bw = 330, bh = 118; ctx.fillStyle = '#e0b020'; ctx.fillRect(bx, by, bw, bh); ctx.fillStyle = '#111';
       ctx.save(); ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip(); for (let s = -bh; s < bw; s += 28) { ctx.beginPath(); ctx.moveTo(bx + s, by + bh); ctx.lineTo(bx + s + 14, by + bh); ctx.lineTo(bx + s + 14 + bh, by); ctx.lineTo(bx + s + bh, by); ctx.fill(); } ctx.restore();

@@ -1,325 +1,140 @@
 Font: NiteZen by NiteCorp, LLC
-License: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
-Copyright (c) 2026 NiteCorp, LLC
-Attribution: NiteCorp, LLC
-
-Embedding: allowed. The font files are marked Installable (OS/2 fsType 0): they may be embedded in documents, apps, games and other
-software and shipped with them, under this license (Chief 2026-12-19: "all our font licenses should note if embedding is allowed").
-
-Creative Commons Attribution 4.0 International Public License
-
-By exercising the Licensed Rights (defined below), You accept and agree
-to be bound by the terms and conditions of this Creative Commons
-Attribution 4.0 International Public License ("Public License"). To the
-extent this Public License may be interpreted as a contract, You are
-granted the Licensed Rights in consideration of Your acceptance of
-these terms and conditions, and the Licensor grants You such rights in
-consideration of benefits the Licensor receives from making the
-Licensed Material available under these terms and conditions.
-
-
-Section 1 -- Definitions.
-
-  a. Adapted Material means material subject to Copyright and Similar
-     Rights that is derived from or based upon the Licensed Material
-     and in which the Licensed Material is translated, altered,
-     arranged, transformed, or otherwise modified in a manner requiring
-     permission under the Copyright and Similar Rights held by the
-     Licensor. For purposes of this Public License, where the Licensed
-     Material is a musical work, performance, or sound recording,
-     Adapted Material is always produced where the Licensed Material is
-     synched in timed relation with a moving image.
-
-  b. Adapter's License means the license You apply to Your Copyright
-     and Similar Rights in Your contributions to Adapted Material in
-     accordance with the terms and conditions of this Public License.
-
-  c. Copyright and Similar Rights means copyright and/or similar rights
-     closely related to copyright including, without limitation,
-     performance, broadcast, sound recording, and Sui Generis Database
-     Rights, without regard to how the rights are labeled or
-     categorized. For purposes of this Public License, the rights
-     specified in Section 2(b)(1)-(2) are not Copyright and Similar
-     Rights.
-
-  d. Effective Technological Measures means those measures that, in the
-     absence of proper authority, may not be circumvented under laws
-     fulfilling obligations under Article 11 of the WIPO Copyright
-     Treaty adopted on December 20, 1996, and/or similar international
-     agreements.
-
-  e. Exceptions and Limitations means fair use, fair dealing, and/or
-     any other exception or limitation to Copyright and Similar Rights
-     that applies to Your use of the Licensed Material.
-
-  f. Licensed Material means the artistic or literary work, database,
-     or other material to which the Licensor applied this Public
-     License.
-
-  g. Licensed Rights means the rights granted to You subject to the
-     terms and conditions of this Public License, which are limited to
-     all Copyright and Similar Rights that apply to Your use of the
-     Licensed Material and that the Licensor has authority to license.
-
-  h. Licensor means the individual(s) or entity(ies) granting rights
-     under this Public License.
-
-  i. Share means to provide material to the public by any means or
-     process that requires permission under the Licensed Rights, such
-     as reproduction, public display, public performance, distribution,
-     dissemination, communication, or importation, and to make material
-     available to the public including in ways that members of the
-     public may access the material from a place and at a time
-     individually chosen by them.
-
-  j. Sui Generis Database Rights means rights other than copyright
-     resulting from Directive 96/9/EC of the European Parliament and of
-     the Council of 11 March 1996 on the legal protection of databases,
-     as amended and/or succeeded, as well as other essentially
-     equivalent rights anywhere in the world.
-
-  k. You means the individual or entity exercising the Licensed Rights
-     under this Public License. Your has a corresponding meaning.
-
-
-Section 2 -- Scope.
-
-  a. License grant.
-
-       1. Subject to the terms and conditions of this Public License,
-          the Licensor hereby grants You a worldwide, royalty-free,
-          non-sublicensable, non-exclusive, irrevocable license to
-          exercise the Licensed Rights in the Licensed Material to:
-
-            a. reproduce and Share the Licensed Material, in whole or
-               in part; and
-
-            b. produce, reproduce, and Share Adapted Material.
-
-       2. Exceptions and Limitations. For the avoidance of doubt, where
-          Exceptions and Limitations apply to Your use, this Public
-          License does not apply, and You do not need to comply with
-          its terms and conditions.
-
-       3. Term. The term of this Public License is specified in Section
-          6(a).
-
-       4. Media and formats; technical modifications allowed. The
-          Licensor authorizes You to exercise the Licensed Rights in
-          all media and formats whether now known or hereafter created,
-          and to make technical modifications necessary to do so. The
-          Licensor waives and/or agrees not to assert any right or
-          authority to forbid You from making technical modifications
-          necessary to exercise the Licensed Rights, including
-          technical modifications necessary to circumvent Effective
-          Technological Measures. For purposes of this Public License,
-          simply making modifications authorized by this Section 2(a)
-          (4) never produces Adapted Material.
+Version: 1.8
+License: NiteLicense 1.3 (NiteCorp, LLC), given in full below (Chief 2026-12-19: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3").
+  Copies released before 2026-12-19 under CC BY 4.0 keep that license.
+Copyright (c) 2026 NiteCorp, LLC. All rights reserved. Licensed under NiteLicense 1.3.
+Credit line: "NiteZen font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3)"
+
+Embedding: allowed. The font files are marked Installable (OS/2 fsType 0), and NiteLicense 1.3 allows embedding them in and shipping
+them with a larger work: a game, app, website (@font-face), video or design (sections 2a and 4a); not on their own (Chief 2026-12-19:
+"all our font licenses should note if embedding is allowed").
+
+================================================================================
+
+NiteLicense 1.3
+Copyright (c) 2026 NiteCorp, LLC. All rights reserved.
+NiteLicense and NiteCorp are trademarks of NiteCorp, LLC.
+Contact: nitecorpllc@gmail.com
+
+By exercising the Licensed Rights (defined below), you accept and agree to be bound by the terms and conditions of this License. To the extent this License may be interpreted as a contract, you are granted the Licensed Rights in consideration of your acceptance of these terms and conditions, and the Licensor grants you such rights in consideration of benefits the Licensor receives from making the Licensed Material available under these terms and conditions.
+
+1. Definitions
+1a. "Adapted Material" means material subject to Copyright and Similar Rights that is derived from or based upon the Licensed Material and in which the Licensed Material is translated, altered, arranged, transformed, or otherwise modified in a manner requiring permission under the Copyright and Similar Rights held by the Licensor.
+1b. "Copyright and Similar Rights" means copyright and/or similar rights closely related to copyright including, without limitation, performance, broadcast, sound recording, and Sui Generis Database Rights, without regard to how the rights are labeled or categorized.
+1c. "Effective Technological Measures" means those measures that, in the absence of proper authority, may not be circumvented under laws fulfilling obligations under Article 11 of the WIPO Copyright Treaty and/or similar international agreements.
+1d. "Licensed Material" means the specific artistic, literary, software, or creative work to which NiteCorp, LLC ("Licensor") has expressly applied this License.
+1e. "Licensed Rights" means the rights granted to you subject to the terms and conditions of this License, which are limited to all Copyright and Similar Rights that apply to your use of the Licensed Material and that the Licensor has authority to license.
+1f. "Share" means to provide material to the public by any means or process that requires permission under the Licensed Rights, such as reproduction, public display, public performance, distribution, dissemination, communication, or importation, and to make material available to the public including in ways that members of the public may access the material from a place and at a time individually chosen by them.
+
+2. Scope & Grant of Rights
+2a. License Grant: Subject to the terms and conditions of this License (including the restrictions in Section 4), NiteCorp, LLC hereby grants you a worldwide, royalty-free, non-sublicensable, non-exclusive, irrevocable license to exercise the Licensed Rights in the Licensed Material to:
+    (i) reproduce, incorporate, embed, and Share the Licensed Material solely as part of a larger, independent creative, commercial, or non-commercial work; and
+    (ii) produce, reproduce, and Share Adapted Material solely as part of a larger, independent work (or for your own internal use) in compliance with Section 4.
+2b. Exceptions and Limitations: For the avoidance of doubt, where Exceptions and Limitations (such as fair use or fair dealing) apply to your use, this License does not apply, and you do not need to comply with its terms and conditions.
+2c. Media and Formats; Technical Modifications Allowed: The Licensor authorizes you to exercise the Licensed Rights in all media and formats whether now known or hereafter created, and to make technical modifications necessary to do so (including format-shifting and circumventing Effective Technological Measures).
+2d. Downstream Recipients & Larger Works: Every recipient of the Licensed Material as incorporated into a larger, independent work automatically receives an offer from the Licensor to exercise the Licensed Rights under the terms and conditions of this License, subject to the same prohibition against extracting or redistributing the Licensed Material on a standalone basis. You may publish and license your own larger, independent work (and your original contributions in Adapted Material) under any license terms of your choice (including proprietary, commercial, or open-source licenses), provided that those terms do not conflict with, supersede, or purport to alter the terms of this License as applied to the Licensed Material itself, and do not permit standalone extraction or redistribution of the Licensed Material. You may not incorporate or combine the Licensed Material or any Adapted Material into a work licensed under a copyleft or share-alike license (such as the GNU General Public License or Creative Commons ShareAlike licenses) that would require the Licensed Material itself to be re-licensed under terms permitting standalone redistribution. You may not apply any Effective Technological Measures to the Licensed Material if doing so restricts exercise of the Licensed Rights permitted under this License.
+2e. No Endorsement: Nothing in this License constitutes or may be construed as permission to assert or imply that you are, or that your use of the Licensed Material is, connected with, or sponsored, endorsed, or granted official status by, NiteCorp, LLC or others designated to receive attribution.
+2f. Unmarked Works Excluded: This License applies strictly and exclusively to works expressly designated by NiteCorp, LLC as governed by NiteLicense 1.3. Any other work, asset, software, name, logo, or material created or owned by NiteCorp, LLC that is not expressly marked under NiteLicense 1.3 is not free to use under this License and remains governed by its own respective copyright, trademark, or separate license terms.
+2g. Third-Party Materials: Any third-party software, libraries, fonts, assets, or materials included or referenced alongside the Licensed Material that are subject to separate license notices are governed by their own respective license terms and not by this License.
+
+3. Other Rights
+3a. Moral rights, such as the right of integrity, are not licensed under this License, nor are publicity, privacy, and/or other similar personality rights; however, to the extent possible, the Licensor waives and/or agrees not to assert any such rights held by the Licensor to the limited extent necessary to allow you to exercise the Licensed Rights, but not otherwise.
+3b. Patent and trademark rights are not licensed under this License. NiteLicense and NiteCorp are trademarks of NiteCorp, LLC, and may not be used except as reasonably necessary to comply with the attribution and notice requirements of this License.
+3c. To the extent possible, the Licensor waives any right to collect royalties from you for the exercise of the Licensed Rights, whether directly or through a collecting society under any voluntary or waivable statutory or compulsory licensing scheme.
+
+4. License Conditions
+Your exercise of the Licensed Rights is expressly made subject to the following conditions:
+4a. No Standalone Redistribution or Resale: You may not sell, rent, lease, sublicense, redistribute, host in a public source-code or asset repository as raw standalone files, or otherwise make available the Licensed Material or any Adapted Material on its own, as-is, or as part of an asset pack, font bundle, template collection, or stock library. The Licensed Material and any Adapted Material may only be distributed when incorporated into a larger, independent work—such as a video game, compiled software application, video or audio production, website (including standard webfont embedding via @font-face for a live website), or physical or digital graphic design (such as a logo, poster, or printed merchandise)—where the Licensed Material does not constitute the primary value of the distributed product, and where reasonable steps are taken to prevent end-users from extracting the standalone Licensed Material.
+4b. No AI or Machine Learning Training: You may not use, scrape, harvest, ingest, or include the Licensed Material or any Adapted Material (in whole or in part) in any dataset used to train, fine-tune, validate, test, or develop artificial intelligence, machine learning, neural network, or generative models or systems without the prior express written consent of NiteCorp, LLC.
+4c. Attribution: If you Share the Licensed Material (including in modified or incorporated form), you must:
+    (i) retain the following if it is supplied by the Licensor with the Licensed Material:
+        - identification of NiteCorp, LLC as the creator/licensor of the Licensed Material and any others designated to receive attribution, in any reasonable manner requested by the Licensor (including by pseudonym if designated);
+        - a copyright notice;
+        - a notice that refers to this License;
+        - a notice that refers to the disclaimer of warranties;
+        - a URI or hyperlink to the Licensed Material to the extent reasonably practicable;
+    (ii) indicate if you modified the Licensed Material and retain an indication of any previous modifications; and
+    (iii) indicate the Licensed Material is licensed under this License, and include the text of, or the URI or hyperlink to, this License.
+4d. Reasonable Manner: You may satisfy the Attribution conditions in Section 4c in any reasonable manner based on the medium, means, and context in which you Share the Licensed Material. For example, it may be reasonable to satisfy the conditions by providing a URI or hyperlink to a resource that includes the required information.
+4e. Removal Upon Request: If requested by NiteCorp, LLC, you must remove any of the identifying attribution information required under Section 4c to the extent reasonably practicable.
+
+5. Disclaimer of Warranties and Limitation of Liability
+5a. Unless otherwise separately undertaken by the Licensor, to the extent possible, the Licensor offers the Licensed Material as-is and as-available, and makes no representations or warranties of any kind concerning the Licensed Material, whether express, implied, statutory, or other. This includes, without limitation, warranties of title, merchantability, fitness for a particular purpose, non-infringement, absence of latent or other defects, accuracy, or the presence or absence of errors, whether or not known or discoverable.
+5b. To the extent possible, in no event will the Licensor be liable to you on any legal theory (including, without limitation, negligence) or otherwise for any direct, special, indirect, incidental, consequential, punitive, exemplary, or other losses, costs, expenses, or damages arising out of this License or use of the Licensed Material, even if the Licensor has been advised of the possibility of such losses, costs, expenses, or damages.
+5c. The disclaimer of warranties and limitation of liability provided above shall be interpreted in a manner that, to the extent possible, most closely approximates an absolute disclaimer and waiver of all liability.
+
+6. Term and Termination
+6a. This License applies for the term of the Copyright and Similar Rights licensed here. However, if you fail to comply with this License, then your rights under this License terminate automatically.
+6b. Where your right to use the Licensed Material has terminated under Section 6a, it reinstates:
+    (i) automatically as of the date the violation is cured, provided it is cured within 30 days of your discovery of the violation; or
+    (ii) upon express reinstatement by NiteCorp, LLC.
+6c. For the avoidance of doubt, this Section 6 does not affect any right the Licensor may have to seek remedies for your violations of this License.
+6d. Separate Agreements & Cessation of Distribution: Nothing in this License limits NiteCorp, LLC from offering the Licensed Material under separate terms or conditions, or from stopping distribution of the Licensed Material at any time; however, doing so will not withdraw or terminate this License for recipients who have already received the Licensed Material in compliance with its terms.
+6e. Sections 1, 5, 6, and 7 survive termination of this License.
+
+7. Interpretation, Official Notice & Governing Law
+7a. For the avoidance of doubt, this License does not, and shall not be interpreted to, reduce, limit, restrict, or impose conditions on any use of the Licensed Material that could lawfully be made without permission from the Licensor.
+7b. To the extent possible, if any provision of this License is deemed unenforceable, it shall be automatically reformed to the minimum extent necessary to make it enforceable. If the provision cannot be reformed, it shall be severed from this License without affecting the enforceability of the remaining terms and conditions.
+7c. No term or condition of this License will be waived and no failure to comply consented to unless expressly agreed to by NiteCorp, LLC.
+7d. Nothing in this License constitutes or may be interpreted as a limitation upon, or waiver of, any privileges and immunities that apply to the Licensor or you, including from the legal processes of any jurisdiction or authority.
+7e. Export & Sanctions Compliance: You agree to comply with all applicable United States and international export control and economic sanctions laws and regulations in connection with your use, export, re-export, or transfer of the Licensed Material.
+7f. Official License Notice: When NiteCorp, LLC applies this License to a work, the official notice identifying the Licensed Material as governed by this License is: "Copyright (c) 2026 NiteCorp, LLC. All rights reserved. Licensed under NiteLicense 1.3." (or an equivalent notice designating NiteLicense 1.3).
+7g. Governing Law & Venue: This License is governed by and construed in accordance with the laws of the State of Florida, United States, without regard to its conflict of laws principles. Any legal action, suit, or proceeding arising out of or relating to this License shall be brought exclusively in the state or federal courts having jurisdiction over the principal place of business of NiteCorp, LLC in the State of Florida, and you irrevocably consent to the personal jurisdiction and venue of such courts.
+
+---------------------------------------------------
+SUMMARY (PLAIN-ENGLISH OVERVIEW — NOT LEGAL ADVICE)
+---------------------------------------------------
+
+This summary is a quick reference only and does not replace the full legal terms above:
+
+You are free to:
+- Use & Incorporate: Use, copy, embed, and distribute the work inside larger commercial or non-commercial projects (such as video games, compiled apps, videos/audio, websites including @font-face webfont embedding, or graphic designs such as logos, posters, and printed merchandise).
+- Adapt & Modify: Remix, transform, and build upon the work for your projects.
+- License Your Larger Work Freely: Publish and license your overall project (and your own modifications) under any compatible license you choose, as long as NiteLicense 1.3 continues to govern the underlying NiteCorp, LLC material.
+
+Under the following terms:
+- Attribution: Credit NiteCorp, LLC, indicate if changes were made, and reference NiteLicense 1.3.
+- No Standalone Resale, Redistribution, or Public Raw Hosting: You may not sell, redistribute, bundle, or host the original or modified files as raw standalone assets in public repositories, asset packs, font bundles, or stock libraries, and must take reasonable steps to prevent end-users from extracting raw files.
+- No Copyleft Re-Licensing: You may not combine the work into a project under a copyleft license (such as GPL or CC BY-SA) that would force the underlying NiteCorp, LLC material to be freely redistributable standalone.
+- No AI / Machine Learning Training: You may not use or scrape the work to train, fine-tune, or test AI or machine learning models without written permission from NiteCorp, LLC.
+- Scope & Third-Party Materials: Only works expressly marked under NiteLicense 1.3 are covered. Other NiteCorp, LLC works not marked under this license remain governed by their own rights, and any bundled third-party components remain subject to their own separate licenses.
+- No Endorsement & No Warranty: You may not imply NiteCorp, LLC endorses your project. The work is provided "as-is" without warranties.
+
+------------------------------------------------
+HOW TO APPLY THIS LICENSE & ATTRIBUTION SNIPPETS
+------------------------------------------------
 
-       5. Downstream recipients.
+To satisfy Section 4c (Attribution), users may include one of the following notices in their credits screen, README, documentation, or metadata (and include a copy of this license file where practicable):
 
-            a. Offer from the Licensor -- Licensed Material. Every
-               recipient of the Licensed Material automatically
-               receives an offer from the Licensor to exercise the
-               Licensed Rights under the terms and conditions of this
-               Public License.
+Standard Credit (Unmodified):
+"[Work Title]" by NiteCorp, LLC. All rights reserved. Licensed under NiteLicense 1.3
 
-            b. No downstream restrictions. You may not offer or impose
-               any additional or different terms or conditions on, or
-               apply any Effective Technological Measures to, the
-               Licensed Material if doing so restricts exercise of the
-               Licensed Rights by any recipient of the Licensed
-               Material.
+Modified Work Credit:
+"[Work Title]" is adapted from "[Original Work Title]" by NiteCorp, LLC. All rights reserved. Licensed under NiteLicense 1.3
 
-       6. No endorsement. Nothing in this Public License constitutes or
-          may be construed as permission to assert or imply that You
-          are, or that Your use of the Licensed Material is, connected
-          with, or sponsored, endorsed, or granted official status by,
-          the Licensor or others designated to receive attribution as
-          provided in Section 3(a)(1)(A)(i).
+Compact / In-Game Credits Line:
+Includes "[Work Title]" by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3)
 
-  b. Other rights.
+Markdown / Code / Metadata Pastes:
 
-       1. Moral rights, such as the right of integrity, are not
-          licensed under this Public License, nor are publicity,
-          privacy, and/or other similar personality rights; however, to
-          the extent possible, the Licensor waives and/or agrees not to
-          assert any such rights held by the Licensor to the limited
-          extent necessary to allow You to exercise the Licensed
-          Rights, but not otherwise.
+Markdown (README.md):
+> **License:** Licensed under [NiteLicense 1.3](./LICENSE.txt) — Copyright (c) 2026 NiteCorp, LLC. All rights reserved.
 
-       2. Patent and trademark rights are not licensed under this
-          Public License.
-
-       3. To the extent possible, the Licensor waives any right to
-          collect royalties from You for the exercise of the Licensed
-          Rights, whether directly or through a collecting society
-          under any voluntary or waivable statutory or compulsory
-          licensing scheme. In all other cases the Licensor expressly
-          reserves any right to collect such royalties.
-
-
-Section 3 -- License Conditions.
-
-Your exercise of the Licensed Rights is expressly made subject to the
-following conditions.
-
-  a. Attribution.
-
-       1. If You Share the Licensed Material (including in modified
-          form), You must:
-
-            a. retain the following if it is supplied by the Licensor
-               with the Licensed Material:
-
-                 i. identification of the creator(s) of the Licensed
-                    Material and any others designated to receive
-                    attribution, in any reasonable manner requested by
-                    the Licensor (including by pseudonym if
-                    designated);
-
-                ii. a copyright notice;
+Code Header Comment (C / C++ / C# / JS / CSS / Rust):
+/*
+ * Copyright (c) 2026 NiteCorp, LLC. All rights reserved.
+ * Licensed under NiteLicense 1.3.
+ */
 
-               iii. a notice that refers to this Public License;
-
-                iv. a notice that refers to the disclaimer of
-                    warranties;
-
-                 v. a URI or hyperlink to the Licensed Material to the
-                    extent reasonably practicable;
+Code Header Comment (Python / Shell / YAML / TOML):
+# Copyright (c) 2026 NiteCorp, LLC. All rights reserved.
+# Licensed under NiteLicense 1.3.
 
-            b. indicate if You modified the Licensed Material and
-               retain an indication of any previous modifications; and
+Font / Asset Metadata Fields:
+Copyright: Copyright (c) 2026 NiteCorp, LLC. All rights reserved. Licensed under NiteLicense 1.3.
+License: NiteLicense 1.3
+Trademark: NiteLicense and NiteCorp are trademarks of NiteCorp, LLC.
+Contact: nitecorpllc@gmail.com
 
-            c. indicate the Licensed Material is licensed under this
-               Public License, and include the text of, or the URI or
-               hyperlink to, this Public License.
-
-       2. You may satisfy the conditions in Section 3(a)(1) in any
-          reasonable manner based on the medium, means, and context in
-          which You Share the Licensed Material. For example, it may be
-          reasonable to satisfy the conditions by providing a URI or
-          hyperlink to a resource that includes the required
-          information.
-
-       3. If requested by the Licensor, You must remove any of the
-          information required by Section 3(a)(1)(A) to the extent
-          reasonably practicable.
-
-       4. If You Share Adapted Material You produce, the Adapter's
-          License You apply must not prevent recipients of the Adapted
-          Material from complying with this Public License.
-
-
-Section 4 -- Sui Generis Database Rights.
-
-Where the Licensed Rights include Sui Generis Database Rights that
-apply to Your use of the Licensed Material:
-
-  a. for the avoidance of doubt, Section 2(a)(1) grants You the right
-     to extract, reuse, reproduce, and Share all or a substantial
-     portion of the contents of the database;
-
-  b. if You include all or a substantial portion of the database
-     contents in a database in which You have Sui Generis Database
-     Rights, then the database in which You have Sui Generis Database
-     Rights (but not its individual contents) is Adapted Material; and
-
-  c. You must comply with the conditions in Section 3(a) if You Share
-     all or a substantial portion of the contents of the database.
-
-For the avoidance of doubt, this Section 4 supplements and does not
-replace Your obligations under this Public License where the Licensed
-Rights include other Copyright and Similar Rights.
-
-
-Section 5 -- Disclaimer of Warranties and Limitation of Liability.
-
-  a. UNLESS OTHERWISE SEPARATELY UNDERTAKEN BY THE LICENSOR, TO THE
-     EXTENT POSSIBLE, THE LICENSOR OFFERS THE LICENSED MATERIAL AS-IS
-     AND AS-AVAILABLE, AND MAKES NO REPRESENTATIONS OR WARRANTIES OF
-     ANY KIND CONCERNING THE LICENSED MATERIAL, WHETHER EXPRESS,
-     IMPLIED, STATUTORY, OR OTHER. THIS INCLUDES, WITHOUT LIMITATION,
-     WARRANTIES OF TITLE, MERCHANTABILITY, FITNESS FOR A PARTICULAR
-     PURPOSE, NON-INFRINGEMENT, ABSENCE OF LATENT OR OTHER DEFECTS,
-     ACCURACY, OR THE PRESENCE OR ABSENCE OF ERRORS, WHETHER OR NOT
-     KNOWN OR DISCOVERABLE. WHERE DISCLAIMERS OF WARRANTIES ARE NOT
-     ALLOWED IN FULL OR IN PART, THIS DISCLAIMER MAY NOT APPLY TO YOU.
-
-  b. TO THE EXTENT POSSIBLE, IN NO EVENT WILL THE LICENSOR BE LIABLE
-     TO YOU ON ANY LEGAL THEORY (INCLUDING, WITHOUT LIMITATION,
-     NEGLIGENCE) OR OTHERWISE FOR ANY DIRECT, SPECIAL, INDIRECT,
-     INCIDENTAL, CONSEQUENTIAL, PUNITIVE, EXEMPLARY, OR OTHER LOSSES,
-     COSTS, EXPENSES, OR DAMAGES ARISING OUT OF THIS PUBLIC LICENSE OR
-     USE OF THE LICENSED MATERIAL, EVEN IF THE LICENSOR HAS BEEN
-     ADVISED OF THE POSSIBILITY OF SUCH LOSSES, COSTS, EXPENSES, OR
-     DAMAGES. WHERE A LIMITATION OF LIABILITY IS NOT ALLOWED IN FULL OR
-     IN PART, THIS LIMITATION MAY NOT APPLY TO YOU.
-
-  c. The disclaimer of warranties and limitation of liability provided
-     above shall be interpreted in a manner that, to the extent
-     possible, most closely approximates an absolute disclaimer and
-     waiver of all liability.
-
-
-Section 6 -- Term and Termination.
-
-  a. This Public License applies for the term of the Copyright and
-     Similar Rights licensed here. However, if You fail to comply with
-     this Public License, then Your rights under this Public License
-     terminate automatically.
-
-  b. Where Your right to use the Licensed Material has terminated under
-     Section 6(a), it reinstates:
-
-       1. automatically as of the date the violation is cured, provided
-          it is cured within 30 days of Your discovery of the
-          violation; or
-
-       2. upon express reinstatement by the Licensor.
-
-     For the avoidance of doubt, this Section 6(b) does not affect any
-     right the Licensor may have to seek remedies for Your violations
-     of this Public License.
-
-  c. For the avoidance of doubt, the Licensor may also offer the
-     Licensed Material under separate terms or conditions or stop
-     distributing the Licensed Material at any time; however, doing so
-     will not terminate this Public License.
-
-  d. Sections 1, 5, 6, 7, and 8 survive termination of this Public
-     License.
-
-
-Section 7 -- Other Terms and Conditions.
-
-  a. The Licensor shall not be bound by any additional or different
-     terms or conditions communicated by You unless expressly agreed.
-
-  b. Any arrangements, understandings, or agreements regarding the
-     Licensed Material not stated herein are separate from and
-     independent of the terms and conditions of this Public License.
-
-
-Section 8 -- Interpretation.
-
-  a. For the avoidance of doubt, this Public License does not, and
-     shall not be interpreted to, reduce, limit, restrict, or impose
-     conditions on any use of the Licensed Material that could lawfully
-     be made without permission under this Public License.
-
-  b. To the extent possible, if any provision of this Public License is
-     deemed unenforceable, it shall be automatically reformed to the
-     minimum extent necessary to make it enforceable. If the provision
-     cannot be reformed, it shall be severed from this Public License
-     without affecting the enforceability of the remaining terms and
-     conditions.
-
-  c. No term or condition of this Public License will be waived and no
-     failure to comply consented to unless expressly agreed to by the
-     Licensor.
-
-  d. Nothing in this Public License constitutes or may be interpreted
-     as a limitation upon, or waiver of, any privileges and immunities
-     that apply to the Licensor or You, including from the legal
-     processes of any jurisdiction or authority.
+NiteLicense and NiteCorp are trademarks of NiteCorp, LLC.
+For written permissions, commercial exemptions, or inquiries, contact: nitecorpllc@gmail.com

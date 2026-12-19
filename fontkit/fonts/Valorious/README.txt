@@ -1,11 +1,11 @@
 Valorious - an original badge-style display serif drawn from scratch by NiteCorp, LLC. No outside font data.
 
-Valorious (1.306)   Valorious.ttf   heavy upright strokes, lighter level strokes, a bracketed wedge serif on every stroke end
+Valorious (1.400)   Valorious.ttf   heavy upright strokes, lighter level strokes, a bracketed wedge serif on every stroke end
 
 A-Z, a-z, 0-9, punctuation and symbols (106 glyphs with the space and .notdef; every character of the standard USA keyboard); UPM 1000, cap height 700, x-height 500,
 ascender 740, descender -210. Every letter, figure and full-size symbol sits exactly on its lines (no overshoot); smaller glyphs
 (periods, commas, quotes, dashes, the TM) keep their own place. Every pair of glyphs gets the same 84-unit gap; lowercase pairs are then kerned to look as far apart as n n (1.301).
-Embedding allowed (fsType 0). License: CC BY 4.0 (LICENSE.txt).
+Embedding allowed (fsType 0). License: NiteLicense 1.3 (LICENSE.txt; CC BY 4.0 until 2026-12-19).
 
 Built with nc-fontkit: python3 fontkit.py build Valorious   (drawing: glyphs.py, settings: font.json)
 It is built in the fontkit (felwintergen/NiteCorpAssets fontkit/fonts/Valorious/); the fonts repo (felwintergen/fonts
@@ -37,3 +37,5 @@ unevene"); the $ follows the S. Every other glyph unchanged.
 scratch", "smoother", "shaped better"): exact curves written straight into the font, heavy sides, light top and bottom, the
 C's upright end and beak, a spine of even weight at a steady slant rolling into round counters, the bottom half the top half
 turned. The $ follows the S. Every other glyph unchanged.
+1.400 (2026-12-19) licensed under NiteLicense 1.3, NiteCorp, LLC (Chief: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3";
+  "bump to next first decimal"); was CC BY 4.0. License, name table and version only; every glyph unchanged.
