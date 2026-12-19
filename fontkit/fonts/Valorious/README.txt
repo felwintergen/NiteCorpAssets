@@ -24,7 +24,8 @@ font.json "auto_kern" (Chief: "fix lowercase valorious kerning"); no outline or 
 slightly longer if needed to not clip the i"); every other glyph unchanged.
 1.303 (2026-12-18) new lowercase s: narrower (345, was 385), lighter spine, smaller end flares, top bowl a little narrower
 than the bottom (Chief: "make lowercase s look better"); every other glyph unchanged.
-1.304 (2026-12-18) S and s drawn from scratch (Chief: "make both lowercase and uppercase S from scratch"): built like the C and O,
-two bowls cut from the font's rings, a heavy spine through the middle and the C's beak serif on both ends; the $ follows the new S.
+1.304 (2026-12-18) S and s drawn from scratch (Chief: "make both lowercase and uppercase S from scratch", then "make it styled after
+the other letters"): one stroke built from the font's own pieces, the top end is the 2's and 3's flared end turned to the right, the
+bottom bowl and its end are the 3's and 5's, and the spine is as heavy as the 2's; the small s is the same drawing at x-height.
 Every straight edge is now exactly upright or level (Chief: "make sure all glyphs arent rotated/tilted at all"): C, G, @, { } and the
 TM each had an edge a hair (under 1 degree) off, from tracing. The i and j dots were checked: both sit at exactly 608-740.
