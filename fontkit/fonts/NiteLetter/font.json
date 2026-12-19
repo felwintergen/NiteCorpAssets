@@ -22,6 +22,6 @@
   "upm": 1000,
   "cap": 700,
   "xheight": 480,
-  "source": "felwintergen/vp-fonts NiteLetter/ (drawing scripts stay there)",
+  "source": "felwintergen/fonts NiteLetter/ (drawing scripts stay there)",
   "description": "An original high-contrast serif, drawn for the NiteCorp wordmark."
 }

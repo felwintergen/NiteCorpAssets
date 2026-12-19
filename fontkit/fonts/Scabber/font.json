@@ -18,6 +18,6 @@
   "upm": 1000,
   "cap": 800,
   "xheight": 569,
-  "source": "felwintergen/vp-fonts zips/scabber-font.zip",
+  "source": "felwintergen/fonts zips/scabber-font.zip",
   "description": "Scabber by GGBotNet, CC0 1.0 Universal (public domain dedication)"
 }

@@ -4,7 +4,7 @@ NiteStone (2.100)        NiteStone-Regular.ttf   every line one heavy weight (98
 NiteStone Lite (2.100)   NiteStone-Lite.ttf      every line one thin weight (24 capitals, 22 lowercase)
 
 Made 2026-12-08 as the first try at the NiteLetter (then NiteCorp Serif) weights; Chief kept them as their own family under a new name.
-Built from centre lines (source: vp-fonts NiteLetter/source/monogen.py, buildall.sh).
+Built from centre lines (source: fonts NiteLetter/source/monogen.py, buildall.sh).
 
 UPM 1000, cap height 700, x-height 480; A-Z, a-z, 0-9, punctuation and symbols (104 with the space); spaced and kerned optically from 2.100 (see below);
 the TM and copyright sign are small raised marks 8 units after the letter before them. Embedding allowed (fsType 0).

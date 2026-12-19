@@ -18,6 +18,6 @@
   "upm": 8192,
   "cap": 5736,
   "xheight": 4302,
-  "source": "felwintergen/vp-fonts zips/unitblock-font.zip",
+  "source": "felwintergen/fonts zips/unitblock-font.zip",
   "description": "Unitblock by GGBotNet, CC0 1.0 Universal (public domain dedication)"
 }

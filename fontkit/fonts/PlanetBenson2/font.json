@@ -21,6 +21,6 @@
   "upm": 1000,
   "cap": 625,
   "xheight": 625,
-  "source": "felwintergen/vp-fonts zips/planet_benson.zip",
+  "source": "felwintergen/fonts zips/planet_benson.zip",
   "description": "Planet Benson 2 by Ray Larabie, CC0 1.0 Universal (public domain dedication)"
 }

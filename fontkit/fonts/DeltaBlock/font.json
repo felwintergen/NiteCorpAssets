@@ -19,6 +19,6 @@
   "upm": 2048,
   "cap": 1600,
   "xheight": 1280,
-  "source": "felwintergen/vp-fonts zips/delta-block.zip",
+  "source": "felwintergen/fonts zips/delta-block.zip",
   "description": "Delta Block by GGBotNet, CC0 1.0 Universal (public domain dedication)"
 }

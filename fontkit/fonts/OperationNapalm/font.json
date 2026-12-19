@@ -19,6 +19,6 @@
   "upm": 2048,
   "cap": 1400,
   "xheight": 1032,
-  "source": "felwintergen/vp-fonts zips/operation-napalm-font.zip",
+  "source": "felwintergen/fonts zips/operation-napalm-font.zip",
   "description": "Operation Napalm by GGBotNet, CC0 1.0 Universal (public domain dedication)"
 }
