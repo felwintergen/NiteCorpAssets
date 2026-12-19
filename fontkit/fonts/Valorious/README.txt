@@ -33,6 +33,6 @@ TM each had an edge a hair (under 1 degree) off, from tracing. The i and j dots 
 1.305 (2026-12-19) U: both arms the same weight, the right arm was the thin one (Chief: "fix the U's being uneven size"). S and s:
 the bottom half is the top half turned half a turn about the middle, so both bowls and both ends match (Chief: "fix S's being
 unevene"); the $ follows the S. Every other glyph unchanged.
-1.306 (2026-12-19) S and s rebuilt from the C and c's own parts: the same round bowls, thick left side and upright beak serif
-on the end, the bottom half the top half turned, a diagonal spine (Chief: "make them uniform with the other letter style").
-The $ follows the S. Every other glyph unchanged.
+1.306 (2026-12-19) S and s drawn again from scratch as one hand-placed outline (Chief: "make them uniform with the other letter
+style", "make it from scratch"): heavy sides, light top and bottom, upright cut ends with a beak like the C's, a smooth spine,
+the bottom half the top half turned. The $ follows the S. Every other glyph unchanged.
