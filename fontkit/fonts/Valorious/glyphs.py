@@ -188,10 +188,26 @@ def ess3(W, H, tk, lev, fl):
     top end is the 2's and 3's flared end turned to the right, the bottom bowl and its end are the 3's and 5's, and the spine is as
     heavy as the 2's. Drawn on the capital's 470 x 700 frame and scaled for the small s."""
     kx, ky = W / 470.0, H / 700.0; top, bot = H - lev / 2 + OS, lev / 2 - OS
-    P = [(404, 560, fl), (352, 650, lev + 8), (230, None, lev), (100, 642, lev + 30), (58, 535, tk - 6), (112, 425, tk - 14),
-         (235, 352, tk + 2), (368, 282, tk - 14), (432, 172, tk + 2), (390, 66, lev + 30), (240, -1, lev), (105, 55, lev + 10), (40, 160, fl + 2)]
+    P = [(404, 560, fl), (350, 640, lev + 6), (230, None, lev), (106, 622, lev + 26), (58, 525, tk - 6), (112, 425, tk - 14),
+         (235, 352, tk + 2), (368, 282, tk - 14), (432, 176, tk + 2), (386, 80, lev + 26), (240, -1, lev), (108, 62, lev + 8), (40, 160, fl + 2)]
     pts = [(x * kx, top if y is None else bot if y == -1 else y * ky, w) for x, y, w in P]
-    g = G(); stroke(g, pts, 300); return g
+    # the stroke's edges, not its middle line, must meet the top and bottom lines: the smooth curve bulged past them and the
+    # line clip cut it flat (Chief 2026-12-18: "fix it being cut off on top and bottom"); squeeze it until the ink spans 0..H
+    smp = spline(pts, 300)
+    for _ in range(6):
+        y0, y1 = _ribbon_span(smp)
+        if abs(y0) < 0.5 and abs(y1 - H) < 0.5: break
+        a = H / (y1 - y0); smp = [(x, (y - y0) * a, w) for x, y, w in smp]
+    g = G(); ribbon(g, smp); return g
+
+def _ribbon_span(P):
+    lo, hi = 1e9, -1e9
+    for i, (x, y, w) in enumerate(P):
+        a = P[max(0, i - 1)]; b = P[min(len(P) - 1, i + 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]; ln = math.hypot(dx, dy) or 1
+        e = abs(dx / ln) * w / 2
+        lo, hi = min(lo, y - e), max(hi, y + e)
+    return lo, hi
 
 def cS(): return ess3(470, CAP, TC, HL, 102)
 
