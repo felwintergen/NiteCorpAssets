@@ -80,7 +80,7 @@ Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp use
 | NiteStone | `NiteStone` | 2.100 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Sans |
 | NiteType | `NiteType` | 1.200 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Serif |
 | NiteZen | `NiteZen` | 1.7 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Brush |
-| Valorious | `Valorious` | 1.304 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | - |
+| Valorious | `Valorious` | 1.305 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | - |
 | Vascaro | `Vascaro` | 1.000 / 1.500 | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Script |
 
 `font.json` can hold `auto_kern` (2.6.1): `{"glyphs": "abc...", "strength": 100}` kerns every pair among those glyphs on every `build` (the same as `edit auto-kern`), so the kerning is part of the font and survives rebuilds. Valorious uses it for its lowercase (Chief 2026-12-18: "fix lowercase valorious kerning"). `kern_pairs` (2.6.2): `{"ij": -230}` sets single pairs by eye after `auto_kern` (Valorious i j and f g, Chief 2026-12-18).
