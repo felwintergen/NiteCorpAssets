@@ -211,7 +211,7 @@ def _ribbon_span(P):
         lo, hi = min(lo, y - e), max(hi, y + e)
     return lo, hi
 
-def ess4(W, H, tl, ty, tk, xr, dn, back, ry=0.262, a1=206):
+def ess4(W, H, tl, ty, tk, xr, dn, back, ry=0.27, a1=196):
     """1.306 (Chief 2026-12-19: "make them uniform with the other letter style"): the S is built from the C's own parts: the top
     bowl is the C's ring (same thick left side, light top, same upright beak serif on the end) run on round the lower left, the
     bottom bowl is the same piece turned half a turn, and a heavy spine joins them"""
@@ -227,11 +227,13 @@ def ess4(W, H, tl, ty, tk, xr, dn, back, ry=0.262, a1=206):
     def mid(a):
         p = sell(*outer, a, a + 1e-3, 2.3, 2)[0]; q = sell(*inner, a, a + 1e-3, 2.3, 2)[0]
         return ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, math.hypot(p[0] - q[0], p[1] - q[1]))
-    P = [mid(a1 - 24), mid(a1 - 6)]
+    # the spine follows the bowl's own middle line out of the curve (no corner where it joins), then crosses on a diagonal
+    P = [mid(a1 - 50), mid(a1 - 30), mid(a1 - 10), mid(a1 + 8)]
+    P = [(x, y, w * k) for (x, y, w), k in zip(P, (0.9, 0.94, 0.98, 1.0))]     # start inside the bowl: no nick on the outer edge
     P = P + [(W / 2, H / 2, tk)] + [(W - x, H - y, w) for x, y, w in reversed(P)]
     stroke(g, P, 300); return g
 
-def cS(): return ess4(500, CAP, TC + 8, HL, TC + 6, .62, 92, 64)
+def cS(): return ess4(520, CAP, TC + 8, HL, TC + 4, .62, 92, 64)
 
 def cT():
     g = G(); W = 590
@@ -356,7 +358,7 @@ def lr():
 def ls():
     # 1.304 (Chief 2026-12-18: "make both lowercase and uppercase S from scratch", "make it styled after the other letters")
     # 1.306: built like the c (see ess4)
-    return ess4(372, XH, T + 4, hl, T + 8, .60, 70, 50)
+    return ess4(380, XH, T + 4, hl, T + 4, .60, 70, 50)
 
 def lt():
     g = G()
@@ -530,7 +532,7 @@ def p_at():
     stroke(g, [(cx + 116, cy - 110, 84), (cx + 170, cy - 180, 60), (cx + 270, cy - 196, 50), (cx + 362, cy - 120, 52), (cx + 393, cy, 54), (cx + 393, cy + 60, 54)], 160)
     return g
 def p_dollar():
-    g = cS(); g.rect(250 - 30, -92, 250 + 30, CAP + 92); return g
+    g = cS(); g.rect(260 - 30, -92, 260 + 30, CAP + 92); return g
 def _circled(inner, k, dx, dy):
     g = G(); R = 350
     g.add(sell(R, 350, R, R, 0, 360, 2.0, 160)); g.cut(sell(R, 350, R - 46, R - 46, 0, 360, 2.0, 160))
