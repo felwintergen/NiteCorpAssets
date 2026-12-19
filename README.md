@@ -9,7 +9,7 @@ Attribution is required for any NiteCorp, LLC assets.
 
 This info is subject to change and may change in the future.
 
-© 2026 NiteCorp, LLC. All rights reserved.
+© 2026-2027 NiteCorp, LLC. All rights reserved.
 
 ## Contents
 
