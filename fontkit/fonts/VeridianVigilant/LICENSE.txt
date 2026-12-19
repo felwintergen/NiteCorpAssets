@@ -1,5 +1,5 @@
 Font: Veridian Vigilant (Regular, Bold) by NiteCorp, LLC
-Version: 1.000
+Version: 1.100
 License: NiteLicense 1.3 (NiteCorp, LLC), given in full below (Chief 2026-12-19: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3").
 Copyright (c) 2026 NiteCorp, LLC. All rights reserved. Licensed under NiteLicense 1.3.
 Credit line: "Veridian Vigilant font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3)"

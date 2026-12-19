@@ -61,3 +61,14 @@ Checked before use (rule 5). A web search is not a legal clearance.
 
 - 2026-12-12: Chief confirmed the name: "our names are all good" (no further search asked for).
 
+## Name check: Veridian
+
+Checked before use (rule 5). A web search is not a legal clearance.
+
+- 2026-12-19: "Veridian": kit check: clear; web search (fonts and trademarks): web: "Veridian" font typeface (2026-12-19); result: no font or font trademark named Veridian found; Veridian is the game name (Veridian Police); our OFL Veridian Premium / Veridian Modified are separate families; chosen by Chief: yes
+
+## Name check: Veridian Vigilant
+
+Checked before use (rule 5). A web search is not a legal clearance.
+
+- 2026-12-19: "Veridian Vigilant": kit check: clear; web search (fonts and trademarks): web: "Veridian" font typeface; "Vigilant" font typeface trademark (2026-12-19); result: no font named Veridian Vigilant found; VIGILANT is a US word mark (reg. 4775135, classes 009/042, Vigilant IP Holdings LLC, cybersecurity), not a font mark; reported to Chief 2026-12-19; chosen by Chief: yes
