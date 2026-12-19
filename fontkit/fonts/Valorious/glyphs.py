@@ -259,7 +259,52 @@ def ess6(W, H, tl, ty, hs, tip):
     pts = half + [(W - x, H - y) for x, y in half]
     return G().add(pts)
 
-def cS(): return ess6(520, CAP, TC + 8, HL, 68, 512)
+def ess7(W, H, tl, ty, tk, tip, ang=33):
+    """1.306 (Chief 2026-12-19: "smoother", "shaped better"): the S as exact curves written straight into the font (no fill and
+    trace, so no flat facets): heavy sides, light top and bottom, the C's upright end and beak, a spine of even weight at a
+    steady slant that rolls into round counters (no corners where it meets them); the bottom half is the top half turned"""
+    k = H / 700.0; q = W / 520.0; xc = W * .905; cx = W / 2; my = H / 2
+    a = math.radians(ang); d = (math.cos(a), -math.sin(a)); hs = tk / (2 * math.cos(a))
+    P = lambda x, y: (float(x), float(y))
+    O0 = P(xc, H - 50 * k); T_ = P(cx - 6 * q, H); L = P(2, H - 168 * k); lo = P(cx, my - hs)
+    R = P(W - tl, 140 * k); B = P(cx - 4 * q, ty); jx = W - (xc - 64 * q); Jb = P(jx, ty + 18 * k); J = P(W - jx, H - ty - 18 * k)
+    h1 = 0.42 * math.hypot(lo[0] - L[0], lo[1] - L[1]); h2 = 0.48 * math.hypot(R[0] - lo[0], R[1] - lo[1])
+    half = [('curve', P(xc - 30 * q, H - ty - 34 * k), P(xc - 14 * q, H - ty - 64 * k), P(xc - 14 * q, tip)),
+            ('line', P(xc, tip)), ('line', O0),
+            ('curve', P(xc - 36 * q, H - 18 * k), P(cx + 0.55 * (xc - cx), H), T_),
+            ('curve', P(T_[0] - 0.56 * (T_[0] - 2), H), P(2, L[1] + 0.56 * (H - L[1])), L),
+            ('curve', P(2, L[1] - 0.45 * (L[1] - lo[1])), P(lo[0] - h1 * d[0], lo[1] - h1 * d[1]), lo),
+            ('curve', P(lo[0] + h2 * d[0], lo[1] + h2 * d[1]), P(W - tl, R[1] + 0.56 * (lo[1] - R[1])), R),
+            ('curve', P(W - tl, R[1] - 0.56 * (R[1] - ty)), P(B[0] + 0.56 * (W - tl - B[0]), ty), B),
+            ('curve', P(cx - 70 * q, ty), P(jx + 30 * q, ty + 6 * k), Jb)]
+    rot = lambda p: (W - p[0], H - p[1])
+    con = [('move', J)] + half + [(op[0],) + tuple(rot(p) for p in op[1:]) for op in half]
+    con = _reverse(con)                              # outer contour clockwise
+    g = G(); g.add(list(_samples(con))); g.exact = [con]; return g
+
+def _samples(con):
+    p0 = None
+    for op in con:
+        if op[0] == 'curve':
+            for t in [i / 24 for i in range(1, 25)]:
+                yield tuple((1-t)**3*p0[j] + 3*(1-t)**2*t*op[1][j] + 3*(1-t)*t*t*op[2][j] + t**3*op[3][j] for j in (0, 1))
+            p0 = op[3]
+        else: p0 = op[1]; yield p0
+
+def _reverse(con):
+    """the same closed contour run the other way"""
+    pts = [con[0][1]]; segs = []
+    for op in con[1:]:
+        segs.append(op); pts.append(op[-1])
+    pts.append(con[0][1]); out = [('move', con[0][1])]
+    full = segs + ([] if segs[-1][-1] == con[0][1] else [('line', con[0][1])])
+    starts = ([con[0][1]] + [op[-1] for op in segs])[:len(full)]
+    for op, st in zip(reversed(full), reversed(starts)):
+        if op[0] == 'curve': out.append(('curve', op[2], op[1], st))
+        else: out.append(('line', st))
+    return out[:-1] if out[-1][0] == 'line' and out[-1][-1] == out[0][1] else out
+
+def cS(): return ess7(520, CAP, TC + 8, HL, TC + 8, 512)
 
 def cT():
     g = G(); W = 590
@@ -384,7 +429,7 @@ def lr():
 def ls():
     # 1.304 (Chief 2026-12-18: "make both lowercase and uppercase S from scratch", "make it styled after the other letters")
     # 1.306: built like the c (see ess4)
-    return ess6(390, XH, T + 4, hl, 58, 372)
+    return ess7(390, XH, T + 4, hl, T + 2, 372)
 
 def lt():
     g = G()
@@ -558,7 +603,8 @@ def p_at():
     stroke(g, [(cx + 116, cy - 110, 84), (cx + 170, cy - 180, 60), (cx + 270, cy - 196, 50), (cx + 362, cy - 120, 52), (cx + 393, cy, 54), (cx + 393, cy + 60, 54)], 160)
     return g
 def p_dollar():
-    g = cS(); g.rect(260 - 30, -92, 260 + 30, CAP + 92); return g
+    g = cS(); g.rect(260 - 30, -92, 260 + 30, CAP + 92)
+    g.exact.append([('move', (230.0, -92.0)), ('line', (230.0, CAP + 92.0)), ('line', (290.0, CAP + 92.0)), ('line', (290.0, -92.0))]); return g
 def _circled(inner, k, dx, dy):
     g = G(); R = 350
     g.add(sell(R, 350, R, R, 0, 360, 2.0, 160)); g.cut(sell(R, 350, R - 46, R - 46, 0, 360, 2.0, 160))

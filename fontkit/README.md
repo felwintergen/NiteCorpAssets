@@ -91,4 +91,6 @@ Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp use
 - `build` straightens every traced edge that is within 1.5 degrees of upright or level, so a font drawn in the kit comes out with no tilt.
 - Family specimen glyph lists draw every glyph at one size (a wide glyph such as the j was shrunk, so its dot sat lower than the i's).
 
-2.7.1 (Chief 2026-12-19: "make it smoother"): `font.json` can hold `smooth`, a string of glyphs that `build` writes as true curves instead of short straight lines, so they show no flat facets at large sizes. Corners and long straight edges stay sharp. Valorious uses it for S, s and $.
+2.7.1 (Chief 2026-12-19: "make it smoother"): `font.json` can hold `smooth`, a string of glyphs that `build` writes as true curves instead of short straight lines, so they show no flat facets at large sizes. Corners and long straight edges stay sharp.
+
+2.7.2 (Chief 2026-12-19: "smoother", "shaped better"): a glyph drawing can carry exact curves (`g.exact`: contours of `('move', p)`, `('line', p)`, `('curve', c1, c2, p)`). `build` writes those straight into the font as true curves, with no fill and trace, so the edge is as smooth as drawn. Valorious draws S, s and $ this way.

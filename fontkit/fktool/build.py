@@ -4,6 +4,7 @@ import numpy as np, cv2
 from skimage import measure
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.agl import UV2AGL
 from . import common, policy as hardrules
 
@@ -62,6 +63,50 @@ def _smooth(pen, r, corner=32, long=34):
         else: offs.append(r[i])
     pen.closePath()
 
+def _exact_pts(cs):
+    for con in cs:
+        p0 = None
+        for op in con:
+            if op[0] == 'curve':
+                a, b, d = op[1], op[2], op[3]
+                for i in range(1, 33):
+                    t = i / 32; yield tuple((1-t)**3*p0[j] + 3*(1-t)**2*t*a[j] + 3*(1-t)*t*t*b[j] + t**3*d[j] for j in (0, 1))
+                p0 = d
+            else: p0 = op[1]; yield p0
+
+def _undouble(gl):
+    """drop an on-curve point that repeats the one before it (two curve ends that round to the same unit; rule 14)"""
+    from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+    c, f, e = list(gl.coordinates), list(gl.flags), list(gl.endPtsOfContours); keep = []; s0 = 0; ends = []
+    for end in e:
+        idx = list(range(s0, end + 1)); kept = []
+        for j, i in enumerate(idx):
+            p = idx[j - 1]
+            if c[i] == c[p] and f[i] & 1 and f[p] & 1 and len(idx) - (j + 1 - len(kept)) > 3: continue
+            kept.append(i)
+        keep += kept; ends.append(len(keep) - 1); s0 = end + 1
+    gl.coordinates = GlyphCoordinates([c[i] for i in keep]); gl.flags = bytearray(f[i] for i in keep); gl.endPtsOfContours = ends
+    return gl
+
+def _exact_x(cs):
+    xs = [p[0] for p in _exact_pts(cs)]; return min(xs), max(xs)
+
+def _exact_draw(pen, cs, dx):
+    """contours of ('move', p) / ('line', p) / ('curve', c1, c2, p), drawn outer clockwise"""
+    sh = lambda p: (p[0] + dx, p[1])
+    for con in cs:
+        # start just after a straight edge, so that edge is the one closePath draws and no point is written twice (rule 14)
+        segs = con[1:]; starts = [con[0][1]] + [op[-1] for op in segs[:-1]]
+        if segs and segs[-1][-1] != con[0][1]: segs = segs + [('line', con[0][1])]; starts = starts + [segs[-2][-1]]
+        k = max([i for i, op in enumerate(segs) if op[0] == 'line'], default=None)
+        if k is not None:
+            order = segs[k + 1:] + segs[:k]; con = [('move', segs[k][-1])] + order
+        for op in con:
+            if op[0] == 'move': pen.moveTo(sh(op[1]))
+            elif op[0] == 'line': pen.lineTo(sh(op[1]))
+            else: pen.curveTo(sh(op[1]), sh(op[2]), sh(op[3]))
+        pen.closePath()
+
 def orient(cs):
     """outer contours clockwise, holes counter-clockwise"""
     def inside(p, poly):
@@ -94,7 +139,10 @@ def build(name, only=None):
     glyphs = {}
     for ch, fn in F.GLYPHS.items():
         if only and ch not in only and ch in cache: glyphs[ch] = cache[ch]; continue
-        img = raster(fn()); k = PX // DS
+        g = fn()
+        if getattr(g, 'exact', None):        # (2.7.2) a glyph drawn as exact curves is written as it is: no fill, no tracing
+            glyphs[ch] = {'exact': g.exact}; continue
+        img = raster(g); k = PX // DS
         for chars, (lo, hi) in c.get('clip', {}).items():          # cut anything poking past the glyph's own lines (rule 12)
             if ch in chars:
                 if hi is not None: img[:max(0, (Y0 + HU - hi) * k), :] = 0
@@ -104,7 +152,13 @@ def build(name, only=None):
     SB = c['side_bearing']; order = ['.notdef', 'space'] + [gname(ch) for ch in F.GLYPHS]
     cmap = {32: 'space', 0xA0: 'space'}; pens, metrics = {}, {}
     for ch, cs in glyphs.items():
-        cmap[ord(ch)] = gname(ch); xs = [x for q in cs for x, _ in q]; xmin, xmax = min(xs), max(xs)
+        cmap[ord(ch)] = gname(ch)
+        if isinstance(cs, dict):
+            xmin, xmax = _exact_x(cs['exact']); lsb = SB + c['lsb_extra'].get(ch, 0); dx = lsb - xmin
+            pen = TTGlyphPen(None); _exact_draw(Cu2QuPen(pen, 0.4), cs['exact'], dx)
+            pens[gname(ch)] = _undouble(pen.glyph()); metrics[gname(ch)] = (round(xmax - xmin + lsb + SB + c['rsb_extra'].get(ch, 0)), lsb)
+            continue
+        xs = [x for q in cs for x, _ in q]; xmin, xmax = min(xs), max(xs)
         lsb = SB + c['lsb_extra'].get(ch, 0); dx = lsb - xmin; pen = TTGlyphPen(None)
         for q in cs:
             r = []
