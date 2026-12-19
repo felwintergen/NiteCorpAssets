@@ -5,6 +5,8 @@ Items in this repo are created by **NiteCorp, LLC**. Copyright 2026-2027, all ri
 
 License: NiteLicense 1.3 for everything NiteCorp, LLC made here (`LICENSE.txt`; Chief 2026-12-19: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3"). Third-party fonts keep their own licenses. Everything is free of charge. No payment is expected for usage or download of any assets in this repository.
 
+Each asset is governed by its own license: the LICENSE.txt in its folder (for example `fonts/<Family>/LICENSE.txt`, `fontkit/LICENSE.txt`), or the license named in its README. Where an asset's own license differs from this repo's `LICENSE.txt`, the asset's own license applies to that asset (Chief 2026-12-19: "clarify in nitecorpassets readme that each asset is governed by its own license").
+
 Attribution is required for any NiteCorp, LLC assets.
 
 This info is subject to change and may change in the future.
