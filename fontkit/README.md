@@ -81,6 +81,8 @@ Every NiteCorp font (NiteLicense 1.3) and every CC0 or public-domain font NiteCo
 | NiteType | `NiteType` | 1.300 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Serif |
 | NiteZen | `NiteZen` | 1.8 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Brush |
 | Valorious | `Valorious` | 1.400 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
+| Veridian (Regular, Bold) | `Veridian` | 1.000 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
+| Veridian Vigilant (Regular, Bold) | `VeridianVigilant` | 1.000 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
 | Vascaro | `Vascaro` | 1.600 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Script |
 
 `font.json` can hold `auto_kern` (2.6.1): `{"glyphs": "abc...", "strength": 100}` kerns every pair among those glyphs on every `build` (the same as `edit auto-kern`), so the kerning is part of the font and survives rebuilds. Valorious uses it for its lowercase (Chief 2026-12-18: "fix lowercase valorious kerning"). `kern_pairs` (2.6.2): `{"ij": -230}` sets single pairs by eye after `auto_kern` (Valorious i j and f g, Chief 2026-12-18).
@@ -98,3 +100,5 @@ Every NiteCorp font (NiteLicense 1.3) and every CC0 or public-domain font NiteCo
 2.7.3 (Chief 2026-12-19: "all our font licenses should note if embedding is allowed"): `check` fails a NiteFont (not third_party) whose folder LICENSE.txt has no "Embedding:" line. Every NiteCorp font license now says "Embedding: allowed" (all are fsType 0, Installable).
 
 2.8.0 (Chief 2026-12-19: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3"): the kit and every NiteFont move from CC BY 4.0 to NiteLicense 1.3 (`LICENSE.txt`, also at https://github.com/felwintergen/NiteCorpAssets/blob/main/LICENSE.txt). Locked rules 1 and 4 changed (and 29: NiteLicense's "all rights reserved" notice is ours, not a kept-out license), opened with the key from Chief's PC and sealed again. `build` writes NiteLicense names (copyright notice, trademark, license text and link); `check` rule 4 wants them in our fonts; `edit nitelicense <file> --version V` sets them on a font made outside the kit. Each family went up one first decimal (Chief: "bump to next first decimal"): CorpGrid 1.7, Militaire 4.3, NiteBlock 1.100, NiteLetter 5.500, NiteStone 2.200, NiteType 1.300, NiteZen 1.8, Valorious 1.400, Vascaro 1.600; glyphs unchanged. Copies released before 2026-12-19 keep CC BY 4.0. Third-party fonts keep their own licenses.
+
+Fonts added 2026-12-19 (Chief: "give font files to veridian and veridian vigilant, bring them into fonts and fontkit"): Veridian and Veridian Vigilant 1.000 (Regular, Bold; prebuilt), the first font files of the NiteHub Font studio drawings, built in the fonts repo (`Veridian/source/`, `VeridianVigilant/source/`). Kit version unchanged (fonts only).

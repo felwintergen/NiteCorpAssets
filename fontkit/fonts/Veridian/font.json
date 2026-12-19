@@ -1,0 +1,26 @@
+{
+  "family": "Veridian",
+  "chief_named": true,
+  "version": "1.000",
+  "license": "nitelicense-1.3",
+  "license_name": "NiteLicense 1.3, NiteCorp, LLC",
+  "prebuilt": true,
+  "files": [
+    "Veridian-Regular.ttf",
+    "Veridian-Bold.ttf"
+  ],
+  "styles": [
+    "Regular",
+    "Bold"
+  ],
+  "file_styles": {
+    "Veridian-Regular.ttf": "Regular",
+    "Veridian-Bold.ttf": "Bold"
+  },
+  "ignore": [],
+  "upm": 1000,
+  "cap": 700,
+  "xheight": 500,
+  "source": "felwintergen/fonts Veridian/ (built from the NiteHub Font studio exports there)",
+  "description": ""
+}

@@ -1,0 +1,10 @@
+Veridian 1.000 - a NiteFont, product of NiteCorp, LLC
+Our own sans-serif: even-weight strokes, squared-off round letters, flat terminals, tall x-height, open apertures; for HUD text, signs, labels and menus.
+Styles: Veridian Regular (Veridian-Regular.ttf) and Veridian Bold (Veridian-Bold.ttf). 103 characters each: A-Z, a-z, 0-9, the USA keyboard marks and – — ‘ ’ “ ” • ° × ·; 1932 kerning pairs.
+Original design drawn from scratch for NiteCorp (centre-line strokes, no outside font data), on NiteHub's Font studio tab (db fontstudio/veridian-sans and fontstudio/veridian-sans-bold).
+License: NiteLicense 1.3 (LICENSE.txt). Credit line: "Veridian font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3)".
+Embedding: installable (fsType 0).
+Metrics: UPM 1000, cap height 700, x-height 500, ascent 800 / descent -200.
+Build: source/buildall.sh (run from the fonts repo root) turns the studio exports in source/*.json (studio version 5, 2026-11-09) into the TTFs with source/build_from_studio.py (fontTools; quadratic curves, doubled points merged, kerning as a GPOS kern feature).
+Drawing history: designed in the Font studio 2026-11 (status "testing"); CC BY 4.0 chosen for the studio fonts 2026-12-06, NiteLicense 1.3 from 2026-12-19 (no files were released under CC BY).
+1.000 (2026-12-19): first font files, built from the studio drawings unchanged (Chief 2026-12-19: "give font files to veridian and veridian vigilant, bring them into fonts and fontkit").
