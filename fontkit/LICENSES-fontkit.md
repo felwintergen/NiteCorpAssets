@@ -45,7 +45,7 @@ Each font folder in `fonts/` holds its own `LICENSE.txt`.
 | Font | By | License | Credit line |
 |---|---|---|---|
 | CorpGrid, CorpGrid Grunt | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | CorpGrid font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| Militaire, Militaire Midline, Militaire Retro | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Militaire font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| Militaire, Militaire Plain, Militaire Midline, Militaire Retro | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Militaire font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | NiteBlock | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteBlock font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | NiteLetter | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteLetter font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | NiteStone | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteStone font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |

@@ -7,6 +7,7 @@
   "prebuilt": true,
   "files": [
     "Militaire.ttf",
+    "Militaire-Plain.ttf",
     "Militaire-Midline.ttf",
     "Militaire-Retro.ttf"
   ],
@@ -15,6 +16,9 @@
   ],
   "file_styles": {
     "Militaire.ttf": [
+      "Display"
+    ],
+    "Militaire-Plain.ttf": [
       "Display"
     ]
   },

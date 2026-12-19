@@ -13,10 +13,13 @@ Files
   Militaire-Retro.ttf       the same font with every figure blocky like the 0 (straight sides, chamfered corners), each with the line cut through
   Militaire.ttf             Militaire, the main font (was Militaire United): Militaire Midline with no stencil cut at all (letters and figures closed); same shapes, weight, size and spacing
                             All three: 121 glyphs ( A-Z 0-9 . , - : ; / ' " ! ? ( ) [ ] < > | + = _ * # $ % & and space; { } @ ^ and ~ are icons (see below); beyond the keyboard (icons share one blocky style: octagon rings, flat ends, faceted curves, one stroke weight): x . o No. radiation, radiation inverted (private-use U+E000: type E000 then Alt+X in Word), biohazard (traced from a supplied reference sign) 4 arrows cross; lowercase maps to caps, there is no lowercase design; also: yen lira won, degree C and F, copyright registered trademark, circled i, no sign, skull, anchor, caduceus, bolt, plane, envelope, pencil, comet, check, X mark, pointing hands, circled star, pentagram, pinwheel star, fleur-de-lis, crosshair, crossed swords, double !, regulus crown, hammer and sickle; U+1D4E is a small tick for the flanked ! mark; variation selectors FE0E/FE0F draw nothing)
+  Militaire-Plain.ttf       Militaire with an open 0: no line through the 0 (the 0 then looks like the O); every other glyph, width and
+                            spacing the same (was Militaire United Plain; renamed with the rest in 4.2)
   Militaire-specimen.png   the one preview picture: the specimens of Militaire, Militaire Midline and Militaire Retro stacked (full set, real label lines on label colours, size ramp)
   source/make_militaire_font.py   generator (MILITAIRE_VARIANT=midline|retro|main python3 make_militaire_font.py [out.ttf]; needs numpy, scipy, scikit-image, opencv, pillow, fonttools)
   source/smooth_militaire.py   4.0 smoothing (python3 smooth_militaire.py rough.ttf out.ttf "Militaire Midline" 4.0)
   source/align_lines.py   4.1 / Rough 3.3 line-up (python3 align_lines.py font.ttf [out.ttf] [version])
+  source/make_plain_zero.py   makes Militaire Plain from Militaire (python3 make_plain_zero.py Militaire.ttf Militaire-Plain.ttf)
   source/fix_d.py   3.2 D fix, run on each generator build (python3 fix_d.py font.ttf)
   source/make_militaire_preview.py   the one preview picture (python3 make_militaire_preview.py BarlowCondensed-Bold.ttf)
   source/make_militaire_specimen.py   specimen sheet (python3 make_militaire_specimen.py font.ttf out.png BarlowCondensed-Bold.ttf; small print in Barlow Condensed, SIL OFL)
@@ -93,9 +96,13 @@ History
   figure 0-9 in all six fonts sits exactly on the baseline (0) and reaches exactly the cap line (1400). The smoothing (4.0) had left
   letters up to 35 units short; the Rough fonts were off by 1-2. Each glyph is stretched in two halves around the middle of the cut
   (700) so the stencil cut stays level. source/align_lines.py.
+- 4.1: Militaire United Plain (Chief 2026-12-18: "make a new type of that font without the line through the 0"): Militaire United with its slash
+  taken out of the 0; the counter is the old one's own curve, evened left to right. Nothing else changed; the other fonts are unchanged. First
+  used for the pistol slide engravings (Warden 40, Sutton48). Web search 2026-12-18: no font of this name found.
 - 4.2 (Chief, 2026-12-18): renamed. Militaire United is now the main font, Militaire (Militaire.ttf), and Militaire Standard is now
   Militaire Midline (Militaire-Midline.ttf) (Chief: "Militaire Uniform is now the standard Militaire", "what was the standard Militaire
   becomes Militaire Recon", then "Militaire Midline": Recon and Militia are names of existing fonts). Militaire Retro keeps its name.
   The three Rough fonts are retired (Chief: "rough militaires get retired"); they are in the repo's quarantine. Names only: the letters,
   spacing and kerning are unchanged. Generator variants are now MILITAIRE_VARIANT=midline|retro|main. Preview remade with
   make_militaire_preview.py (small print in Liberation Sans Narrow Bold, SIL OFL, because Barlow Condensed was not at hand).
+  Militaire United Plain is renamed Militaire Plain (Militaire-Plain.ttf) with the others.
