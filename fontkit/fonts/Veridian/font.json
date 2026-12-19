@@ -22,5 +22,12 @@
   "cap": 700,
   "xheight": 500,
   "source": "felwintergen/fonts Veridian/ (built from the NiteHub Font studio exports there)",
-  "description": ""
+  "description": "",
+  "dismissed": [
+    {
+      "flag": "spacing",
+      "reason": "Chief 2026-12-19: veridian kerning - it is perfect actually",
+      "date": "2026-12-19"
+    }
+  ]
 }
