@@ -8,7 +8,7 @@ ascender 740, descender -210. Every letter, figure and full-size symbol sits exa
 Embedding allowed (fsType 0). License: CC BY 4.0 (LICENSE.txt).
 
 Built with nc-fontkit: python3 fontkit.py build Valorious   (drawing: glyphs.py, settings: font.json)
-It is built in the fontkit (felwintergen/NiteCorpAssets fontkit/fonts/Valorious/); the fonts repo (felwintergen/vp-fonts
+It is built in the fontkit (felwintergen/NiteCorpAssets fontkit/fonts/Valorious/); the fonts repo (felwintergen/fonts
 Valorious/) holds the same files (Chief 2026-12-18: "valorious can be in fonts repo too"). The preview has the CONFUSABLES panel.
 
 History: 1.000 first build; 1.100 one gap for every pair of glyphs; round letters and figures no longer overshoot, the i and j
