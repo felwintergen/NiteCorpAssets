@@ -140,7 +140,7 @@ THEMES = {
 }
 # Veridian (2.9.1): the navy-and-gold look on a dark gray page (Chief 2026-12-19: "for veridian: i want canvas halftone ticket stamp
 # specimen, dark gray background"; the design itself is in fonts/Veridian/font.json "specimen")
-THEMES['Veridian'] = dict(NAVYGOLD, align='left', bg=(38, 40, 44), panel=(56, 59, 65))
+THEMES['Veridian'] = dict(NAVYGOLD, align='left', bg=(24, 25, 28), panel=(40, 42, 47))   # darker gray (Chief 2026-12-19: "darker gray")
 for _n in ('Veridian Premium', 'Veridian Modified', 'Kirovna Serif'):
     THEMES[_n] = dict(bg=(236, 232, 222), ink=(20, 20, 20), title=(20, 20, 20), dim=(90, 90, 90), rule=(160, 158, 151), panel=(214, 210, 200),
                       accent=(64, 63, 62), frame='rules', labels='own')
