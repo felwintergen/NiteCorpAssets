@@ -26,6 +26,7 @@ slightly longer if needed to not clip the i"); every other glyph unchanged.
 than the bottom (Chief: "make lowercase s look better"); every other glyph unchanged.
 1.304 (2026-12-18) S and s drawn from scratch (Chief: "make both lowercase and uppercase S from scratch", then "make it styled after
 the other letters"): one stroke built from the font's own pieces, the top end is the 2's and 3's flared end turned to the right, the
-bottom bowl and its end are the 3's and 5's, and the spine is as heavy as the 2's; the small s is the same drawing at x-height.
+bottom bowl and its end are the 3's and 5's, and the spine is as heavy as the 2's; the small s is the same drawing at x-height. The stroke's edges, not its middle line, meet the top and bottom lines, so nothing
+is cut flat (Chief: "fix it being cut off on top and bottom").
 Every straight edge is now exactly upright or level (Chief: "make sure all glyphs arent rotated/tilted at all"): C, G, @, { } and the
 TM each had an edge a hair (under 1 degree) off, from tracing. The i and j dots were checked: both sit at exactly 608-740.
