@@ -1,3 +1,11 @@
+Font: Vascaro Standard, Vascaro Smooth, Vascaro Rough and Vascaro Pure (Standard, Smooth and Rough based on Erratic Cursive by GGBotNet, CC0 1.0) by NiteCorp, LLC
+License: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+Copyright (c) 2026 NiteCorp, LLC
+Attribution: NiteCorp, LLC
+
+Embedding: allowed. The font files are marked Installable (OS/2 fsType 0): they may be embedded in documents, apps, games and other
+software and shipped with them, under this license (Chief 2026-12-19: "all our font licenses should note if embedding is allowed").
+
 Creative Commons Attribution 4.0 International Public License
 
 By exercising the Licensed Rights (defined below), You accept and agree
