@@ -193,9 +193,17 @@ def _frame(c, T, page, pages, lab, foot_l, foot_r):
     design.border(c, T, W, H)                              # (2.9.0) the new borders
     if T.get('accent_kind') == 'ribbon': design.accent_over(c, T, W, H, lab, {}, text)
     c.setStrokeColorRGB(*rgb(T['rule'])); c.setLineWidth(0.6 if T['frame'] != 'rules' else 1.2); c.line(40, 52, W - 40, 52)
-    text(c, lab, foot_l, 40, 36, 8.5, rgb(T['accent'] if T['frame'] != 'none' else T['ink']), 1.2)
-    text(c, lab, foot_r + ('   \u2022   %d / %d' % (page, pages) if pages > 1 else ''), W - 40, 36, 7.5, rgb(T['dim']), 0.5, 'right', maxw=W / 2 - 110)
-    text(c, lab, MADE_WITH, W / 2, 36, 6, rgb(T['dim']), 0.3, 'center')   # (2.9.1) Chief 2026-12-19: "fontkit will put a small "Made with NiteCorp fontkit." text at bottom"
+    # (2.9.3) the bottom line: left, middle and right all the left text's size, colour and spacing, on one baseline (Chief
+    # 2026-12-19: "top text and bottom text: same size/color and lined up with left top/bottom text by default")
+    col = rgb(T['accent'] if T['frame'] != 'none' else T['ink']); tr = 1.2; sz = 8.5
+    right = foot_r + ('   \u2022   %d / %d' % (page, pages) if pages > 1 else '')
+    while sz > 5:                                          # one size for all three, the largest that fits without touching
+        wl, wm, wr = (lab.width(t, sz, tr) for t in (foot_l, MADE_WITH, right))
+        if 40 + wl + 14 <= W / 2 - wm / 2 and W / 2 + wm / 2 + 14 <= W - 40 - wr: break
+        sz -= 0.25
+    text(c, lab, foot_l, 40, 36, sz, col, tr)
+    text(c, lab, MADE_WITH, W / 2, 36, sz, col, tr, 'center')   # (2.9.1) "Made with NiteCorp fontkit." (Chief 2026-12-19)
+    text(c, lab, right, W - 40, 36, sz, col, tr, 'right')
 
 
 def _confusables(c, T, faces, lab, y_top):
@@ -295,7 +303,7 @@ def overview(c, faces, meta, lab, pages, T, grid=False):
     acc, ink, dim = rgb(T['accent']), rgb(T['ink']), rgb(T['dim'])
     text(c, lab, 'FONT FAMILY', 40, H - 52, 9, acc, 2.2)
     info = '%s   \u2022   %d STYLE%s' % (('VERSION ' + meta['version']) if meta['version'] else '', n, '' if n == 1 else 'S')
-    text(c, lab, info.strip(' \u2022'), W - 40 - (design.stamp_room(T) if T.get('accent_kind') == 'ribbon' else 0), H - 52, 9, dim, 1.2, 'right')
+    text(c, lab, info.strip(' \u2022'), W - 40 - (26 if T.get('accent_kind') == 'ribbon' else 0), H - 52, 9, acc, 2.2, 'right')   # (2.9.3) as the left text
     room = design.stamp_room(T)
     if T.get('align') == 'center': text(c, head, fam.upper() if not head.has_lower else fam, (W - room) / 2, H - 128, 64, rgb(T['title']), 6, 'center', maxw=W - 80 - room)
     else: text(c, head, fam, 40, H - 128, 64, rgb(T['title']), 0, maxw=W - 80 - room)
@@ -360,7 +368,7 @@ def style_pages(c, f, meta, lab, page, pages, T):
         _frame(c, T, page + used, pages, lab, meta['maker'], meta['license'])
         name = (f.full[:-8] if f.full.endswith(' Regular') else f.full).upper()
         text(c, lab, name + ('' if first else '  (CONTINUED)'), 40, H - 52, 9, acc, 2.2, maxw=W / 2)
-        text(c, lab, meta['family'].upper() + ('  ' + meta['version'] if meta['version'] else ''), W - 40, H - 52, 9, dim, 1.2, 'right')
+        text(c, lab, meta['family'].upper() + ('  ' + meta['version'] if meta['version'] else ''), W - 40, H - 52, 9, acc, 2.2, 'right')   # (2.9.3) as the left text
         foot = 66 + 30 + 132                                  # the sizes band and the confusables strip under the grid
         gtop = H - 66
         if first:                                             # (2.6.1) the demonstrations: capitals, lowercase, figures and marks
