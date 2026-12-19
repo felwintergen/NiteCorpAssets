@@ -35,4 +35,5 @@ the bottom half is the top half turned half a turn about the middle, so both bow
 unevene"); the $ follows the S. Every other glyph unchanged.
 1.306 (2026-12-19) S and s drawn again from scratch as one hand-placed outline (Chief: "make them uniform with the other letter
 style", "make it from scratch"): heavy sides, light top and bottom, upright cut ends with a beak like the C's, a smooth spine,
-the bottom half the top half turned. The $ follows the S. Every other glyph unchanged.
+the bottom half the top half turned, rounder bowls, and written as true curves so the edge has no flat facets (Chief: "make it
+smoother"). The $ follows the S. Every other glyph unchanged.

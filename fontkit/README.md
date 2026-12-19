@@ -90,3 +90,5 @@ Every NiteCorp font (CC BY 4.0) and every CC0 or public-domain font NiteCorp use
 - `check` looks for tilted lines: a straight edge up to 1.5 degrees off upright or level. It fails a font drawn in the kit and is a note for the rest (traced fonts have many).
 - `build` straightens every traced edge that is within 1.5 degrees of upright or level, so a font drawn in the kit comes out with no tilt.
 - Family specimen glyph lists draw every glyph at one size (a wide glyph such as the j was shrunk, so its dot sat lower than the i's).
+
+2.7.1 (Chief 2026-12-19: "make it smoother"): `font.json` can hold `smooth`, a string of glyphs that `build` writes as true curves instead of short straight lines, so they show no flat facets at large sizes. Corners and long straight edges stay sharp. Valorious uses it for S, s and $.
