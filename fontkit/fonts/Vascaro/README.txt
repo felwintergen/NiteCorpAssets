@@ -1,13 +1,13 @@
-Vascaro 1.500 - product of NiteCorp, LLC
+Vascaro 1.600 - product of NiteCorp, LLC
 Script italic (capitals, lowercase, figures), in four versions:
   Vascaro Standard   Vascaro-Standard.ttf   halfway between Smooth and Rough in smoothness, letters joined
   Vascaro Smooth     Vascaro-Smooth.ttf     the smoothest: every stroke redrawn along a smoothed pen path, letters joined
   Vascaro Rough      Vascaro-Rough.ttf      the hand-drawn outlines with their ragged edges (was simply Vascaro; line_up.py)
   Vascaro Pure       Vascaro-Pure.ttf       drawn from scratch: the refined one, every letter a clean pen path, letters joined (make_pure.py)
-Standard, Smooth and Rough share the same letters, sizes, lines, stroke weight, spacing and kerning, and in all three every letter joins the next. All three are built by build_vascaro.py (1.500). Vascaro Pure has its own letters, drawn from scratch in the same style at the same heights, slant and stroke weight (pure_glyphs.py, built by make_pure.py). Made for the Vascaro's pizzeria sign in Veridian Police.
+Standard, Smooth and Rough share the same letters, sizes, lines, stroke weight, spacing and kerning, and in all three every letter joins the next. All three are built by build_vascaro.py (1.600). Vascaro Pure has its own letters, drawn from scratch in the same style at the same heights, slant and stroke weight (pure_glyphs.py, built by make_pure.py). Made for the Vascaro's pizzeria sign in Veridian Police.
 Standard, Smooth and Rough are based on Erratic Cursive Italic by GGBotNet (https://ggbot.net), released under CC0 1.0, which allows changing and relicensing it.
 Changes: lowercase bodies to one x-height, capitals to one cap height, even spacing, outlines 1.2x taller (the vp-buildkit font "Erratic Cursive Even", eetool/mission/fonts/erratic-cursive/even.py).
-License: CC BY 4.0 (LICENSE.txt). Credit line: "Vascaro font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)".
+License: NiteLicense 1.3 (LICENSE.txt; CC BY 4.0 until 2026-12-19). Credit line: "Vascaro font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3)".
 Embedding: installable (fsType 0).
 1.500 for the whole family (2026-12-19): Vascaro Pure goes from 1.000 to 1.500 so every style has the family's one version (Chief: "all to 1.5"); version only, its glyphs unchanged.
 1.500 Smooth polish (2026-12-09): Vascaro Smooth's lines smoothed off more (Chief: "make vascaro smooth lines more smoothed off, less jagged edges"): every glyph drawn out, softened so small kinks, nubs and notches melt away and every corner is rounder, and traced again as pure curves (polish_smooth.py, run by build_vascaro.py after it writes Smooth). Widths, spacing and kerning unchanged; every letter still joins.
@@ -20,3 +20,5 @@ Pure 1.000 (2026-12-09): Vascaro Pure added (Chief: "make a new one called Vasca
 1.200 (2026-12-08): figures lined up on screen (Chief: "fix Vascaro numbers not lining up"): the base font's hinting was pulling the moved figures off the lines when rendered (a 4 or 7 dropped below the baseline), so the font is now unhinted; figures spaced evenly along the italic slant (80-unit gap). Made by line_up.py.
 1.100 (2026-12-08): glyphs lined up (Chief: "fix vascaro glyphs not lining up"): figures on the baseline and at the cap height, B C D down to the baseline, ascenders b d f h l at one height, i/j dots level, k fitted to the x-height, descenders at one depth; OS/2 heights corrected. Widths and spacing unchanged. Made from 1.000 by line_up.py.
 1.000 (2026-12-08): renamed from Erratic Cursive Even and licensed CC BY 4.0 (Chief 2026-12-08: "rename to Vascaro, it is CC-BY if the erratic cursive license allows that").
+1.600 (2026-12-19) licensed under NiteLicense 1.3, NiteCorp, LLC (Chief: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3";
+  "bump to next first decimal"); was CC BY 4.0. License, name table and version only; every glyph unchanged.

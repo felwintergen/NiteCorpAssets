@@ -1,7 +1,7 @@
 'use strict';
 const KIT_VERSION = '2.4.2';
-const CC_URL = 'https://creativecommons.org/licenses/by/4.0/';
-const CC_TEXT = 'This Font Software is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0). Attribution: NiteCorp, LLC.';
+const CC_URL = 'https://github.com/felwintergen/NiteCorpAssets/blob/main/LICENSE.txt';   // (2.8.0) NiteLicense 1.3 (Chief 2026-12-19); was CC BY 4.0
+const CC_TEXT = 'This Font Software is licensed under NiteLicense 1.3 (NiteCorp, LLC): it may be embedded in and shipped with a larger work, but not sold or shared on its own or used to train AI. Attribution: NiteCorp, LLC.';
 const KEPT_OUT = ['open font license', 'sil ofl', 'ofl', 'gust', 'freeware', 'cc by-sa', 'by-sa', 'sharealike', 'share alike', 'cc by-nd', 'by-nd', 'cc by-nc', 'by-nc', 'gpl', 'apache', '1001fonts', 'all rights reserved', 'eula', 'personal use'];
 const NO_FONTS = ['dejavu', 'bitstream', 'mangabey', 'wkwk', 'national first font', 'essai', 'aiozbrush', 'freedom', 'novedosa stick', 'really free', 'comic sans'];
 const LINES = [['ABCDEFGHIJKLMNOPRSTUVWXYZ0123456789!?&%#©®', 'base', 'cap'], ['Q', null, 'cap'], ['acemnorsuvwxz', 'base', 'xh'],
@@ -70,8 +70,9 @@ function newFont(family) {
 function licenseVerdict(text, fsType) {
   text = (text || '').toLowerCase();
   if (fsType) return { ok: false, why: 'This font restricts embedding, so the kit will not open it.' };
+  if (text.includes('nitecorp') && text.includes('nitelicense')) return { ok: true, src: 'nitecorp' };   // (2.8.0) before the kept-out list: NiteLicense's notice says "all rights reserved"
   for (const k of KEPT_OUT) { const re = new RegExp('(^|[^a-z])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)'); if (re.test(text)) return { ok: false, why: 'This font is under a license the kit keeps out ("' + k + '"), so it will not open it.' }; }
-  if (text.includes('nitecorp') && text.includes('cc by 4.0')) return { ok: true, src: 'nitecorp' };
+  if (text.includes('nitecorp') && (text.includes('nitelicense') || text.includes('cc by 4.0'))) return { ok: true, src: 'nitecorp' };
   if (text.includes('cc0') || text.includes('public domain') || text.includes('creativecommons.org/publicdomain')) return { ok: true, src: 'cc0' };
   if (text.includes('cc by 4.0') || text.includes('creativecommons.org/licenses/by/4.0') || text.includes('cc-by')) return { ok: true, src: 'ccby' };
   return { ok: null };
@@ -242,8 +243,8 @@ function writeTTF(font) {
   } else w.u16(0).u16(2).u16(0).u16(3).u32(20).u16(3).u16(1).u32(20).bytes(f4.a);
   tables.cmap = w.a;
   const full = fullName(I), reg = !I.style || I.style === 'Regular';
-  const N = { 0: I.copyright || 'Copyright (c) ' + new Date().getFullYear() + ' NiteCorp, LLC', 1: full, 2: 'Regular', 3: 'NiteCorp, LLC: ' + full + ': ' + I.version, 4: full, 5: 'Version ' + I.version,
-    6: reg ? I.family.replace(/ /g, '') + '-Regular' : full.replace(/ /g, '-'), 8: 'NiteCorp, LLC', 9: 'NiteCorp, LLC', 10: I.desc || '', 13: CC_TEXT, 14: CC_URL };
+  const N = { 0: I.copyright || 'Copyright (c) ' + new Date().getFullYear() + ' NiteCorp, LLC. All rights reserved. Licensed under NiteLicense 1.3.', 1: full, 2: 'Regular', 3: 'NiteCorp, LLC: ' + full + ': ' + I.version, 4: full, 5: 'Version ' + I.version,
+    6: reg ? I.family.replace(/ /g, '') + '-Regular' : full.replace(/ /g, '-'), 7: 'NiteLicense and NiteCorp are trademarks of NiteCorp, LLC.', 8: 'NiteCorp, LLC', 9: 'NiteCorp, LLC', 10: I.desc || '', 13: CC_TEXT, 14: CC_URL };
   if (!reg) { N[16] = I.family; N[17] = I.style; }
   const recs = []; for (const id of Object.keys(N).map(Number)) if (N[id] !== '') { const s = N[id]; recs.push([1, 0, 0, id, Array.from(s, ch => ch.charCodeAt(0) < 128 ? ch.charCodeAt(0) : 63)]);
     const u = []; for (let k = 0; k < s.length; k++) { const cc = s.charCodeAt(k); u.push(cc >> 8, cc & 255); } recs.push([3, 1, 0x409, id, u]); }

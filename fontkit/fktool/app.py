@@ -15,9 +15,9 @@ def build():
         p = os.path.join(ROOT, 'fonts', d, 'font.json')
         if not os.path.exists(p): continue
         c = json.load(open(p, encoding='utf8')); fam = c.get('family', d); third = bool(c.get('third_party'))
-        lic = c.get('license_name') or ('CC BY 4.0, attribution NiteCorp, LLC' if c.get('license') == 'cc-by-4.0' else c.get('license', ''))
+        lic = c.get('license_name') or ('NiteLicense 1.3, NiteCorp, LLC' if c.get('license') == 'nitelicense-1.3' else 'CC BY 4.0, attribution NiteCorp, LLC' if c.get('license') == 'cc-by-4.0' else c.get('license', ''))
         short = 'CC0 1.0' if c.get('license') == 'cc0-1.0' else 'public domain' if c.get('license') == 'public-domain' else lic
-        credit = ('%s font by %s (%s)' % (fam, c.get('author', ''), short)) if third else ('%s font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)' % fam)
+        credit = ('%s font by %s (%s)' % (fam, c.get('author', ''), short)) if third else ('%s font by NiteCorp, LLC, licensed under NiteLicense 1.3 (https://github.com/felwintergen/NiteCorpAssets/blob/main/LICENSE.txt)' % fam)
         files = c.get('files') or [fam.replace(' ', '') + ('' if c.get('style', 'Regular') == 'Regular' else '-' + c['style']) + '.ttf']
         fst = {}
         for f in files:

@@ -2,18 +2,18 @@
 
 ## fontkit license info and credits
 
-nc-fontkit (its scripts, rules, templates and docs): Copyright (c) 2026 NiteCorp, LLC.
-Licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
-Attribution: NiteCorp, LLC
+nc-fontkit (its scripts, rules, templates and docs): Copyright (c) 2026 NiteCorp, LLC. All rights reserved.
+Licensed under NiteLicense 1.3 (Chief 2026-12-19; CC BY 4.0 until then): https://github.com/felwintergen/NiteCorpAssets/blob/main/LICENSE.txt
+NiteCorp, LLC
 
-Nothing in the kit is under a license that would invalidate that (rule 1): only NiteCorp's own work, CC0 and public domain
+Nothing in the kit is under a license that would conflict with that (rule 1): only NiteCorp's own work, CC0 and public domain
 material, and CC BY work with its credit kept. The kit holds NiteCorp's own work and the CC0 and public-domain fonts listed below.
 
 ## Fonts made with the kit
 
 Fonts made with the kit must credit NiteCorp, LLC
 
-Each font carries its own license in its folder (`LICENSE.txt`): CC BY 4.0, attribution "NiteCorp, LLC".
+Each font carries its own license in its folder (`LICENSE.txt`): NiteLicense 1.3, NiteCorp, LLC (CC BY 4.0 until 2026-12-19).
 
 ## Fonts in the kit
 
@@ -44,15 +44,15 @@ Each font folder in `fonts/` holds its own `LICENSE.txt`.
 ## NiteCorp, LLC Fonts
 | Font | By | License | Credit line |
 |---|---|---|---|
-| CorpGrid, CorpGrid Grunt | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | CorpGrid font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| Militaire, Militaire Pro, Militaire Midline, Militaire Retro | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Militaire font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| NiteBlock | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteBlock font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| NiteLetter | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteLetter font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| NiteStone | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteStone font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| NiteType | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteType font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| NiteZen | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | NiteZen font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| Valorious | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Valorious font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| Vascaro | NiteCorp, LLC | CC BY 4.0, attribution NiteCorp, LLC | Vascaro font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| CorpGrid, CorpGrid Grunt | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | CorpGrid font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
+| Militaire, Militaire Pro, Militaire Midline, Militaire Retro | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Militaire font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
+| NiteBlock | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | NiteBlock font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
+| NiteLetter | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | NiteLetter font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
+| NiteStone | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | NiteStone font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
+| NiteType | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | NiteType font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
+| NiteZen | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | NiteZen font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
+| Valorious | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Valorious font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
+| Vascaro | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Vascaro font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
 
 CC0 and public-domain fonts need no credit, but the fontkit credits every font it uses.
 

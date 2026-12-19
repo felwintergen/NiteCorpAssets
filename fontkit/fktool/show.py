@@ -19,7 +19,7 @@ def proof(path, out, lines=None, size=200):
     for i, l in enumerate(lines): d.text((40, 30 + i * size * 1.28), l, font=f, fill='black')
     im.save(out); print('proof ->', out)
 
-def specimen(path, out, title, label, lic_line='Licensed CC BY 4.0  \u2022  Attribution: NiteCorp, LLC', maker='PRODUCT OF NITECORP, LLC'):
+def specimen(path, out, title, label, lic_line='Licensed NiteLicense 1.3  \u2022  NiteCorp, LLC', maker='PRODUCT OF NITECORP, LLC'):
     W, H = 2400, 1800; NAVY, GOLD, PALE = (11, 22, 40), (212, 175, 55), (226, 214, 180)
     im = Image.new('RGB', (W, H), NAVY); d = ImageDraw.Draw(im); cm = TTFont(path).getBestCmap()
     def line(txt, y, sz, fill, track=0):

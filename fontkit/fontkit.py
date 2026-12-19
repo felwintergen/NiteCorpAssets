@@ -29,7 +29,8 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
   edit version <file.ttf> <x.yyy> [--out F]
   edit respace <file.ttf> <gap> [--out F]         the same gap between every pair of letters
   edit center-hyphen <file.ttf> [--out F]         dashes to the middle of the capitals
-  edit cc-by <file.ttf> [--out F]                 CC BY 4.0 names, embedding allowed (our own fonts only)
+  edit nitelicense <file.ttf> [--version V] [--out F]  NiteLicense 1.3 names, embedding allowed (our own fonts only; 2.8.0)
+  edit cc-by <file.ttf> [--out F]                 CC BY 4.0 names (only for a third-party CC BY font's own record; ours are NiteLicense)
   edit notdef <file.ttf> [--out F]                the NiteCorp .notdef: a box with the font's own "?" inside
   edit line-up <file.ttf> <glyphs> [--bottom L] [--top L] [--out F]
                                      line up the glyphs you choose: bottom and top exactly on their lines
@@ -47,7 +48,7 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
   sets [file.ttf]                    list the character sets (every standard world keyboard and every emoji), with the font's coverage
                                      <glyphs> may be ALL for every glyph in the font, or set:NAME (e.g. set:latin+greek, set:emoji)
                                      kerning is written as a kern table and a GPOS 'kern' feature
-                                     edits refuse any font not under CC BY, CC0 or public domain (rule 1);
+                                     edits refuse any font not under NiteLicense (ours), CC BY, CC0 or public domain (rule 1);
                                      --source-license "CC0 1.0" when the font file itself carries no license text
   spacing <font | file.ttf> [--words "text"] [--show N]
                                      spacing audit, kerning included: pairs whose ink comes closer than 34 (touching serifs,
@@ -156,14 +157,14 @@ def main(a):
                  'chief_named': True, 'dir': os.path.dirname(os.path.abspath(path))}
         title = a[a.index('--title') + 1] if '--title' in a else c['family'].upper()
         label = c['family'].upper() + ('' if c.get('chief_named') else ' (WORKING NAME)') + '  ' + c['version']
-        lic, maker = 'Licensed CC BY 4.0  \u2022  Attribution: NiteCorp, LLC', 'PRODUCT OF NITECORP, LLC'
+        lic, maker = policy.NITE_LINE, 'PRODUCT OF NITECORP, LLC'
         if c.get('third_party'): lic, maker = c.get('license_name', c['license']), 'FONT BY ' + c.get('author', '').upper()   # someone else's font: their name and license
         show.specimen(path, os.path.join(c['dir'], re.sub(r'[^A-Za-z0-9_.-]', '', c['family']) + '-specimen.png'), title, label, lic, maker)
     elif cmd == 'family':
         from fktool import family
         opt = lambda k: a[a.index(k) + 1] if k in a else None
         files = [x for i, x in enumerate(a) if not x.startswith('--') and (i == 0 or a[i - 1] not in ('--out', '--maker', '--license'))]
-        lic, maker = 'Licensed CC BY 4.0  \u2022  Attribution: NiteCorp, LLC', 'PRODUCT OF NITECORP, LLC'
+        lic, maker = policy.NITE_LINE, 'PRODUCT OF NITECORP, LLC'
         if files[0].lower().endswith('.ttf'):                 # bare files: names and license come from the first file
             for f in files: need(f)
             from fontTools.ttLib import TTFont
@@ -206,6 +207,7 @@ def main(a):
         elif op == 'version': edit.set_version(path, rest[0], out, sl)
         elif op == 'respace': edit.respace(path, int(rest[0]), out, sl)
         elif op == 'center-hyphen': edit.center_hyphen(path, out, sl)
+        elif op == 'nitelicense': edit.set_nitelicense(path, out, sl, rest[rest.index('--version') + 1] if '--version' in rest else None)
         elif op == 'cc-by': edit.set_cc_by(path, out, sl)
         elif op == 'notdef': edit.notdef(path, out, sl)
         elif op == 'line-up':

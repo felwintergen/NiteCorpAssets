@@ -1,17 +1,17 @@
-NiteBlock 1.000
+NiteBlock 1.100
 Product of NiteCorp, LLC
 
 LICENSE
-  NiteBlock is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
-  Full text: LICENSE.txt in this zip, or https://creativecommons.org/licenses/by/4.0/
+  NiteBlock is licensed under NiteLicense 1.3 (NiteCorp, LLC; CC BY 4.0 until 2026-12-19).
+  Full text: LICENSE.txt in this zip, or https://github.com/felwintergen/NiteCorpAssets/blob/main/LICENSE.txt
   Attribution: NiteCorp, LLC. When you use or share the font, credit it like this:
-    NiteBlock font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+    NiteBlock font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3)
   If you change it, say so.
 
 FILES
   NiteBlock.ttf                 the font (TrueType, 96 glyphs, 95 characters)
   NiteBlock-specimen.png        specimen sheet
-  LICENSE.txt                   CC BY 4.0 legal code
+  LICENSE.txt                   NiteLicense 1.3, full text
   source/make_niteblock.py      the script that builds the font (Python 3, fontTools)
 
 ABOUT
@@ -25,3 +25,5 @@ ABOUT
 
 CHANGES
   1.000 (2026-11-23): first release.
+1.100 (2026-12-19) licensed under NiteLicense 1.3, NiteCorp, LLC (Chief: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3";
+  "bump to next first decimal"); was CC BY 4.0. License, name table and version only; every glyph unchanged.

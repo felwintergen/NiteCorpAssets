@@ -1,9 +1,9 @@
 {
   "family": "Militaire",
   "chief_named": true,
-  "version": "4.2",
-  "license": "cc-by-4.0",
-  "license_name": "CC BY 4.0, attribution NiteCorp, LLC",
+  "version": "4.3",
+  "license": "nitelicense-1.3",
+  "license_name": "NiteLicense 1.3, NiteCorp, LLC",
   "prebuilt": true,
   "files": [
     "Militaire.ttf",

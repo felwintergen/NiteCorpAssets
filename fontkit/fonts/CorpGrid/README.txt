@@ -1,11 +1,11 @@
-CorpGrid 1.6 (formerly VP Stencil): CorpGrid (joined) and CorpGrid Grunt (stencil)
+CorpGrid 1.7 (formerly VP Stencil): CorpGrid (joined) and CorpGrid Grunt (stencil)
 Product of NiteCorp, LLC
 
 LICENSE
-  CorpGrid is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
-  Full text: LICENSE.txt in this zip, or https://creativecommons.org/licenses/by/4.0/
+  CorpGrid is licensed under NiteLicense 1.3 (NiteCorp, LLC; CC BY 4.0 until 2026-12-19).
+  Full text: LICENSE.txt in this zip, or https://github.com/felwintergen/NiteCorpAssets/blob/main/LICENSE.txt
   Attribution: NiteCorp, LLC. When you use or share the font, credit it like this:
-    CorpGrid font by NiteCorp, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+    CorpGrid font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3)
   If you change it, say so.
 
 FILES
@@ -13,7 +13,7 @@ FILES
   CorpGrid-Grunt.ttf           CorpGrid Grunt: the stencil, a duct-taped look (TrueType, 53 glyphs)
   CorpGrid-specimen.png        specimen sheet (CorpGrid)
   CorpGrid-Grunt-specimen.png  specimen sheet (CorpGrid Grunt)
-  LICENSE.txt                  CC BY 4.0 legal code
+  LICENSE.txt                  NiteLicense 1.3, full text
   source/make_corpgrid_font.py the script that builds the fonts (Python 3, fontTools; CORPGRID_GRUNT=1 builds CorpGrid Grunt)
   source/make_corpgrid_specimen.py the script that draws both specimen sheets
 
@@ -35,3 +35,5 @@ CHANGES
       separate version").
   1.4 (2026-12-12): embedding allowed (OS/2 fsType 0). 1.3 had fsType 4 (Preview & Print) by mistake: the build script never set it, so fontTools'
       default went in. No change to the letters (Chief 2026-12-12: "fix that").
+1.7 (2026-12-19) licensed under NiteLicense 1.3, NiteCorp, LLC (Chief: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3";
+  "bump to next first decimal"); was CC BY 4.0. License, name table and version only; every glyph unchanged.
