@@ -188,8 +188,10 @@ def ess3(W, H, tk, lev, fl):
     top end is the 2's and 3's flared end turned to the right, the bottom bowl and its end are the 3's and 5's, and the spine is as
     heavy as the 2's. Drawn on the capital's 470 x 700 frame and scaled for the small s."""
     kx, ky = W / 470.0, H / 700.0; top, bot = H - lev / 2 + OS, lev / 2 - OS
-    P = [(404, 560, fl), (350, 640, lev + 6), (230, None, lev), (106, 622, lev + 26), (58, 525, tk - 6), (112, 425, tk - 14),
-         (235, 352, tk + 2), (368, 282, tk - 14), (432, 176, tk + 2), (386, 80, lev + 26), (240, -1, lev), (108, 62, lev + 8), (40, 160, fl + 2)]
+    # 1.305 (Chief 2026-12-19: "fix S's being uneven"): the bottom half is the top half turned half a turn about the middle,
+    # so both bowls, both ends and both sides of the spine match
+    T_ = [(404, 560, fl), (350, 640, lev + 6), (230, None, lev), (106, 622, lev + 26), (58, 525, tk - 6), (112, 425, tk - 14)]
+    P = T_ + [(235, 350, tk + 2)] + [(470 - x, -1 if y is None else 700 - y, w) for x, y, w in reversed(T_)]
     pts = [(x * kx, top if y is None else bot if y == -1 else y * ky, w) for x, y, w in P]
     # the stroke's edges, not its middle line, must meet the top and bottom lines: the smooth curve bulged past them and the
     # line clip cut it flat (Chief 2026-12-18: "fix it being cut off on top and bottom"); squeeze it until the ink spans 0..H
@@ -217,11 +219,12 @@ def cT():
     return stem(g, (W - TC) / 2, head=None)
 
 def cU():
+    # 1.305 (Chief 2026-12-19: "fix the U's being uneven size"): both arms the same weight (the right arm was the thin one)
     g = G(); W = 600; r = 255
     g.rect(0, r, W, CAP); g.add(sell(W / 2, r, W / 2, r + OS, 180, 360))
-    xi0, xi1 = TC, W - THIN
+    xi0, xi1 = TC, W - TC
     g.cutrect(xi0, r, xi1, CAP + 20); g.cut(sell((xi0 + xi1) / 2, r, (xi1 - xi0) / 2, r + OS - HL, 180, 360))
-    g.add(wedge(0, TC, CAP, False, S, S, SH)); g.add(wedge(W - THIN, W, CAP, False, S, S, SH)); return g
+    g.add(wedge(0, TC, CAP, False, S, S, SH)); g.add(wedge(W - TC, W, CAP, False, S, S, SH)); return g
 
 def cV():
     g = G(); vee(g, 0, 630, 46, TC + 2, THIN, 0, CAP); return g

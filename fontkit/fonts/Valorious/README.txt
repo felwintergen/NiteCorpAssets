@@ -1,6 +1,6 @@
 Valorious - an original badge-style display serif drawn from scratch by NiteCorp, LLC. No outside font data.
 
-Valorious (1.304)   Valorious.ttf   heavy upright strokes, lighter level strokes, a bracketed wedge serif on every stroke end
+Valorious (1.305)   Valorious.ttf   heavy upright strokes, lighter level strokes, a bracketed wedge serif on every stroke end
 
 A-Z, a-z, 0-9, punctuation and symbols (106 glyphs with the space and .notdef; every character of the standard USA keyboard); UPM 1000, cap height 700, x-height 500,
 ascender 740, descender -210. Every letter, figure and full-size symbol sits exactly on its lines (no overshoot); smaller glyphs
@@ -30,3 +30,6 @@ bottom bowl and its end are the 3's and 5's, and the spine is as heavy as the 2'
 is cut flat (Chief: "fix it being cut off on top and bottom").
 Every straight edge is now exactly upright or level (Chief: "make sure all glyphs arent rotated/tilted at all"): C, G, @, { } and the
 TM each had an edge a hair (under 1 degree) off, from tracing. The i and j dots were checked: both sit at exactly 608-740.
+1.305 (2026-12-19) U: both arms the same weight, the right arm was the thin one (Chief: "fix the U's being uneven size"). S and s:
+the bottom half is the top half turned half a turn about the middle, so both bowls and both ends match (Chief: "fix S's being
+unevene"); the $ follows the S. Every other glyph unchanged.
