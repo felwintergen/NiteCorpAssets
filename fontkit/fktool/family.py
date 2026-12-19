@@ -415,6 +415,16 @@ def make(ttfs, out_dir, meta):
     if d.get('border'): T['frame'] = design.check('border', d['border'])
     if d.get('accent'): T['accent_kind'] = design.check('accent', d['accent'])
     lab = faces[0] if T.get('labels') == 'own' else Face(LABEL if os.path.exists(LABEL) else ttfs[0])
+    lf = d.get('label')                                    # (2.9.4) the label font can be changed (Chief 2026-12-19: "labels are
+    if lf:                                                 # changeable if wanted"): "own" = the family's main style, "nitetype" =
+        if lf == 'own': lab = faces[0]                     # the default, a kit font's name, or a .ttf file
+        elif lf.lower() == 'nitetype': lab = Face(LABEL)
+        else:
+            cand = [lf] if lf.lower().endswith('.ttf') else sorted(glob.glob(os.path.join(HERE, 'fonts', lf, '*.ttf')))
+            cand = [p for p in cand if os.path.exists(p)]
+            if not cand: raise SystemExit('label font %r not found: "own", "nitetype", a kit font name or a .ttf file' % lf)
+            reg = [p for p in cand if 'regular' in os.path.basename(p).lower()]
+            lab = Face((reg or cand)[0])
     base = ''.join(ch for ch in meta['family'] if ch.isalnum() or ch in '-_')
     pdf = os.path.join(out_dir, base + '-family-specimen.pdf'); png = os.path.join(out_dir, base + '-family-specimen.png')
     set_page(LETTER)
