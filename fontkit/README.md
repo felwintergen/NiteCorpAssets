@@ -78,7 +78,7 @@ Every NiteCorp font (NiteLicense 1.3) and every CC0 or public-domain font NiteCo
 | NiteBlock | `NiteBlock` | 1.100 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Pixel, Blocky |
 | NiteLetter | `NiteLetter` | 5.500 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Serif |
 | NiteStone | `NiteStone` | 2.200 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Sans |
-| NiteType | `NiteType` | 1.700 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Serif |
+| NiteType | `NiteType` | 1.800 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Serif |
 | NiteZen | `NiteZen` | 1.8 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Brush |
 | Valorious | `Valorious` | 1.400 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
 | Veridian (Regular, Bold, Vigilant, Vigilant Bold) | `Veridian` | 1.200 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
@@ -129,3 +129,5 @@ NiteType 1.500 (2026-12-19) (Chief: "nitetype: fix tops/bottoms of letters appea
 NiteType 1.600 (2026-12-20) (Chief: "choose 1a, and make sharpness of left side of 4 match. make bottom foot of 1 a bit longer on each side / now on version "1.6" / check all numbers are straight and lined up, better kerning"): new 1 flag and longer foot, 4 bar and point fixed, number pairs re-kerned (auto-kern, then opened to 70 at the closest point); kit copy, specimens and NiteCorpAssets fonts/ copy updated. Kit unchanged (2.10.0).
 
 NiteType 1.700 (2026-12-20) (Chief: "make the 4 look better on left end" / "A + fix 4 kerning"): the 4's bar ends upright where the diagonal meets it; pairs with the 4 re-kerned, and the f, number and 4 kerning now measured the fontkit's own way, so no pair touches (f1, f4, f9, 24, 6f, Gf did in 1.600). Kit copy, specimens and NiteCorpAssets fonts/ copy updated. Kit unchanged (2.10.0).
+
+NiteType 1.800 (2026-12-20) (Chief: "option GA / fix capital G top tail / fix capital Y for both"): F middle arm without its beak, G with a crossbar (A) and its top beak to the cap line, Y as one clean outline; kit copy, specimens and NiteCorpAssets fonts/ copy updated. Kit unchanged (2.10.0).

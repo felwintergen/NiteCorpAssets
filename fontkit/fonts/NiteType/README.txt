@@ -1,7 +1,7 @@
 NiteType - an original one-weight serif font drawn from scratch by NiteCorp, LLC. No outside font data.
 
-NiteType (1.700)           NiteType-Regular.ttf   every line one even weight of 98, measured square to the line (weight class 700)
-NiteType True (1.700)   NiteType-True.ttf   the same with no beak tails (C E F G L T Z z 2 5 7 end plain)
+NiteType (1.800)           NiteType-Regular.ttf   every line one even weight of 98, measured square to the line (weight class 700)
+NiteType True (1.800)   NiteType-True.ttf   the same with no beak tails (C E F G L T Z z 2 5 7 end plain)
 
 Made from NiteLetter Bold 4.000 (Chief 2026-12-08: "niteletter bold: becomes it's own new font, NiteType"); the outlines are the
 same as NiteLetter Bold 4.000. NiteLetter Bold itself was then redrawn closer to NiteLetter Legacy (NiteLetter 5.000).
@@ -49,3 +49,8 @@ names are Niteweit (TypeArt Foundry) and Nightype Script (a script font).
   number, 85 before it, 55 / 90 next to . , : ;, letters and signs only ever opened; NiteLetter/source/ntkern4.py). The f, number and 4
   kerning scripts now use the fontkit's own closest-ink measure (ntgap.kit_closer): in 1.600 f1, f4, f9, 24, 6f and Gf touched, now no pair
   does. Checked with the fontkit: check, spacing (0 touching) and joins pass.
+1.800 (2026-12-20, Chief: "fix regular nitetype tail on middle line of F, fix G's not looking like a G", then "option GA / fix capital G top
+  tail / fix capital Y for both"): the F's middle arm ends square (no beak); the G has a crossbar into the bowl from the top of its stem
+  (option A, about two-thirds across) and, in Regular, its top beak now reaches the cap line as on the C; the Y is drawn as one outline, so
+  the arms' outer edges run straight into the stem and the V closes in one clean crotch (both styles). F, G and Y pairs kerned again the same
+  way. Checked with the fontkit: check, spacing (0 touching) and joins pass.
