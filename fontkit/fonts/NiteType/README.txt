@@ -1,7 +1,7 @@
 NiteType - an original one-weight serif font drawn from scratch by NiteCorp, LLC. No outside font data.
 
-NiteType (1.500)           NiteType-Regular.ttf   every line one even weight of 98, measured square to the line (weight class 700)
-NiteType True (1.500)   NiteType-True.ttf   the same with no beak tails (C E F G L T Z z 2 5 7 end plain)
+NiteType (1.600)           NiteType-Regular.ttf   every line one even weight of 98, measured square to the line (weight class 700)
+NiteType True (1.600)   NiteType-True.ttf   the same with no beak tails (C E F G L T Z z 2 5 7 end plain)
 
 Made from NiteLetter Bold 4.000 (Chief 2026-12-08: "niteletter bold: becomes it's own new font, NiteType"); the outlines are the
 same as NiteLetter Bold 4.000. NiteLetter Bold itself was then redrawn closer to NiteLetter Legacy (NiteLetter 5.000).
@@ -33,3 +33,11 @@ names are Niteweit (TypeArt Foundry) and Nightype Script (a script font).
   6 turned round). f kerning (Chief 2026-12-19: "fix kerning on f"): every pair with f set by eye to the H H / n n gap at its closest point
   (under the crossbar and the hook), so fo, fe, fa close up under the crossbar and r f, t f, f l, f T no longer crowd; the fontkit's average
   spacing measure flags these f pairs, so they are dismissed in the kit's font.json with Chief's words. Checked with the fontkit: check (0 fail), spacing (0 fail on 3,844 pairs) and joins (0 faults) pass.
+1.600 (2026-12-20, Chief: "fix the 4 sticking out on left / make 1 top tail look better / make sure 9 is at the same height as other numbers";
+  then "choose 1a, and make sharpness of left side of 4 match. make bottom foot of 1 a bit longer on each side / now on version "1.6" / check
+  all numbers are straight and lined up, better kerning"): the 1's flag is a straight stroke at the stem's weight, its end cut square to it
+  (option A), and its foot is 30 longer on each side; the 4's bar no longer sticks out left past the diagonal, and its left point is cut
+  square to the diagonal like the 1's flag. Every number sits on the baseline and the cap line (0 to 700, the 9 too). Number kerning: the
+  fontkit's auto-kern among 0-9, then every number pair opened to at least 70 at its closest point (55 next to . , :), so the feet and bars do
+  not crowd (NiteLetter/source/ntdigkern.py); those pairs are dismissed in the kit's font.json with Chief's words. Checked with the fontkit:
+  check, spacing and joins pass.

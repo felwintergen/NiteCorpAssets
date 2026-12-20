@@ -78,7 +78,7 @@ Every NiteCorp font (NiteLicense 1.3) and every CC0 or public-domain font NiteCo
 | NiteBlock | `NiteBlock` | 1.100 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Pixel, Blocky |
 | NiteLetter | `NiteLetter` | 5.500 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Serif |
 | NiteStone | `NiteStone` | 2.200 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Sans |
-| NiteType | `NiteType` | 1.500 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Serif |
+| NiteType | `NiteType` | 1.600 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Serif |
 | NiteZen | `NiteZen` | 1.8 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Brush |
 | Valorious | `Valorious` | 1.400 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
 | Veridian (Regular, Bold, Vigilant, Vigilant Bold) | `Veridian` | 1.200 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
@@ -125,3 +125,5 @@ Veridian 1.200 (2026-12-19): Veridian Vigilant is now the Vigilant and Vigilant 
 - Fixed: the app would not start since 2.8.0 (an apostrophe in "NiteCorp's" broke a line of app/ui.js).
 
 NiteType 1.500 (2026-12-19) (Chief: "nitetype: fix tops/bottoms of letters appearing cut off, upper and lowercase / fix numbers being cut off and not straight"): S $ & ? 2 3 5 6 9 a f g s { } now turn round on their lines instead of being cut flat; the kit copy, specimens and NiteCorpAssets fonts/ copy updated. Kit unchanged (2.10.0).
+
+NiteType 1.600 (2026-12-20) (Chief: "choose 1a, and make sharpness of left side of 4 match. make bottom foot of 1 a bit longer on each side / now on version "1.6" / check all numbers are straight and lined up, better kerning"): new 1 flag and longer foot, 4 bar and point fixed, number pairs re-kerned (auto-kern, then opened to 70 at the closest point); kit copy, specimens and NiteCorpAssets fonts/ copy updated. Kit unchanged (2.10.0).
