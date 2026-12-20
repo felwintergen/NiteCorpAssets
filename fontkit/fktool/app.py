@@ -4,7 +4,7 @@ from .common import ROOT, namecheck_sections
 def build():
     src = os.path.join(ROOT, 'app')
     head = open(os.path.join(src, 'head.html'), encoding='utf8').read()
-    js = open(os.path.join(src, 'core.js'), encoding='utf8').read() + '\n' + open(os.path.join(src, 'ui.js'), encoding='utf8').read()
+    js = '\n'.join(open(os.path.join(src, f), encoding='utf8').read() for f in ('core.js', 'ui.js', 'spec.js', 'shell.js'))   # (2.10.0) spec.js: Specimen workspace; shell.js: menus, toolbar, Home
     lock = json.load(open(os.path.join(ROOT, 'rules.lock')))
     cs = open(os.path.join(src, 'charsets.json'), encoding='utf8').read()
     named = sorted(c['family'] for c in (json.load(open(os.path.join(ROOT, 'fonts', d, 'font.json'))) for d in os.listdir(os.path.join(ROOT, 'fonts'))

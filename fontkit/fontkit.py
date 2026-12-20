@@ -18,7 +18,7 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
                                      dismiss a flag the checks keep raising: "spacing ij" for a spacing pair, or any text of a
                                      check finding ("rule 13 ...", "tilted lines"); it is listed as dismissed, not counted. Kept in
                                      the font's font.json "dismissed" with the reason and date. `undismiss <font> "<flag>"` brings it back
-  family <font | file.ttf ..> [--out DIR] [--maker TEXT] [--license TEXT] [--bg B] [--pattern P] [--border R] [--accent A] [--label L] [--save-design]
+  family <font | file.ttf ..> [--out DIR] [--maker TEXT] [--license TEXT] [--bg B] [--pattern P] [--border R] [--accent A] [--label L] [--hide E,..] [--show E,..] [--color E=#hex,..] [--size E=1.2,..] [--save-design]
                                      the family specimen to share: <Family>-family-specimen.pdf (every style on page 1, then each
                                      style's pages: every glyph, sizes) and a 2400 x 2400 .png (every style and every glyph of the main style); all drawn from the .ttf.
                                      (2.9.0) also writes the reduced copy for the zip, <Family>-family-specimen-min.png (half size, from the full one)
@@ -165,7 +165,7 @@ def main(a):
     elif cmd == 'family':
         from fktool import family
         opt = lambda k: a[a.index(k) + 1] if k in a else None
-        files = [x for i, x in enumerate(a) if not x.startswith('--') and (i == 0 or a[i - 1] not in ('--out', '--maker', '--license', '--bg', '--pattern', '--border', '--accent', '--label'))]
+        files = [x for i, x in enumerate(a) if not x.startswith('--') and (i == 0 or a[i - 1] not in ('--out', '--maker', '--license', '--bg', '--pattern', '--border', '--accent', '--label', '--hide', '--show', '--color', '--size'))]
         cfg = None
         lic, maker = policy.NITE_LINE, 'PRODUCT OF NITECORP, LLC'
         if files[0].lower().endswith('.ttf'):                 # bare files: names and license come from the first file
@@ -189,6 +189,19 @@ def main(a):
         dsg = dict((cfg or {}).get('specimen') or {})        # (2.9.0) the font's saved design, then any asked for now
         for k in ('bg', 'pattern', 'border', 'accent', 'label'):
             if opt('--' + k): dsg[k] = opt('--' + k)
+        els = {k: dict(v) for k, v in (dsg.get('elements') or {}).items()}   # (2.10.0) elements: --hide a,b --show a,b --color name=#hex --size name=1.2
+        def hexrgb(h):
+            h = h.lstrip('#'); return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+        for flag in ('--hide', '--show', '--color', '--size'):
+            for j, x in enumerate(a):
+                if x != flag or j + 1 >= len(a): continue
+                for item in a[j + 1].split(','):
+                    item = item.strip()
+                    if not item: continue
+                    if flag in ('--hide', '--show'): els.setdefault(item, {})['show'] = flag == '--show'
+                    else:
+                        name, val = item.split('=', 1); els.setdefault(name.strip(), {})['color' if flag == '--color' else 'scale'] = hexrgb(val) if flag == '--color' else float(val)
+        if els: dsg['elements'] = els
         meta['design'] = dsg
         if '--save-design' in a and cfg:                     # keep this design in font.json for every rebuild
             p = os.path.join(cfg['dir'], 'font.json'); j = json.load(open(p)); j['specimen'] = dsg; json.dump(j, open(p, 'w'), indent=2)
@@ -196,9 +209,13 @@ def main(a):
         out = opt('--out') or out; os.makedirs(out, exist_ok=True); family.make(files, out, meta)
     elif cmd == 'designs':
         from fktool import design
-        print('specimen designs (2.9.0): `family <font> --bg B --pattern P --border R --accent A [--save-design]`')
+        print('specimen designs (2.10.0): `family <font> --bg B --pattern P --border R --accent A [--hide a,b] [--color name=#hex] [--size name=1.2] [--save-design]`')
         print('  bg      ', ', '.join(design.BGS)); print('  pattern ', ', '.join(design.PATTERNS))
         print('  border  ', ', '.join(design.BORDERS)); print('  accent  ', ', '.join(design.ACCENTS))
+        from fktool.family import ELEMENTS
+        print('  elements', ', '.join(ELEMENTS))
+        print('          --hide a,b / --show a,b   --color name=#rrggbb,...   --size name=1.2,... (header, title, labels, samples, glyphs,')
+        print('          confusables, footer, accent (the stamp) and pattern resize; background, border and rule recolor; panel turns on/off)')
         print('  label   the font of the small labels: nitetype (default), own (the family\'s own font), a kit font name, or a .ttf file')
         print('  each family keeps its own colours; only the parts named change. --save-design keeps them in font.json "specimen".')
         print('  every family specimen is written in full (2400 x 2400 .png, .pdf) and as a reduced copy for the zip (-min.png, half size).')

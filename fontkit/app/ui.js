@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const LS = 'nitecorp-fontkit-project';
 let font = null, cur = 0, sel = new Set(), tool = 'sel', dirty = false, view = { s: .5, ox: 200, oy: 600 }, clip = null, pen = null;
 let undoS = [], redoS = [], lastChecks = [], rulesText = null, rulesKey = null;
-const TABS = [['t-glyphs', 'Glyphs'], ['t-edit', 'Edit glyph'], ['t-spacing', 'Spacing'], ['t-preview', 'Preview'], ['t-info', 'Font info'], ['t-checks', 'Checks'], ['t-license', 'License'], ['t-help', 'Help']];
+const TABS = [['t-glyphs', 'Glyphs'], ['t-edit', 'Draw'], ['t-spacing', 'Spacing'], ['t-preview', 'Preview'], ['t-specimen', 'Specimen'], ['t-info', 'Font info'], ['t-checks', 'Checks'], ['t-license', 'License'], ['t-help', 'Help']];   // (2.10.0) workspaces
 function toast(m, ms = 2600) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', ms); }
 function ask(html, buttons) { return new Promise(res => { $('dlg-body').innerHTML = html; const b = $('dlg-btns'); b.innerHTML = '';
   buttons.forEach(([v, l, pri]) => { const e = document.createElement('button'); e.value = v; e.textContent = l; if (pri) e.className = 'pri'; b.appendChild(e); });
@@ -23,7 +23,7 @@ function buildTabs() { const n = $('tabs'); n.innerHTML = '';
   for (const [id, l] of list) { const b = document.createElement('button'); b.role = 'tab'; b.textContent = l; b.dataset.t = id; b.onclick = () => showTab(id); n.appendChild(b); } }
 function showTab(id) { document.querySelectorAll('section').forEach(s => s.classList.toggle('show', s.id === id));
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === id));
-  if (id === 't-edit') { fitSoon(); } if (id === 't-preview') { fillPresets(); drawPreview(); } if (id === 't-spacing') fillSpacing(); if (id === 't-checks') doChecks(); if (id === 't-info') fillInfo(); if (id === 't-license') fillLicense(); if (id === 't-glyphs') filterGrid(); showTab.cur = id; }
+  if (id === 't-edit') { fitSoon(); } if (id === 't-preview') { fillPresets(); drawPreview(); } if (id === 't-spacing') fillSpacing(); if (id === 't-checks') doChecks(); if (id === 't-info') fillInfo(); if (id === 't-license') fillLicense(); if (id === 't-glyphs') filterGrid(); if (id === 't-specimen') requestAnimationFrame(spDraw); showTab.cur = id; if (typeof shellTab === 'function') shellTab(id); }
 
 // ------------------------------------------------------------ geometry
 function pathOf(ctx, c, T) {
@@ -227,7 +227,7 @@ async function openFile(f) {
     if (/\.json$/i.test(f.name)) { const j = JSON.parse(new TextDecoder().decode(buf)); if (!j.font || !j.font.glyphs) throw new Error('This is not a fontkit project file.'); font = j.font; if (isNamed(font.info.family)) font.info.named = true; }
     else {
       const r = parseTTF(buf); let v = licenseVerdict(r.licText, r.fsType);
-      if (v.ok === false) { await ask('<h3 style="margin-top:0">Not opened</h3><p>' + esc(v.why) + '</p><p style="color:var(--mut)">The kit is NiteLicense 1.3 and only opens NiteCorp's own fonts and fonts under CC BY, CC0 or public domain, so nothing in it can undo that.</p>', [['ok', 'OK', 1]]); return; }
+      if (v.ok === false) { await ask('<h3 style="margin-top:0">Not opened</h3><p>' + esc(v.why) + '</p><p style="color:var(--mut)">The kit is NiteLicense 1.3 and only opens NiteCorp\'s own fonts and fonts under CC BY, CC0 or public domain, so nothing in it can undo that.</p>', [['ok', 'OK', 1]]); return; }
       if (v.ok === null) { const a = await ask('<h3 style="margin-top:0">License not found in the font</h3><p>' + esc(f.name) + ' does not say its license. Open it only if its license file says one of these:</p>', [['no', 'Cancel'], ['cc0', 'CC0'], ['pd', 'Public domain'], ['ccby', 'CC BY 4.0', 1]]); if (!['cc0', 'pd', 'ccby'].includes(a)) return; v = { ok: true, src: a }; }
       font = r.font;
       if (v.src !== 'nitecorp') { font.info.base = 'Based on ' + r.srcFamily + (r.licText.trim() ? ' (' + r.licText.trim().slice(0, 160) + ')' : '') + ', ' + ({ cc0: 'CC0', pd: 'public domain', ccby: 'CC BY 4.0, credit kept' }[v.src]);
@@ -481,17 +481,17 @@ const BARS = { 'e-adv': { n: [-50, -10, -1, 1, 10, 50] }, 'e-lsb': { n: [-10, -1
 function fire(el) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
 function barify() {
   document.querySelectorAll('input[type=number], input[type=range], input[type=text]:not([type=file]), input:not([type])').forEach(el => {
-    if (el.dataset.barred || el.closest('dialog')) return; const cfg = BARS[el.id] || (el.type === 'number' ? { n: [-10, -1, 1, 10] } : null); if (!cfg) return; el.dataset.barred = 1;
+    if (el.dataset.barred || el.closest('dialog') || el.closest('.nobar')) return; const cfg = BARS[el.id] || (el.type === 'number' ? { n: [-10, -1, 1, 10] } : null); if (!cfg) return; el.dataset.barred = 1;
     const bar = document.createElement('span'); bar.className = 'bar'; const B = (l, t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; if (t) b.title = t; b.onclick = fn; bar.appendChild(b); };
     for (const v of cfg.v || []) B(String(v), 'Set to ' + v, () => { el.value = v; fire(el); });
     for (const d of cfg.n || []) B((d > 0 ? '+' : '\u2212') + Math.abs(d), (d > 0 ? 'Add ' : 'Take off ') + Math.abs(d), () => { el.value = Math.round(((+el.value || 0) + d) * 1000) / 1000; fire(el); });
     for (const t of cfg.t || []) B(t.length > 18 ? t.slice(0, 16) + '\u2026' : t, t, () => { el.value = t; fire(el); });
     if (cfg.bump) B('+0.001', 'Next version', () => { el.value = ((parseFloat(el.value) || 1) + .001).toFixed(3); fire(el); });
     el.after(bar); });
-  document.querySelectorAll('select').forEach(el => { if (el.dataset.barred) return; el.dataset.barred = 1; el.style.display = 'none';
+  document.querySelectorAll('select').forEach(el => { if (el.dataset.barred || el.closest('.nobar')) return; el.dataset.barred = 1; el.style.display = 'none';
     const bar = document.createElement('span'); bar.className = 'bar';
     const mark = () => bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.value === el.value));
     for (const o of el.options) { const b = document.createElement('button'); b.type = 'button'; b.value = o.value; b.textContent = o.textContent; b.onclick = () => { el.value = o.value; fire(el); mark(); }; bar.appendChild(b); }
     el.addEventListener('change', mark); el.after(bar); mark(); });
 }
-init();
+// init() is called by shell.js (2.10.0), after spec.js and shell.js are loaded

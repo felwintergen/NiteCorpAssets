@@ -85,6 +85,15 @@ class _Pen(BasePen):
     def _closePath(self): self.p.close()
 
 
+EL = {}                                                # (2.10.0) the specimen's elements: shown, colour, size (Chief 2026-12-19:
+ELEMENTS = ['background', 'pattern', 'border', 'accent', 'header', 'title', 'rule', 'labels', 'samples', 'glyphs', 'confusables', 'panel', 'footer']
+#                                                        "elements of the specimen in fontkit: can be turned on/off, recolored, resized")
+def on(name): return EL.get(name, {}).get('show', True)
+def ecol(name, default):
+    v = EL.get(name, {}).get('color'); return rgb(tuple(v)) if v else default
+def esz(name, v): return v * float(EL.get(name, {}).get('scale', 1))
+
+
 SHOWN = {}                                             # (2.6.1) glyphs drawn so far on the page, per font
 
 
@@ -149,8 +158,9 @@ CONF_CAPS, CONF_LOW = 'B8  D0  O0Q  S5  I1  Z2  6G9  A4  E3', 'Il1|  rn m  cl d 
 
 
 def _frame(c, T, page, pages, lab, foot_l, foot_r):
-    design.background(c, T, W, H)                          # (2.9.0) solid, gradient, vignette or a texture
-    pat = T.get('pattern')
+    if on('background'): design.background(c, T, W, H)      # (2.9.0) solid, gradient, vignette or a texture
+    else: c.setFillColorRGB(*rgb(T['bg'])); c.rect(0, 0, W, H, stroke=0, fill=1)
+    pat = T.get('pattern') if on('pattern') else None
     if pat and pat[0] in design.OLD_PATTERNS:                                                # a simple background design, low contrast (Chief 2026-12-18)
         kind, col = pat; c.setStrokeColorRGB(*rgb(col)); c.saveState()
         if kind == 'hatch':                                # Militaire: diagonal stencil-tape lines
@@ -178,24 +188,29 @@ def _frame(c, T, page, pages, lab, foot_l, foot_r):
                 for xx in range(-2 * r + (r if row % 2 else 0), int(W) + 2 * r, 2 * r):
                     for rr in (r, r * 0.68, r * 0.36): c.arc(xx - rr, yy - rr, xx + rr, yy + rr, 0, 180)
         c.restoreState()
-    design.pattern(c, T, W, H); design.accent_under(c, T, W, H)   # (2.9.0) the new patterns and the band / slash accents
+    if on('pattern'): design.pattern(c, T, W, H)
+    if on('accent'): design.accent_under(c, T, W, H)   # (2.9.0) the new patterns and the band / slash accents
     if T.get('grid'):
         c.setStrokeColorRGB(*rgb(T['grid'])); c.setLineWidth(0.4)
         for gx in range(0, int(W), 24): c.line(gx, 0, gx, H)
         for gy in range(0, int(H), 24): c.line(0, gy, W, gy)
-    c.setStrokeColorRGB(*rgb(T['rule']))
-    if T['frame'] == 'double':
+    Tb = dict(T); bc = EL.get('border', {}).get('color')
+    if bc: Tb['rule'] = Tb['accent'] = tuple(bc)
+    if not on('border'): Tb['frame'] = 'none'
+    c.setStrokeColorRGB(*rgb(Tb['rule']))
+    if Tb['frame'] == 'double':
         c.setLineWidth(1.2); c.rect(18, 18, W - 36, H - 36); c.setLineWidth(0.4); c.rect(23, 23, W - 46, H - 46)
-    elif T['frame'] == 'corners':
-        c.setStrokeColorRGB(*rgb(T['accent'])); c.setLineWidth(1.5)
+    elif Tb['frame'] == 'corners':
+        c.setStrokeColorRGB(*rgb(Tb['accent'])); c.setLineWidth(1.5)
         for x, y, dx, dy in ((20, 20, 1, 1), (W - 20, 20, -1, 1), (20, H - 20, 1, -1), (W - 20, H - 20, -1, -1)):
             c.line(x, y, x + 26 * dx, y); c.line(x, y, x, y + 26 * dy)
-    design.border(c, T, W, H)                              # (2.9.0) the new borders
-    if T.get('accent_kind') == 'ribbon': design.accent_over(c, T, W, H, lab, {}, text)
-    c.setStrokeColorRGB(*rgb(T['rule'])); c.setLineWidth(0.6 if T['frame'] != 'rules' else 1.2); c.line(40, 52, W - 40, 52)
+    design.border(c, Tb, W, H)                             # (2.9.0) the new borders
+    if T.get('accent_kind') == 'ribbon' and on('accent'): design.accent_over(c, T, W, H, lab, {}, text)
+    if on('rule'): c.setStrokeColorRGB(*ecol('rule', rgb(T['rule']))); c.setLineWidth(0.6 if T['frame'] != 'rules' else 1.2); c.line(40, 52, W - 40, 52)
+    if not on('footer'): return
     # (2.9.3) the bottom line: left, middle and right all the left text's size, colour and spacing, on one baseline (Chief
     # 2026-12-19: "top text and bottom text: same size/color and lined up with left top/bottom text by default")
-    col = rgb(T['accent'] if T['frame'] != 'none' else T['ink']); tr = 1.2; sz = 8.5
+    col = ecol('footer', rgb(T['accent'] if T['frame'] != 'none' else T['ink'])); tr = 1.2; sz = esz('footer', 8.5)
     right = foot_r + ('   \u2022   %d / %d' % (page, pages) if pages > 1 else '')
     while sz > 5:                                          # one size for all three, the largest that fits without touching
         wl, wm, wr = (lab.width(t, sz, tr) for t in (foot_l, MADE_WITH, right))
@@ -209,19 +224,21 @@ def _frame(c, T, page, pages, lab, foot_l, foot_r):
 def _confusables(c, T, faces, lab, y_top):
     """The CONFUSABLES strip, one line per style, as on every font's own specimen. Returns its height."""
     h = 16 + 14 * len(faces)
+    if not on('confusables'): return 0
     c.setFillColorRGB(*rgb(T['panel'])); c.rect(40, y_top - h, W - 80, h, stroke=0, fill=1)
     text(c, lab, 'CONFUSABLES', 48, y_top - 10, 6, rgb(T['dim']), 1)
     for k, f in enumerate(faces):
         y = y_top - 22 - k * 14
         text(c, lab, (f.full[:-8] if f.full.endswith(' Regular') else f.full), 48, y, 6.5, rgb(T['dim']), 0.2, maxw=110)
         t = CONF_CAPS + ('      ' + CONF_LOW if f.has_lower else '')
-        text(c, f, t, 170, y, 10, rgb(T['ink']), 0.5, maxw=W - 220)
+        text(c, f, t, 170, y, esz('confusables', 10), ecol('confusables', rgb(T['ink'])), 0.5, maxw=W - 220)
     return h
 
 
 def _extra(c, T, faces, lab, y_top, h):
     """The family's own panel, in its main style."""
     f = faces[0]; x = 40
+    if not on('panel'): return
     if T.get('extra') == 'hazard':
         w = W - 80; c.saveState(); p = c.beginPath(); p.rect(x, y_top - 14, w, 14); c.clipPath(p, stroke=0)
         c.setFillColorRGB(*rgb((228, 186, 82))); c.rect(x, y_top - 14, w, 14, stroke=0, fill=1); c.setFillColorRGB(*rgb((26, 26, 28)))
@@ -271,7 +288,9 @@ def every_glyph(f):
 def glyph_grid(c, f, T, names, x0, ytop, w, h, label=None, lab=None, min_cell=0):
     """Every glyph in names, in a grid of square cells as big as fit in w x h. Returns how many were drawn (all, unless the cell would
     be smaller than min_cell: then as many as fit at min_cell, the rest go on the next page)."""
-    if label: text(c, lab, label, x0, ytop - 8, 7, rgb(T['accent']), 1.4); ytop -= 16; h -= 16
+    if label and on('labels'): text(c, lab, label, x0, ytop - 8, esz('labels', 7), ecol('labels', rgb(T['accent'])), 1.4)
+    if label: ytop -= 16; h -= 16
+    if not on('glyphs'): return len(names)
     n = len(names); cell = 0
     for cols in range(1, n + 1):
         sz = w / cols
@@ -283,7 +302,7 @@ def glyph_grid(c, f, T, names, x0, ytop, w, h, label=None, lab=None, min_cell=0)
     widest = 1
     for g in names[:n]:                                   # (2.7.0) one size for every glyph in the list, so a wide glyph is not
         b = BoundsPen(f.gs); f.gs[g].draw(b); widest = max(widest, b.bounds[2] - b.bounds[0])   # drawn smaller (its dots and
-    k = min(k, cell * 0.86 / widest)                      # serifs sat lower than its neighbours'); Chief 2026-12-18
+    k = min(k, cell * 0.86 / widest) * min(float(EL.get('glyphs', {}).get('scale', 1)), 1.15)                      # serifs sat lower than its neighbours'); Chief 2026-12-18
     c.setStrokeColorRGB(*rgb(T['panel'])); c.setLineWidth(0.5)
     for i, g in enumerate(names[:n]):
         cx, cy = x0 + (i % cols) * cell, ytop - (i // cols + 1) * cell
@@ -293,7 +312,7 @@ def glyph_grid(c, f, T, names, x0, ytop, w, h, label=None, lab=None, min_cell=0)
         b = BoundsPen(f.gs); f.gs[g].draw(b); bx0, _, bx1, _ = b.bounds
         kk = k
         p = c.beginPath(); f.gs[g].draw(_Pen(f.gs, p, cx + cell / 2 - (bx0 + bx1) / 2 * kk, cy + cell * 0.13 - desc * kk, kk))
-        c.setFillColorRGB(*rgb(T['ink'])); c.drawPath(p, stroke=0, fill=1, fillMode=1)
+        c.setFillColorRGB(*ecol('glyphs', rgb(T['ink']))); c.drawPath(p, stroke=0, fill=1, fillMode=1)
     return n
 
 
@@ -301,14 +320,17 @@ def overview(c, faces, meta, lab, pages, T, grid=False):
     fam = meta['family']; head = faces[0]; n = len(faces)
     _frame(c, T, 1, pages, lab, meta['maker'], meta['license'])
     acc, ink, dim = rgb(T['accent']), rgb(T['ink']), rgb(T['dim'])
-    text(c, lab, 'FONT FAMILY', 40, H - 52, 9, acc, 2.2)
+    hc, hs = ecol('header', acc), esz('header', 9)
+    if on('header'): text(c, lab, 'FONT FAMILY', 40, H - 52, hs, hc, 2.2)
     info = '%s   \u2022   %d STYLE%s' % (('VERSION ' + meta['version']) if meta['version'] else '', n, '' if n == 1 else 'S')
-    text(c, lab, info.strip(' \u2022'), W - 40 - (26 if T.get('accent_kind') == 'ribbon' else 0), H - 52, 9, acc, 2.2, 'right')   # (2.9.3) as the left text
-    room = design.stamp_room(T)
-    if T.get('align') == 'center': text(c, head, fam.upper() if not head.has_lower else fam, (W - room) / 2, H - 128, 64, rgb(T['title']), 6, 'center', maxw=W - 80 - room)
-    else: text(c, head, fam, 40, H - 128, 64, rgb(T['title']), 0, maxw=W - 80 - room)
-    if T.get('maker_under'): text(c, head, meta['maker'], 42, H - 148, 11, acc, 1, maxw=W / 2)
-    c.setStrokeColorRGB(*rgb(T['rule'])); c.setLineWidth(1.2 if T['frame'] == 'rules' else 0.6); c.line(40, H - 162, W - 40, H - 162)
+    if on('header'): text(c, lab, info.strip(' \u2022'), W - 40 - (26 if T.get('accent_kind') == 'ribbon' else 0), H - 52, hs, hc, 2.2, 'right')   # (2.9.3) as the left text
+    room = design.stamp_room(T) if on('accent') else 0
+    tc, ts = ecol('title', rgb(T['title'])), esz('title', 64)
+    if on('title'):
+        if T.get('align') == 'center': text(c, head, fam.upper() if not head.has_lower else fam, (W - room) / 2, H - 128, ts, tc, 6, 'center', maxw=W - 80 - room)
+        else: text(c, head, fam, 40, H - 128, ts, tc, 0, maxw=W - 80 - room)
+        if T.get('maker_under'): text(c, head, meta['maker'], 42, H - 148, 11, acc, 1, maxw=W / 2)
+    if on('rule'): c.setStrokeColorRGB(*ecol('rule', rgb(T['rule']))); c.setLineWidth(1.2 if T['frame'] == 'rules' else 0.6); c.line(40, H - 162, W - 40, H - 162)
     top, bot = H - 176, 66
     pending = None
     if grid:                                               # (2.6.0) the square PNG: the main style's other glyphs under the styles
@@ -326,14 +348,17 @@ def overview(c, faces, meta, lab, pages, T, grid=False):
     for i, f in enumerate(faces):
         y0 = top - i * row
         tag = (f.full[:-8] if f.full.endswith(' Regular') else f.full).upper()
-        text(c, lab, tag, 40, y0 - 11, 7.5, acc, 1.4, maxw=W - 80)
+        if on('labels'): text(c, lab, tag, 40, y0 - 11, esz('labels', 7.5), ecol('labels', acc), 1.4, maxw=W - 80)
+        ink = ecol('samples', rgb(T['ink'])); big0 = None
         caps, low, figs = f.has_chars('ABCDEFGHIJKLMNOPQRSTUVWXYZ'), f.has_chars('abcdefghijklmnopqrstuvwxyz') if f.has_lower else '', f.has_chars('0123456789')
         extra = [l for l in (caps, low, figs + '  ' + f.has_chars('&@$%#?!')) if l.strip()]
         big = min(row * 0.46, 54)
         if row > 140: big = min(row * 0.24, 60)
+        big = esz('samples', big)
         if 140 < row <= 220: extra = [caps, (low + '  ' if low else '') + figs]
         yb = y0 - 13 - big * f.cap / f.upm * 1.18 - 4
-        if T.get('caps_beside') and f.has_lower:          # (2.9.2) the sentence in lowercase and in capitals side by side, a divider
+        if not on('samples'): pass
+        elif T.get('caps_beside') and f.has_lower:          # (2.9.2) the sentence in lowercase and in capitals side by side, a divider
             half = (W - 80 - 24) / 2                       # between (Chief 2026-12-19: "veridian specimen: have capitalized sentences
             low = _sample(f, T); caps = f.has_chars(low.upper())   # next to the lowercase ones, separated by divider")
             sz = big                                        # one size for both halves, the largest that fits each
@@ -343,20 +368,21 @@ def overview(c, faces, meta, lab, pages, T, grid=False):
             mx = 40 + half + 12; c.line(mx, yb - sz * 0.25, mx, yb + sz * f.cap / f.upm * 1.1)
         else:
             text(c, f, _sample(f, T), 40, yb, big, ink, 0, maxw=W - 80)
-        if row > 140:
+        if not on('samples'): pass
+        elif row > 140:
             room = yb - (y0 - row + 14); step = room / len(extra); sz = min(step * 0.62 * f.upm / max(f.cap, 1), 40)
             for k, l in enumerate(extra): text(c, f, l, 40, yb - step * (k + 1) + step * 0.2, sz, dim, 1, maxw=W - 80)
         elif row > 70:
             small = min(row * 0.17, 15)
             text(c, f, caps + '  ' + (low + '  ' if low else '') + figs, 40, yb - small * 1.55, small, dim, 0.3, maxw=W - 80)
-        if i < n - 1:
-            c.setStrokeColorRGB(*rgb(T['panel'])); c.setLineWidth(0.8); c.line(40, y0 - row + 4, W - 40, y0 - row + 4)
+        if i < n - 1 and on('rule'):
+            c.setStrokeColorRGB(*ecol('rule', rgb(T['panel']))); c.setLineWidth(0.8); c.line(40, y0 - row + 4, W - 40, y0 - row + 4)
     if pending:
         g = not_shown(head)
         if g:
             lbl = 'MORE GLYPHS  \u2022  %s  \u2022  %d NOT SHOWN ABOVE' % ((head.full[:-8] if head.full.endswith(' Regular') else head.full).upper(), len(g))
             glyph_grid(c, head, T, g, 40, pending[0], W - 80, pending[1], lbl, lab)
-    if T.get('accent_kind') == 'stamp': design.accent_over(c, T, W, H, lab, meta, text)
+    if T.get('accent_kind') == 'stamp' and on('accent'): design.accent_over(c, T, W, H, lab, meta, text)
 
 
 def style_pages(c, f, meta, lab, page, pages, T):
@@ -367,8 +393,9 @@ def style_pages(c, f, meta, lab, page, pages, T):
     while first or names:
         _frame(c, T, page + used, pages, lab, meta['maker'], meta['license'])
         name = (f.full[:-8] if f.full.endswith(' Regular') else f.full).upper()
-        text(c, lab, name + ('' if first else '  (CONTINUED)'), 40, H - 52, 9, acc, 2.2, maxw=W / 2)
-        text(c, lab, meta['family'].upper() + ('  ' + meta['version'] if meta['version'] else ''), W - 40, H - 52, 9, acc, 2.2, 'right')   # (2.9.3) as the left text
+        if on('header'):
+            text(c, lab, name + ('' if first else '  (CONTINUED)'), 40, H - 52, esz('header', 9), ecol('header', acc), 2.2, maxw=W / 2)
+            text(c, lab, meta['family'].upper() + ('  ' + meta['version'] if meta['version'] else ''), W - 40, H - 52, esz('header', 9), ecol('header', acc), 2.2, 'right')   # (2.9.3) as the left text
         foot = 66 + 30 + 132                                  # the sizes band and the confusables strip under the grid
         gtop = H - 66
         if first:                                             # (2.6.1) the demonstrations: capitals, lowercase, figures and marks
@@ -376,7 +403,7 @@ def style_pages(c, f, meta, lab, page, pages, T):
             demo = [f.has_chars('ABCDEFGHIJKLMNOPQRSTUVWXYZ'), f.has_chars('abcdefghijklmnopqrstuvwxyz') if f.has_lower else '',
                     f.has_chars('0123456789') + '  ' + f.has_chars('.,:;!?\'"-()&@#$%/*+=')]
             for line in [d for d in demo if d.strip()]:
-                _, used_sz = text(c, f, line, 40, gtop - 30 * f.cap / f.upm - 6, 30, ink, 2, maxw=W - 80)
+                if on('samples'): _, used_sz = text(c, f, line, 40, gtop - 30 * f.cap / f.upm - 6, esz('samples', 30), ecol('samples', ink), 2, maxw=W - 80)
                 gtop -= 30 * f.cap / f.upm + 20
             names = not_shown(f); gtop -= 6
         if names:
@@ -384,13 +411,12 @@ def style_pages(c, f, meta, lab, page, pages, T):
             k = glyph_grid(c, f, T, names, 40, gtop, W - 80, gtop - foot - 10, label, lab, min_cell=26)
             names = names[k:]
         y = foot - 6
-        text(c, lab, 'SIZES', 40, y, 7.5, acc, 1.6)
+        if on('labels'): text(c, lab, 'SIZES', 40, y, esz('labels', 7.5), ecol('labels', acc), 1.6)
         s = f.has_chars('Veridian Police, a tactical game by NiteCorp. ' + PANGRAM + '.') if f.has_lower else f.has_chars('VERIDIAN POLICE, A TACTICAL GAME BY NITECORP. ' + PANGRAM_CAPS + '.')
         y -= 6
         for size in (30, 20, 13, 9):
             y -= size * f.cap / f.upm * 1.2 + 6
-            text(c, lab, '%d pt' % size, 40, y, 7, dim, 0.4)
-            text(c, f, s, 80, y, size, ink, 0, maxw=W - 120, cut=True)
+            if on('samples'): text(c, lab, '%d pt' % size, 40, y, 7, dim, 0.4); text(c, f, s, 80, y, size, ecol('samples', ink), 0, maxw=W - 120, cut=True)
         _confusables(c, T, [f], lab, 96)
         c.showPage(); used += 1; first = False
     return used
@@ -414,6 +440,15 @@ def make(ttfs, out_dir, meta):
     if d.get('pattern'): T['pattern'] = None if design.check('pattern', d['pattern']) == 'none' else (d['pattern'], None if d['pattern'] not in design.OLD_PATTERNS else design.toward(T['bg'], 0.06))
     if d.get('border'): T['frame'] = design.check('border', d['border'])
     if d.get('accent'): T['accent_kind'] = design.check('accent', d['accent'])
+    EL.clear(); EL.update({k: v for k, v in (d.get('elements') or {}).items()})
+    for k in EL:
+        if k not in ELEMENTS: raise SystemExit('unknown specimen element %r: one of %s' % (k, ', '.join(ELEMENTS)))
+    bgc = EL.get('background', {}).get('color')
+    if bgc: T['bg'] = tuple(bgc)
+    pc = EL.get('pattern', {})
+    if T.get('pattern') and (pc.get('color') or pc.get('scale')): T['pattern'] = (T['pattern'][0], tuple(pc['color']) if pc.get('color') else T['pattern'][1]); T['pattern_scale'] = float(pc.get('scale', 1))
+    if EL.get('accent', {}).get('color'): T['accent_col'] = tuple(EL['accent']['color'])
+    T['accent_scale'] = float(EL.get('accent', {}).get('scale', 1))
     lab = faces[0] if T.get('labels') == 'own' else Face(LABEL if os.path.exists(LABEL) else ttfs[0])
     lf = d.get('label')                                    # (2.9.4) the label font can be changed (Chief 2026-12-19: "labels are
     if lf:                                                 # changeable if wanted"): "own" = the family's main style, "nitetype" =

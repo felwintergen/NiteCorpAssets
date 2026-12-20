@@ -7,16 +7,22 @@ Each family keeps its own theme (family.THEMES); a design only swaps the parts a
 design comes back on every rebuild). `fontkit.py designs` lists every choice. All of it is drawn as vectors, except the
 textures, which are drawn once as a picture in a few tones of the page colour (so the reduced copy stays small).
 
-  bg       solid | gradient | vignette | paper | concrete | canvas | brushed | carbon | grain
-  pattern  none | hatch | topo | lattice | waves | dots | grid | hex | chevron | stripes | crosshatch | circuit | halftone | blueprint
+  bg       solid | gradient | vignette | diagonal | spotlight | paper | concrete | canvas | brushed | carbon | grain | marble | wood | linen
+           | leather | denim | felt | parchment | slate | sand
+  pattern  none | hatch | topo | lattice | waves | dots | grid | hex | chevron | stripes | crosshatch | circuit | halftone | blueprint |
+           diamonds | triangles | zigzag | plaid | herringbone | brick | fishscale | crosses | rings | sunburst | checker | polka |
+           basketweave | bubbles | truchet | contour | confetti
   border   none | double | corners | rules | ornate | dashed | ticket | thick | brackets | film | inset
   accent   none | band | slash | stamp | ribbon
 """
 import math, random
 from io import BytesIO
 
-BGS = ['solid', 'gradient', 'vignette', 'paper', 'concrete', 'canvas', 'brushed', 'carbon', 'grain']
-PATTERNS = ['none', 'hatch', 'topo', 'lattice', 'waves', 'dots', 'grid', 'hex', 'chevron', 'stripes', 'crosshatch', 'circuit', 'halftone', 'blueprint']
+BGS = ['solid', 'gradient', 'vignette', 'paper', 'concrete', 'canvas', 'brushed', 'carbon', 'grain',
+       'marble', 'wood', 'linen', 'leather', 'denim', 'felt', 'parchment', 'slate', 'sand', 'diagonal', 'spotlight']   # (2.10.0) +11
+PATTERNS = ['none', 'hatch', 'topo', 'lattice', 'waves', 'dots', 'grid', 'hex', 'chevron', 'stripes', 'crosshatch', 'circuit', 'halftone', 'blueprint',
+            'diamonds', 'triangles', 'zigzag', 'plaid', 'herringbone', 'brick', 'fishscale', 'crosses', 'rings', 'sunburst', 'checker',
+            'polka', 'basketweave', 'bubbles', 'truchet', 'contour', 'confetti']   # (2.10.0) +17
 BORDERS = ['none', 'double', 'corners', 'rules', 'ornate', 'dashed', 'ticket', 'thick', 'brackets', 'film', 'inset']
 ACCENTS = ['none', 'band', 'slash', 'stamp', 'ribbon']
 OLD_PATTERNS = ('hatch', 'topo', 'lattice', 'waves')      # drawn by family._frame, as before 2.9.0
@@ -60,6 +66,33 @@ def _texture(kind, w, h, bg, seed=11):
     elif kind == 'carbon':
         y, x = np.mgrid[0:h, 0:w]; t = 10
         a = np.where(((x // t) + (y // t)) % 2 == 0, (x % t) / t, (y % t) / t) * 0.8 + 0.2
+    elif kind == 'marble':                                 # (2.10.0) veins: a sine bent by smooth noise
+        y, x = np.mgrid[0:h, 0:w]; n = np.zeros((h, w))
+        for s_, wt in ((96, 1.0), (32, 0.5), (12, 0.25)):
+            m = rnd.rand(max(1, h // s_), max(1, w // s_)); n += wt * np.asarray(Image.fromarray((m * 255).astype('uint8')).resize((w, h), Image.BICUBIC), float) / 255
+        a = np.abs(np.sin((x + y) / 60.0 + n * 6.0)) ** 0.35
+    elif kind == 'wood':                                   # rings with a little wobble
+        y, x = np.mgrid[0:h, 0:w]; m = rnd.rand(h // 40 + 1, w // 40 + 1)
+        n = np.asarray(Image.fromarray((m * 255).astype('uint8')).resize((w, h), Image.BICUBIC), float) / 255
+        a = (np.sin(np.sqrt(((x - w * 0.3) * 0.25) ** 2 + (y - h * 1.4) ** 2) / 9.0 + n * 4.0) + 1) / 2
+    elif kind == 'linen':                                  # fine threads both ways
+        a = 0.5 * (rnd.rand(h, 1) * np.ones((1, w))) + 0.5 * (np.ones((h, 1)) * rnd.rand(1, w)); a = a * 0.8 + 0.2 * rnd.rand(h, w)
+    elif kind == 'leather':                                # pebbled cells
+        a = np.full((h, w), 1.0); y, x = np.mgrid[0:h, 0:w]; pts = rnd.rand(int(w * h / 180), 2) * (w, h)
+        from scipy.spatial import cKDTree
+        d, _ = cKDTree(pts).query(np.c_[x.ravel(), y.ravel()]); a = d.reshape(h, w); a = np.clip(a / 8.0, 0, 1)
+    elif kind == 'denim':                                  # diagonal twill
+        y, x = np.mgrid[0:h, 0:w]; a = ((x + y) % 4 < 2) * 0.6 + 0.4 * rnd.rand(h, w)
+    elif kind == 'felt':                                   # soft fuzz
+        a = np.asarray(Image.fromarray((rnd.rand(h, w) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.2)), float) / 255
+    elif kind == 'parchment':                              # blotches and a darker edge
+        m = rnd.rand(h // 50 + 1, w // 50 + 1); n = np.asarray(Image.fromarray((m * 255).astype('uint8')).resize((w, h), Image.BICUBIC), float) / 255
+        y, x = np.mgrid[0:h, 0:w]; e = np.minimum(np.minimum(x, w - x) / (w * 0.15), np.minimum(y, h - y) / (h * 0.15)).clip(0, 1); a = n * 0.6 + e * 0.4
+    elif kind == 'slate':                                  # layered bands
+        y, x = np.mgrid[0:h, 0:w]; m = rnd.rand(h // 6 + 1, 1) * np.ones((1, w // 120 + 1))
+        a = np.asarray(Image.fromarray((m * 255).astype('uint8')).resize((w, h), Image.BICUBIC), float) / 255 * 0.8 + 0.2 * rnd.rand(h, w)
+    elif kind == 'sand':                                   # speckle
+        a = (rnd.rand(h, w) > 0.93) * 0.7 + 0.3 * rnd.rand(h, w)
     else:                                                  # grain
         a = rnd.rand(h, w)
     a = (a - a.min()) / max(a.max() - a.min(), 1e-6)
@@ -79,6 +112,12 @@ def background(c, T, W, H):
         from reportlab.lib.colors import Color
         top, bot = toward(bg, 0.10), mix(bg, (0, 0, 0), 0.12)
         c.linearGradient(0, H, 0, 0, (Color(*rgb(top)), Color(*rgb(bot))), extend=True); c.restoreState(); return
+    if kind in ('diagonal', 'spotlight'):                 # (2.10.0)
+        c.saveState(); p = c.beginPath(); p.rect(0, 0, W, H); c.clipPath(p, stroke=0)
+        from reportlab.lib.colors import Color
+        if kind == 'diagonal': c.linearGradient(0, H, W, 0, (Color(*rgb(toward(bg, 0.12))), Color(*rgb(mix(bg, (0, 0, 0), 0.18)))), extend=True)
+        else: c.radialGradient(W / 2, H * 1.05, max(W, H) * 0.95, (Color(*rgb(toward(bg, 0.16))), Color(*rgb(bg)), Color(*rgb(mix(bg, (0, 0, 0), 0.2)))), (0, 0.5, 1), extend=True)
+        c.restoreState(); return
     if kind == 'vignette':
         c.saveState(); p = c.beginPath(); p.rect(0, 0, W, H); c.clipPath(p, stroke=0)
         from reportlab.lib.colors import Color
@@ -98,6 +137,8 @@ def pattern(c, T, W, H):
     if kind in OLD_PATTERNS or kind == 'none': return
     col = col or toward(T['bg'], 0.06)
     c.saveState(); c.setStrokeColorRGB(*rgb(col)); c.setFillColorRGB(*rgb(col))
+    k = T.get('pattern_scale', 1)                          # (2.10.0) resize: the pattern drawn bigger or smaller, still filling the page
+    if k != 1: c.scale(k, k); W, H = W / k, H / k
     if kind == 'dots':
         for y in range(0, int(H) + 18, 18):
             for x in range(9 if (y // 18) % 2 else 0, int(W) + 18, 18): c.circle(x, y, 1.6, stroke=0, fill=1)
@@ -143,6 +184,86 @@ def pattern(c, T, W, H):
                 k = 0.5 + 0.5 * math.sin(x / W * 3.2 + y / H * 2.1) * math.cos(y / H * 3.0)
                 r = 0.4 + 3.6 * k
                 if r > 0.5: c.circle(x + (7 if (y // 14) % 2 else 0), y, r, stroke=0, fill=1)
+    elif kind == 'diamonds':                               # (2.10.0) the 17 new patterns
+        c.setLineWidth(0.7); s_ = 22
+        for y in range(0, int(H) + s_, s_):
+            for x in range(0, int(W) + s_, s_):
+                q = c.beginPath(); q.moveTo(x, y - 7); q.lineTo(x + 7, y); q.lineTo(x, y + 7); q.lineTo(x - 7, y); q.close(); c.drawPath(q, stroke=1, fill=0)
+    elif kind == 'triangles':
+        c.setLineWidth(0.7); s_ = 26; hh = s_ * 0.866
+        for row in range(-1, int(H / hh) + 2):
+            y = row * hh
+            for k in range(-1, int(W / s_) + 2):
+                x = k * s_ + (s_ / 2 if row % 2 else 0); q = c.beginPath(); q.moveTo(x, y); q.lineTo(x + s_, y); q.lineTo(x + s_ / 2, y + hh); q.close(); c.drawPath(q, stroke=1, fill=0)
+    elif kind == 'zigzag':
+        c.setLineWidth(1.6)
+        for y in range(-10, int(H) + 20, 16):
+            p = c.beginPath(); p.moveTo(0, y)
+            for x in range(0, int(W) + 20, 12): p.lineTo(x, y + (6 if (x // 12) % 2 else 0))
+            c.drawPath(p, stroke=1, fill=0)
+    elif kind == 'plaid':
+        for step, lw in ((48, 6), (48, 1.2)):
+            c.setLineWidth(lw)
+            for x in range(0, int(W) + step, step): c.line(x + (0 if lw > 2 else 12), 0, x + (0 if lw > 2 else 12), H)
+            for y in range(0, int(H) + step, step): c.line(0, y + (0 if lw > 2 else 12), W, y + (0 if lw > 2 else 12))
+    elif kind == 'herringbone':
+        c.setLineWidth(1.0); s_ = 14
+        for col_ in range(0, int(W / s_) + 2):
+            x = col_ * s_
+            for y in range(-s_, int(H) + s_, s_): c.line(x, y, x + s_, y + (s_ if col_ % 2 else -s_) * 0.7 + (s_ * 0.7 if col_ % 2 == 0 else 0))
+    elif kind == 'brick':
+        c.setLineWidth(0.7); bw, bh = 36, 14
+        for row in range(0, int(H / bh) + 1):
+            y = row * bh; c.line(0, y, W, y)
+            for x in range(-bw, int(W) + bw, bw): xx = x + (bw / 2 if row % 2 else 0); c.line(xx, y, xx, y + bh)
+    elif kind == 'fishscale':
+        c.setLineWidth(0.9); r = 12
+        for row, y in enumerate(range(0, int(H) + r, r)):
+            for x in range(-r + (r if row % 2 else 0), int(W) + 2 * r, 2 * r): c.arc(x - r, y - r, x + r, y + r, 180, 180)
+    elif kind == 'crosses':
+        c.setLineWidth(1.2)
+        for y in range(0, int(H) + 24, 24):
+            for x in range(12 if (y // 24) % 2 else 0, int(W) + 24, 24): c.line(x - 4, y, x + 4, y); c.line(x, y - 4, x, y + 4)
+    elif kind == 'rings':
+        c.setLineWidth(0.8)
+        for r in range(12, int(math.hypot(W, H)), 14): c.circle(W * 0.78, H * 0.22, r, stroke=1, fill=0)
+    elif kind == 'sunburst':
+        c.setLineWidth(4)
+        for k in range(0, 360, 6):
+            a = math.radians(k); c.line(W / 2, -H * 0.2, W / 2 + math.cos(a) * W * 2, -H * 0.2 + math.sin(a) * W * 2)
+    elif kind == 'checker':
+        s_ = 18
+        for y in range(0, int(H) + s_, s_):
+            for x in range(0, int(W) + s_, s_):
+                if (x // s_ + y // s_) % 2 == 0: c.rect(x, y, s_, s_, stroke=0, fill=1)
+    elif kind == 'polka':
+        for y in range(0, int(H) + 40, 40):
+            for x in range(20 if (y // 40) % 2 else 0, int(W) + 40, 40): c.circle(x, y, 6, stroke=0, fill=1)
+    elif kind == 'basketweave':
+        s_ = 24; c.setLineWidth(0.8)
+        for y in range(0, int(H) + s_, s_):
+            for x in range(0, int(W) + s_, s_):
+                if (x // s_ + y // s_) % 2: [c.line(x + k * s_ / 4, y, x + k * s_ / 4, y + s_) for k in range(1, 4)]
+                else: [c.line(x, y + k * s_ / 4, x + s_, y + k * s_ / 4) for k in range(1, 4)]
+    elif kind == 'bubbles':
+        rnd = random.Random(9); c.setLineWidth(0.9)
+        for _ in range(int(W * H / 1800)): c.circle(rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(2, 14), stroke=1, fill=0)
+    elif kind == 'truchet':
+        rnd = random.Random(3); s_ = 20; c.setLineWidth(1.0)
+        for y in range(0, int(H) + s_, s_):
+            for x in range(0, int(W) + s_, s_):
+                if rnd.random() < 0.5: c.arc(x - s_ / 2, y - s_ / 2, x + s_ / 2, y + s_ / 2, 0, 90); c.arc(x + s_ / 2, y + s_ / 2, x + 1.5 * s_, y + 1.5 * s_, 180, 90)
+                else: c.arc(x + s_ / 2, y - s_ / 2, x + 1.5 * s_, y + s_ / 2, 90, 90); c.arc(x - s_ / 2, y + s_ / 2, x + s_ / 2, y + 1.5 * s_, 270, 90)
+    elif kind == 'contour':
+        c.setLineWidth(0.8)
+        for y0 in range(-40, int(H) + 40, 12):
+            p = c.beginPath(); p.moveTo(0, y0)
+            for x in range(0, int(W) + 10, 8): p.lineTo(x, y0 + 9 * math.sin(x / 70.0 + y0 / 40.0) + 5 * math.sin(x / 23.0))
+            c.drawPath(p, stroke=1, fill=0)
+    elif kind == 'confetti':
+        rnd = random.Random(21); c.setLineWidth(1.4)
+        for _ in range(int(W * H / 700)):
+            x, y, a = rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(0, math.pi); c.line(x, y, x + 5 * math.cos(a), y + 5 * math.sin(a))
     c.restoreState()
 
 
@@ -191,7 +312,7 @@ def border(c, T, W, H):
 
 def accent_under(c, T, W, H):
     """accents drawn under the text (band, slash)"""
-    kind = T.get('accent_kind', 'none')
+    kind = T.get('accent_kind', 'none'); T = dict(T, accent=T.get('accent_col', T['accent']))
     if kind == 'band':
         c.setFillColorRGB(*rgb(T['panel'])); c.rect(0, H - 170, W, 170 - 10, stroke=0, fill=1)
         c.setFillColorRGB(*rgb(T['accent'])); c.rect(0, H - 172, W, 2.5, stroke=0, fill=1)
@@ -206,17 +327,17 @@ def accent_under(c, T, W, H):
 
 def accent_over(c, T, W, H, lab, meta, text):
     """accents drawn over the page (stamp, ribbon); text is family.text"""
-    kind = T.get('accent_kind', 'none'); acc = rgb(T['accent'])
+    kind = T.get('accent_kind', 'none'); acc = rgb(T.get('accent_col', T['accent'])); ks = T.get('accent_scale', 1)
     if kind == 'stamp':
-        cx, cy, r = W - 92, H - 106, 42; c.saveState(); c.setStrokeColorRGB(*acc); c.setFillColorRGB(*acc)
-        c.setLineWidth(2.2); c.circle(cx, cy, r, stroke=1, fill=0); c.setLineWidth(0.8); c.circle(cx, cy, r - 6, stroke=1, fill=0); c.circle(cx, cy, r - 19, stroke=1, fill=0)
+        cx, cy, r = W - 92, H - 106, 42 * ks; c.saveState(); c.setStrokeColorRGB(*acc); c.setFillColorRGB(*acc)
+        c.setLineWidth(2.2 * ks); c.circle(cx, cy, r, stroke=1, fill=0); c.setLineWidth(0.8 * ks); c.circle(cx, cy, r - 6 * ks, stroke=1, fill=0); c.circle(cx, cy, r - 19 * ks, stroke=1, fill=0)
         ring = ' NITEFONTS \u2022 NITECORP, LLC \u2022'
-        sz = 6.2; n = len(ring)
+        sz = 6.2 * ks; n = len(ring)
         for k, ch in enumerate(ring):                       # letters round the ring, upright to the centre
-            a = math.pi / 2 - k * 2 * math.pi / n; x, y = cx + (r - 13) * math.cos(a), cy + (r - 13) * math.sin(a)
+            a = math.pi / 2 - k * 2 * math.pi / n; x, y = cx + (r - 13 * ks) * math.cos(a), cy + (r - 13 * ks) * math.sin(a)
             c.saveState(); c.translate(x, y); c.rotate(math.degrees(a) - 90); text(c, lab, ch, 0, -sz * 0.35, sz, acc, 0, 'center'); c.restoreState()
         v = meta.get('version') or ''
-        text(c, lab, 'v' + v if v else '\u2605', cx, cy - 3, 9 if v else 12, acc, 0.5, 'center', maxw=(r - 21) * 1.8)
+        text(c, lab, 'v' + v if v else '\u2605', cx, cy - 3 * ks, (9 if v else 12) * ks, acc, 0.5, 'center', maxw=(r - 21 * ks) * 1.8)
         c.restoreState()
     elif kind == 'ribbon':
         c.saveState(); c.setFillColorRGB(*acc); a, b = 42, 64
@@ -227,4 +348,4 @@ def accent_over(c, T, W, H, lab, meta, text):
 
 def stamp_room(T):
     """how much the title must leave free on the right for an accent (points)"""
-    return 110 if T.get('accent_kind') == 'stamp' else 0
+    return 110 * T.get('accent_scale', 1) if T.get('accent_kind') == 'stamp' else 0

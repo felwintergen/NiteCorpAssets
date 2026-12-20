@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NiteCorp Fontkit</title>
 <style>
-:root{--bg:#161616;--panel:#1e1e1e;--card:#262626;--line:#3a3a3a;--fg:#e8e6e0;--mut:#a3a3a3;--gold:#d4af37;--bad:#e2675a;--ok:#6fbf73;--note:#e0b84c;--sel:#58a6ff;--in:#111111;--chk:#2c2c2c;--pvbg:#1a1a1a}
-body.light{--bg:#f2f2f0;--panel:#ffffff;--card:#fbfbfa;--line:#d2d2cf;--fg:#1d1d1d;--mut:#5f5f5f;--gold:#9c7a12;--bad:#c0392b;--ok:#2e7d32;--note:#8a6100;--sel:#1f6feb;--in:#ffffff;--chk:#e4e4e4;--pvbg:#f7f7f7}
+:root{--bg:#1b1b1b;--panel:#252525;--card:#2e2e2e;--line:#3c3c3c;--fg:#e6e6e6;--mut:#9b9b9b;--gold:#d4af37;--bad:#e2675a;--ok:#6fbf73;--note:#e0b84c;--sel:#378ef0;--in:#1e1e1e;--chk:#2c2c2c;--pvbg:#1a1a1a;--bar:#323232}
+body.light{--bar:#e6e6e6;--bg:#f2f2f0;--panel:#ffffff;--card:#fbfbfa;--line:#d2d2cf;--fg:#1d1d1d;--mut:#5f5f5f;--gold:#9c7a12;--bad:#c0392b;--ok:#2e7d32;--note:#8a6100;--sel:#1f6feb;--in:#ffffff;--chk:#e4e4e4;--pvbg:#f7f7f7}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
-button{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+button{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:5px 10px;cursor:pointer;white-space:nowrap}
 button:hover{border-color:var(--gold)}
 button.pri{background:var(--gold);color:#111;border-color:var(--gold);font-weight:600}
 body.light button.pri{color:#fff}
@@ -20,12 +20,29 @@ button:disabled{opacity:.45;cursor:default}
 input,select,textarea{background:var(--in);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
 input[type=number]{width:86px}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
-header{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
-header h1{font-size:16px;margin:0 6px 0 0;color:var(--gold);letter-spacing:.06em}
+/* (2.10.0) Adobe-style shell: menu bar, options bar, workspaces, tool bar, collapsible panels, Home (Chief 2026-12-19: "make all of fontkit more
+   user friendly for average consumer. set it up like an adobe app (in terms of layout/options/settings/etc.)") */
+#menubar{display:flex;align-items:center;gap:2px;height:32px;padding:0 6px;background:var(--bar);border-bottom:1px solid var(--line);user-select:none;position:relative;z-index:20}
+#menubar .appicon{width:22px;height:22px;border-radius:4px;background:var(--gold);color:#111;font:700 11px/22px system-ui;text-align:center;margin-right:8px;letter-spacing:-.02em;cursor:pointer}
+.menu{position:relative}
+.menu>button{border:0;background:none;padding:4px 9px;border-radius:3px;color:var(--fg)}
+.menu>button:hover,.menu.open>button{background:var(--card)}
+.menu .drop{display:none;position:absolute;left:0;top:28px;min-width:250px;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 28px #0008;padding:4px 0}
+.menu.open .drop{display:block}
+.drop button{display:flex;width:100%;border:0;border-radius:0;background:none;padding:6px 14px;justify-content:space-between;gap:24px;text-align:left}
+.drop button:hover{background:var(--sel);color:#fff}
+.drop button kbd{background:none;border:0;color:var(--mut);padding:0}
+.drop button:hover kbd{color:#ddd}
+.drop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+#menubar .ws{margin-left:auto;display:flex;gap:6px;align-items:center;color:var(--mut);font-size:12px}
+#menubar .ws select{padding:2px 6px}
+header{display:flex;gap:6px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+header button{padding:3px 9px;font-size:12px}
+header h1{font-size:11px;margin:0 6px 0 0;color:var(--mut);letter-spacing:.12em;font-weight:600}
 #fontname{color:var(--mut);margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
-nav{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto}
-nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mut);padding:9px 13px}
-nav button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--gold)}
+nav{display:flex;gap:0;padding:0 6px;border-bottom:1px solid var(--line);background:var(--bar);overflow-x:auto}
+nav button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--mut);padding:7px 14px;font-size:12.5px}
+nav button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--gold);background:var(--panel)}
 main{flex:1;min-height:0;position:relative}
 section{position:absolute;inset:0;display:none;overflow:auto;padding:14px}
 section.show{display:block}
@@ -33,7 +50,42 @@ section.show{display:block}
 #edwrap{flex:1;min-width:0;position:relative}
 #ed{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #side{width:270px;flex:none;border-left:1px solid var(--line);background:var(--panel);padding:10px;overflow:auto}
-#side h3,.h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px}
+#side h3,.h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px}
+#side h3,.panel h3{cursor:pointer;display:flex;align-items:center;gap:6px;background:var(--bar);margin:10px -10px 6px;padding:5px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#side h3::before,.panel h3::before{content:'\25BE';font-size:10px}
+#side h3.shut::before,.panel h3.shut::before{content:'\25B8'}
+#toolbar{width:44px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:4px}
+#toolbar button{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border-color:transparent;background:none}
+#toolbar button:hover{background:var(--card)}
+#toolbar button.on{background:var(--card);border-color:var(--gold)}
+#toolbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+#toolbar hr{width:24px;border:0;border-top:1px solid var(--line)}
+#home{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;overflow:auto}
+#home.show{display:block}
+#home .in{max-width:980px;margin:0 auto;padding:44px 28px}
+#home h1{font-size:28px;margin:0 0 6px}#home h1 b{color:var(--gold)}
+#home .sub{color:var(--mut);margin-bottom:28px}
+#home .acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:30px}
+#home .act{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;text-align:left;white-space:normal;display:flex;flex-direction:column;gap:6px;min-height:118px}
+#home .act:hover{border-color:var(--gold)}
+#home .act b{font-size:15px}#home .act span{color:var(--mut);font-size:12.5px}
+#home .act i{font-style:normal;font-size:22px;color:var(--gold)}
+#home h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+#home .tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+#home .tip{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--mut);font-size:12.5px}
+#home .tip b{color:var(--fg)}
+#t-specimen.show{display:flex;padding:0;overflow:hidden}
+#sp-wrap{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;background:var(--bg);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:18px 18px}
+#sp-cv{box-shadow:0 10px 40px #000a;border-radius:2px}
+.panel{width:330px;flex:none;border-left:1px solid var(--line);background:var(--panel);padding:0 10px 14px;overflow:auto}
+.panel .row label{min-width:86px}
+.elrow{display:grid;grid-template-columns:1fr 30px 24px 78px 38px;gap:4px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line)}
+.elrow .eltog{min-width:0!important;color:var(--fg)!important}
+.elrow input[type=color]{width:28px;height:22px;padding:0;border-radius:3px}
+.elrow input[type=color].unset{opacity:.35}
+.elrow .mini{padding:0 4px;font-size:12px;height:22px}
+.elrow input[type=range]{width:78px}
+.elrow .pct{font-size:11px;color:var(--mut);text-align:right}
 #side h3:first-child{margin-top:0}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
 .row label{color:var(--mut);min-width:64px}
@@ -64,8 +116,10 @@ dialog::backdrop{background:#000a}
 </style>
 </head>
 <body>
+<div id="menubar"><div class="appicon" title="Home" id="m-home">Fk</div><div id="menus" style="display:flex"></div>
+  <div class="ws"><span>Workspace</span><select id="ws" class="nobar"></select></div></div>
 <header>
-  <h1>NITECORP FONTKIT</h1><span id="fontname">No font open</span>
+  <h1>OPTIONS</h1><span id="fontname">No font open</span>
   <button id="b-new" title="Start a new font">New</button>
   <button id="b-open" title="Open a .ttf or a fontkit project (Ctrl+O)">Open</button>
   <button id="b-save" title="Save the project file (Ctrl+S)">Save project</button>
@@ -83,6 +137,16 @@ dialog::backdrop{background:#000a}
   <div id="grid"></div>
 </section>
 <section id="t-edit">
+  <div id="toolbar">
+    <button data-tool="sel" title="Select (V): drag points, box-select, Shift+click to add"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z"/></svg></button>
+    <button data-tool="pen" title="Pen (P): click to place points, Enter to close"><svg viewBox="0 0 24 24"><path d="M12 3l5 9-5 9-5-9z"/><circle cx="12" cy="12" r="1.5"/></svg></button>
+    <button data-tool="pan" title="Hand (Space + drag): move the view"><svg viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 013 0v5V4.5a1.5 1.5 0 013 0V11V6a1.5 1.5 0 013 0v8c0 4-3 7-6.5 7S6 18 5 15l-1.5-3a1.5 1.5 0 012.5-1.5L8 13"/></svg></button>
+    <hr><button data-act="fit" title="Fit in view (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <button data-act="prev" title="Previous glyph ([)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button data-act="next" title="Next glyph (])"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <hr><button data-act="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-3"/></svg></button>
+    <button data-act="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H9a5 5 0 000 10h3"/></svg></button>
+  </div>
   <div id="edwrap"><canvas id="ed"></canvas></div>
   <div id="side">
     <h3>Glyph</h3>
@@ -147,6 +211,29 @@ dialog::backdrop{background:#000a}
   </div>
   <div id="pv-wrap" style="max-height:72vh;overflow:auto;border-radius:8px"><canvas id="pv"></canvas></div>
 </section>
+<section id="t-specimen">
+  <div id="sp-wrap"><canvas id="sp-cv"></canvas></div>
+  <div class="panel nobar">
+    <h3>Export</h3>
+    <div class="row"><button id="sp-both" class="pri" title="Saves the full specimen (2400 x 2400) and the zip copy (1200 x 1200) at the same time">Export full + zip copy</button></div>
+    <div class="row"><button id="sp-full">Full only</button><button id="sp-min">Zip copy only</button><button id="sp-json" title="The design as JSON, for font.json &quot;specimen&quot; and fontkit.py family">Design file</button></div>
+    <h3>Design</h3>
+    <div class="row"><label>Background</label><select id="sp-bg"></select></div>
+    <div class="row"><label>Pattern</label><select id="sp-pat"></select></div>
+    <div class="row"><label>Border</label><select id="sp-bor"></select></div>
+    <div class="row"><label>Accent</label><select id="sp-acc"></select></div>
+    <h3>Colors</h3>
+    <div class="row"><label>Page</label><input type="color" id="sp-page"><label style="min-width:0">Text</label><input type="color" id="sp-ink"><label style="min-width:0">Gold</label><input type="color" id="sp-gold"></div>
+    <h3>Elements</h3>
+    <p style="margin:0 0 4px;color:var(--mut);font-size:12px">Tick to show, pick a color to recolor (&#8634; puts it back), slide to resize.</p>
+    <div id="sp-els"></div>
+    <h3>Text</h3>
+    <div class="row"><label>Title</label><input id="sp-title" placeholder="The family name" style="flex:1"></div>
+    <div class="row"><label>Sample</label><input id="sp-sample" style="flex:1"></div>
+    <div class="row"><label style="min-width:0"><input type="checkbox" id="sp-caps"> Capitals beside the sentence</label></div>
+    <div class="row"><button id="sp-reset">Reset to default</button></div>
+  </div>
+</section>
 <section id="t-info">
   <div class="cardbox"><h2>Font</h2>
     <div class="row"><label>Family</label><input id="i-family" style="flex:1"></div>
@@ -197,5 +284,20 @@ dialog::backdrop{background:#000a}
 <section id="t-rules"><div class="cardbox" style="max-width:none"><h2>Rules (unlocked)</h2><div id="r-list"></div><h3 class="h3">Edit and seal</h3><textarea id="r-edit" style="width:100%;height:240px;font:12px ui-monospace,monospace"></textarea><div class="row"><button id="r-seal">Seal and save rules.lock</button><button id="r-lock">Lock again</button></div></div></section>
 </main>
 <div id="status"><span id="st-a"></span><span id="st-b"></span><span id="st-c" style="margin-left:auto"></span></div>
+<div id="home"><div class="in">
+  <h1>NiteCorp <b>Fontkit</b></h1><div class="sub">Make, edit and share fonts. Everything stays in this browser until you save or export.</div>
+  <div class="acts">
+    <button class="act" id="h-new"><i>+</i><b>New font</b><span>Start from a blank font with the standard lines and a starter set.</span></button>
+    <button class="act" id="h-open"><i>&#8679;</i><b>Open a file</b><span>A .ttf (NiteFonts, CC BY, CC0 or public domain) or a saved fontkit project.</span></button>
+    <button class="act" id="h-cont"><i>&#8635;</i><b>Continue</b><span id="h-cont-s">Pick up the font you were working on.</span></button>
+    <button class="act" id="h-spec"><i>&#9638;</i><b>Make a specimen</b><span>Design a specimen sheet and export it in full and as the zip copy.</span></button>
+  </div>
+  <h2>Getting around</h2>
+  <div class="tips">
+    <div class="tip"><b>Workspaces</b> along the top: Glyphs, Draw, Spacing, Preview, Specimen, Font info, Checks. Switch with the tabs or the Workspace menu.</div>
+    <div class="tip"><b>Menus</b> hold every command, with its shortcut. The <b>options bar</b> under them has the most used ones.</div>
+    <div class="tip"><b>Draw</b> has the tool bar on the left (Select, Pen, Hand) and the Properties panel on the right; click a panel heading to fold it.</div>
+    <div class="tip"><b>Export</b> runs the checks first and tells you in plain words what to fix.</div>
+  </div></div></div>
 <div id="toast"></div><div id="drop">Drop a .ttf or a project file to open it</div>
 <dialog id="dlg"><form method="dialog"><div id="dlg-body"></div><div class="row" style="justify-content:flex-end;margin-top:12px" id="dlg-btns"></div></form></dialog>
