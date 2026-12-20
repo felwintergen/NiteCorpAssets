@@ -1,5 +1,6 @@
 "fontkit" (NiteCorp Fontkit, nc-fontkit)
 Copyright (c) 2026 NiteCorp, LLC. All rights reserved. Licensed under NiteLicense 1.3.
+Note: the NiteCorp Fontkit is sometimes called just "fontkit". NiteCorp, LLC does not claim "fontkit" on its own as a trademark.
 
 The kit (its app, code and docs) and the NiteFonts (NiteCorp, LLC's own fonts, made with it by NiteCorp, LLC) are Licensed Material under NiteLicense, given in full below
 (Chief 2026-12-19; was CC BY 4.0). Third-party fonts in fonts/ keep their own licenses (each folder's LICENSE.txt).
