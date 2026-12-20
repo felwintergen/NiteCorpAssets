@@ -1,7 +1,7 @@
 NiteType - an original one-weight serif font drawn from scratch by NiteCorp, LLC. No outside font data.
 
-NiteType (1.400)           NiteType-Regular.ttf   every line one even weight of 98, measured square to the line (weight class 700)
-NiteType True (1.400)   NiteType-True.ttf   the same with no beak tails (C E F G L T Z z 2 5 7 end plain)
+NiteType (1.500)           NiteType-Regular.ttf   every line one even weight of 98, measured square to the line (weight class 700)
+NiteType True (1.500)   NiteType-True.ttf   the same with no beak tails (C E F G L T Z z 2 5 7 end plain)
 
 Made from NiteLetter Bold 4.000 (Chief 2026-12-08: "niteletter bold: becomes it's own new font, NiteType"); the outlines are the
 same as NiteLetter Bold 4.000. NiteLetter Bold itself was then redrawn closer to NiteLetter Legacy (NiteLetter 5.000).
@@ -22,3 +22,9 @@ names are Niteweit (TypeArt Foundry) and Nightype Script (a script font).
   ✓ (check mark: done missions and training steps), ‹ (single left guillemet: "‹ PREV"), í (i acute: the credits). Built with the font's own
   drawing code and added to the 1.300 files with nothing else changed (every old glyph and kerning pair the same; í kerns like the i);
   version set with the fontkit (edit version). Checked with the fontkit: check, spacing and joins pass (‹ keeps two KINK notes like <).
+1.500 (2026-12-19, Chief: "nitetype: fix tops/bottoms of letters appearing cut off, upper and lowercase / fix numbers being cut off and not straight"):
+  the curves were drawn for NiteLetter Legacy's thin hairline, and stroked at NiteType's single weight they ran past the cap line, x-height,
+  baseline or descender, where they were cut off flat. Now each curve is moved in (NC_FIT=1, NiteLetter/source/gen2.py fit_segs) so its
+  full-weight edge turns round exactly on the line: S $ & ? 2 3 5 6 9 a f g s { } in both styles. Every other glyph is unchanged;
+  pairs with the fixed glyphs were re-kerned the same way as before (NC_KERN=1), and every other kerning pair is the same. The 1.400
+  characters (× … • ° ✓ ‹ í) were carried over with ntextra.py. Checked with the fontkit: check (0 fail), spacing (0 fail on 3,844 pairs) and joins (0 faults) pass.

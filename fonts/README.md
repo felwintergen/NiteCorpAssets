@@ -16,7 +16,7 @@ Only NiteLicense fonts are here. Fonts built on another open font (Veridian Prem
 | NiteBlock | 1.100 | NiteBlock.ttf |
 | NiteLetter | 5.500 | NiteLetter-Bold-True.ttf, NiteLetter-Bold.ttf, NiteLetter-Legacy-True.ttf, NiteLetter-Legacy.ttf, NiteLetter-Lite-True.ttf, NiteLetter-Lite.ttf |
 | NiteStone | 2.200 | NiteStone-Lite.ttf, NiteStone-Regular.ttf |
-| NiteType | 1.400 | NiteType-Regular.ttf, NiteType-True.ttf |
+| NiteType | 1.500 | NiteType-Regular.ttf, NiteType-True.ttf |
 | NiteZen | 1.8 | NiteZen.ttf |
 | Valorious | 1.400 | Valorious.ttf |
 | Vascaro | 1.600 | Vascaro-Pure.ttf, Vascaro-Rough.ttf, Vascaro-Smooth.ttf, Vascaro-Standard.ttf |

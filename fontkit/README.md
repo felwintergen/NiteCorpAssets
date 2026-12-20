@@ -78,7 +78,7 @@ Every NiteCorp font (NiteLicense 1.3) and every CC0 or public-domain font NiteCo
 | NiteBlock | `NiteBlock` | 1.100 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Pixel, Blocky |
 | NiteLetter | `NiteLetter` | 5.500 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Serif |
 | NiteStone | `NiteStone` | 2.200 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Sans |
-| NiteType | `NiteType` | 1.400 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Serif |
+| NiteType | `NiteType` | 1.500 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Serif |
 | NiteZen | `NiteZen` | 1.8 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Brush |
 | Valorious | `Valorious` | 1.400 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
 | Veridian (Regular, Bold, Vigilant, Vigilant Bold) | `Veridian` | 1.200 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
@@ -124,3 +124,4 @@ Veridian 1.200 (2026-12-19): Veridian Vigilant is now the Vigilant and Vigilant 
 - The app's new Specimen workspace: every background, pattern, border and accent, the page / text / gold colours, each element on or off, recolored and resized, the title and sample text; Export full + zip copy saves the 2400 px specimen and its half-size zip copy at once (app/spec.js, app/shell.js).
 - Fixed: the app would not start since 2.8.0 (an apostrophe in "NiteCorp's" broke a line of app/ui.js).
 
+NiteType 1.500 (2026-12-19) (Chief: "nitetype: fix tops/bottoms of letters appearing cut off, upper and lowercase / fix numbers being cut off and not straight"): S $ & ? 2 3 5 6 9 a f g s { } now turn round on their lines instead of being cut flat; the kit copy, specimens and NiteCorpAssets fonts/ copy updated. Kit unchanged (2.10.0).
