@@ -1,12 +1,12 @@
 NiteType - an original one-weight serif font drawn from scratch by NiteCorp, LLC. No outside font data.
 
-NiteType (1.300)           NiteType-Regular.ttf   every line one even weight of 98, measured square to the line (weight class 700)
-NiteType True (1.300)   NiteType-True.ttf   the same with no beak tails (C E F G L T Z z 2 5 7 end plain)
+NiteType (1.400)           NiteType-Regular.ttf   every line one even weight of 98, measured square to the line (weight class 700)
+NiteType True (1.400)   NiteType-True.ttf   the same with no beak tails (C E F G L T Z z 2 5 7 end plain)
 
 Made from NiteLetter Bold 4.000 (Chief 2026-12-08: "niteletter bold: becomes it's own new font, NiteType"); the outlines are the
 same as NiteLetter Bold 4.000. NiteLetter Bold itself was then redrawn closer to NiteLetter Legacy (NiteLetter 5.000).
 Built from the NiteLetter drawing (source: fonts repo NiteLetter/source/, buildall.sh, NC_STYLE=regular). UPM 1000, cap height 700,
-x-height 480; A-Z, a-z, 0-9 and all of printable ASCII (112 glyphs with the space); every pair spaced to the same 44-unit gap;
+x-height 480; A-Z, a-z, 0-9, all of printable ASCII and × … • ° ✓ ‹ í (119 glyphs with the space); every pair spaced to the same 44-unit gap;
 the TM and copyright sign are small raised marks 8 units after the letter before them. Embedding allowed (fsType 0).
 License: NiteLicense 1.3 (LICENSE.txt; CC BY 4.0 until 2026-12-19). Name check 2026-12-08 (web search): no font or trademark named NiteType found; nearest
 names are Niteweit (TypeArt Foundry) and Nightype Script (a script font).
@@ -16,3 +16,9 @@ names are Niteweit (TypeArt Foundry) and Nightype Script (a script font).
 1.200 (Chief 2026-12-12): NiteType True added (Chief: "make a version without the stylized tails like on the c, for all letters"; name "Uniform", renamed True 2026-12-12 (Chief: "rename uniform to true for all fonts"; "Uniform" is a font trademark of Miller Type Foundry)). Optical kerning on every pair (about 3,700 pairs; "fix issues like in the word jumps"), capitals kerned with the fontkit's auto-kern ("use fontkit, fix kerning for capitals"; open sides counted 70 deep, so A V, T A, L T no longer close up until their serifs pass each other). Letters connect cleanly ("letters not connecting cleanly", "letter connects still have irregular parts"): arches of n m h u and the r's arm leave the stem on a tangent; serifs and bars reach the slanted strokes' edges in A V W X Y K Z k v w x y z 2 4; V W v w points and Y K k joins clean; e's eye open; 5's bowl starts round; z's beaks clearly taller than its bars; & ends in its bar; the @ ring is closed. The NiteCorp .notdef (a box with the font's own "?"). Checked with the fontkit: check, spacing and joins all pass.
 1.300 (2026-12-19) licensed under NiteLicense 1.3, NiteCorp, LLC (Chief: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3";
   "bump to next first decimal"); was CC BY 4.0. License, name table and version only; every glyph unchanged.
+1.400 (2026-12-19, Chief: "make icons for the missing nitetype icons that we need, with fontkit"): seven characters the Veridian Police
+  game shows in NiteType text that the font lacked, drawn at the font's one weight of 98 (source: NiteLetter/source/fontgen.py, NC_EXTRA=1):
+  × (multiplication sign: "7.62×39mm", "×3" spares), … (ellipsis: "PRESS A KEY…"), • (bullet: hidden passwords), ° (degree: field of view),
+  ✓ (check mark: done missions and training steps), ‹ (single left guillemet: "‹ PREV"), í (i acute: the credits). Built with the font's own
+  drawing code and added to the 1.300 files with nothing else changed (every old glyph and kerning pair the same; í kerns like the i);
+  version set with the fontkit (edit version). Checked with the fontkit: check, spacing and joins pass (‹ keeps two KINK notes like <).
