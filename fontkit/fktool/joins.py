@@ -25,6 +25,7 @@ def _contours(gs, gn):
                 b = pts[i]; c = pts[i + 1] if i == len(pts) - 2 else ((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2)
                 for t in (0.25, 0.5, 0.75, 1.0): cur.append(((1-t)**2*a[0] + 2*t*(1-t)*b[0] + t*t*c[0], (1-t)**2*a[1] + 2*t*(1-t)*b[1] + t*t*c[1]))
         elif op in ('closePath', 'endPath'):
+            while len(cur) > 1 and math.dist(cur[-1], cur[0]) < 0.5: cur.pop()   # a closed contour that ends on its own start point (no zero-long closing edge)
             if len(cur) > 2: out.append(cur)
             cur = []
     return out

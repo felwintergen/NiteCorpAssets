@@ -57,3 +57,8 @@ names are Niteweit (TypeArt Foundry) and Nightype Script (a script font).
   E's middle arm ends square like the F's; the capital Y is even, its stem centred and its two arms and top serifs mirror images; every
   pair with the Y kerned by its closest ink, the fontkit's way (NiteLetter/source/ntkernY.py), so Yo, Ya, Ye, Y. and the like close up
   evenly and none touch. Checked with the fontkit: check, spacing (0 touching) and joins pass.
+  Then (Chief 2026-12-20: "fix imperfect edges on curves"): curves are now real curves. The build (NC_SMOOTH=1 in build.py) traces each
+  letter at the half-grey line of its smooth render, so near-level and near-upright edges come out straight instead of in one-pixel steps,
+  and runs quadratic curves through the traced points of every bowl, arch and round end; corners and long straight edges stay sharp.
+  Both styles, every glyph (the extra marks × … • ° ✓ ‹ í redrawn the same way). Shapes, widths and kerning are unchanged. Checked with
+  the fontkit: check, spacing (0 touching) and joins pass.
