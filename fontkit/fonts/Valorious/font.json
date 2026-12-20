@@ -73,8 +73,10 @@
     }
   ],
   "smooth": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?'\"()[]-_/\\|+=<>*#%&@$©®™–—‘’“”•^`{}~",
-  "smooth_why": "Chief 2026-12-20: \"fix rough curves\": every glyph's traced edge is written as true curves (corners and long straight edges stay sharp)",
-  "trace_eps": 0.6,
-  "smooth_long": 70,
-  "smooth_corner": 30
+  "smooth_why": "Chief 2026-12-20: \"fix rough curves\": every glyph's traced edge is written as true curves (corners and long straight edges stay sharp); smooth_long 1000, trace_eps 0.45 (Chief 2026-12-20: \"fix bumpy curves\"): only real corners stay sharp, so the flat sides of round letters bend evenly",
+  "trace_eps": 0.3,
+  "smooth_long": 1000,
+  "smooth_corner": 30,
+  "straighten_dev": 0.3,
+  "smooth_step": 24
 }

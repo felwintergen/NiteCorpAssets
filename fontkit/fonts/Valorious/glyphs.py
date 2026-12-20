@@ -658,6 +658,79 @@ def p_braceleft():
 def p_braceright(): return mirror_x(p_braceleft(), 290)
 def p_asciitilde(): return stroke(G(), [(0, 300, 52), (70, 370, 66), (170, 352, 70), (260, 300, 70), (360, 282, 66), (430, 352, 52)], 160)
 
+# ------------------------------------------------------------------ figures, new set (1.600)
+# (Chief 2026-12-20: "make a new set of numbers to fix issues") every round figure is built from one system: bands cut from ovals
+# with the 0's walls (TC upright, HL level), every open end a straight radial cut like the 6's, every figure 500 wide in ink
+# except the 1 and the 4. Bowls share centre lines, so the figures stand upright and line up.
+def band(g, cx, cy, rx, ry, a0, a1, tk=TC, hl_=HL):
+    """part of an oval ring from angle a0 to a1 (degrees, anticlockwise), cut square across at both ends"""
+    o = sell(cx, cy, rx, ry, a0, a1, 2.3); i = sell(cx, cy, rx - tk, ry - hl_, a1, a0, 2.3)
+    return g.add(o + i)
+
+def n2():
+    g = G(); W = 500; yb = 318                                       # the bowl's bottom (left end of the diagonal)
+    cx, rx, cy, ry = 244.5, 255.5, (yb + CAP) / 2 + 2, (CAP - yb) / 2 + 2   # ink 0-500
+    band(g, cx, cy, rx, ry, -42, 162)
+    o = sell(cx, cy, rx, ry, -42, -42, 2.3, 1)[0]; i = sell(cx, cy, rx - TC, ry - HL, -42, -42, 2.3, 1)[0]
+    o2 = sell(cx, cy, rx, ry, -30, -30, 2.3, 1)[0]
+    g.add([i, o2, o, (136, HL), (0, HL)])                         # the diagonal, from the bowl's end straight on to the foot
+    g.rect(0, 0, 500, HL); armR(g, 500, 0, HL, 0, 112)
+    return g
+
+def n3():
+    g = G(); ym = 372                                                # the middle bar's top
+    band(g, 236.3, ym / 2, 263.7, ym / 2, -152, 92)                 # lower bowl, open to the left (ink 0-500)
+    band(g, 256, (ym - HL + CAP) / 2, 238, (CAP - ym + HL) / 2, -92, 152)   # upper bowl, a little narrower
+    g.rect(185, ym - HL, 256, ym)                                    # the middle bar's tongue to the left
+    return g
+
+def n5():
+    """(Chief 2026-12-20: "make 5 more like others") the 5 is built like the 6: a TC upright on the left that runs straight down
+    into the bowl's left wall at its widest point (no step, no notch), the bowl the 6's oval, open at the lower left with the 3's
+    end; the top bar with its beak like the 7's"""
+    g = G(); yt = 440; cy = yt / 2
+    band(g, 250, cy, 250, yt / 2, -152, 180)                        # the bowl, from its open end round to the left wall's middle
+    g.rect(0, cy, TC, CAP)                                           # the upright, the bowl's left wall carried straight up
+    g.rect(0, CAP - HL, 476, CAP); armR(g, 476, CAP - HL, CAP, 100, 0)
+    return g
+
+def n7():
+    g = G(); w7 = 126
+    g.rect(0, CAP - HL, 500, CAP); armL(g, 0, CAP - HL, CAP, 100, 0)
+    diag(g, 150, 0, 500 - w7, CAP - HL + 2, w7); g.rect(500 - w7, CAP - HL, 500, CAP)
+    return g
+
+def n0():
+    """the 0 is the oval the whole set is cut from: a full band, walls TC upright and HL level"""
+    g = G(); band(g, 250, CAP / 2, 250, CAP / 2 + OS, 0, 360); g.cut(sell(250, CAP / 2, 250 - TC, CAP / 2 + OS - HL, 0, 360, 2.3)); return g
+
+def n1():
+    """upright stem with the usual wedge foot; the flag is a short band of an oval bending down to the left, cut square across
+    at its end like the 2's and 3's ends"""
+    g = G(); x = 200
+    band(g, x, CAP - 210, 200, 210, 90, 152, TC - 22, HL + 6)       # starts level with the stem's top, at its left edge
+    return stem(g, x, head=None)
+
+def n4():
+    """closed 4: the diagonal has the 7's weight; the bar is a level HL bar with the arm beak; the stem is a TC upright"""
+    g = G(); xs = 322; w = 126
+    diag(g, 0, 182 + HL, xs + TC - w, CAP, w)
+    g.rect(0, 182, 545, 182 + HL); armR(g, 545, 182, 182 + HL, 42, 42, 56)
+    g.rect(xs, 0, xs + TC, CAP); g.add(wedge(xs, xs + TC, 0, True, S, S, SH)); return g
+
+def n8():
+    """two closed bowls on one centre line, the lower one the 3's, the upper one narrower; they share the middle bar"""
+    g = G(); ym = 372
+    g.add(sell(250, ym / 2, 250, ym / 2, 0, 360, 2.3)); g.cut(sell(250, ym / 2, 250 - TC, ym / 2 - HL, 0, 360, 2.3))
+    cy, ry = (ym - HL + CAP) / 2, (CAP - ym + HL) / 2
+    g.add(sell(250, cy, 222, ry, 0, 360, 2.3)); g.cut(sell(250, cy, 222 - TC + 6, ry - HL, 0, 360, 2.3))
+    g.cut(sell(250, ym / 2, 250 - TC, ym / 2 - HL, 0, 360, 2.3))
+    return g
+
+NEWNUM = True                                                       # (Chief 2026-12-20: "all new", "Redraw all 10 figures")
+if NEWNUM:
+    d0, d2, d3, d4, d7, d8 = n0, n2, n3, n4, n7, n8                # the 1 and the 5 stay as in 1.500 (Chief 2026-12-20: "use the v1.5 1 and 5")
+
 GLYPHS = {}
 for ch, fn in zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', [cA, cB, cC, cD, cE, cF, cG, cH, cI, cJ, cK, cL, cM, cN, cO, cP, cQ, cR, cS, cT, cU, cV, cW, cX, cY, cZ]): GLYPHS[ch] = fn
 for ch, fn in zip('abcdefghijklmnopqrstuvwxyz', [la, lb, lc, ld, le, lf, lg, lh, li, lj, lk, ll, lm, ln, lo, lp, lq, lr, ls, lt, lu, lv, lw, lx, ly, lz]): GLYPHS[ch] = fn

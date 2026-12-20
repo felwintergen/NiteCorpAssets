@@ -18,13 +18,13 @@ def raster(g):
         cv2.fillPoly(img, [np.round(a).astype(np.int32)], 255 if kind else 0, lineType=cv2.LINE_8, shift=SH)
     return cv2.resize(img, (WU * PX // DS, HU * PX // DS), interpolation=cv2.INTER_AREA)
 
-def trace(img, eps=None):
+def trace(img, eps=None, sdev=1.5):
     k = PX / DS; out = []; eps = EPS if eps is None else eps
     for c in measure.find_contours(img.astype(np.float32), 127.5):
         pts = np.stack([X0 + (c[:, 1] + 0.5) / k, Y0 + HU - (c[:, 0] + 0.5) / k], 1).astype(np.float32)
         p = [(float(x), float(y)) for x, y in cv2.approxPolyDP(pts.reshape(-1, 1, 2), eps, True)[:, 0, :]]
         if len(p) < 3: continue
-        p = straighten(p)
+        p = straighten(p, max_dev=sdev)
         if abs(sum(p[i][0] * p[i - 1][1] - p[i - 1][0] * p[i][1] for i in range(len(p))) / 2) < 6: continue
         out.append(p)
     return out
@@ -42,7 +42,21 @@ def straighten(p, min_len=40, max_dev=1.5):
             elif abs(math.degrees(math.atan2(abs(dy), abs(dx)))) <= max_dev: m = (a[1] + b[1]) / 2; a[1] = b[1] = m
     return [tuple(q) for q in p]
 
-def _smooth(pen, r, corner=32, long=34):
+def _even(run, step):
+    """(2.11.0) the points of a curved run, re-spaced evenly along it (every `step` units), so no two control points crowd
+    together and bend the curve in a bump (Chief 2026-12-20: "fix bumpy curves")"""
+    import math
+    L = [0.0]
+    for a, b in zip(run, run[1:]): L.append(L[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    n = max(1, round(L[-1] / step)); out = []; j = 0
+    for k in range(1, n):
+        t = L[-1] * k / n
+        while L[j + 1] < t: j += 1
+        u = (t - L[j]) / max(L[j + 1] - L[j], 1e-9); a, b = run[j], run[j + 1]
+        out.append((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u))
+    return out
+
+def _smooth(pen, r, corner=32, long=34, step=None):
     """(2.7.1) font.json "smooth": glyphs whose traced edge is written as true curves, not short straight lines (Chief
     2026-12-19: "make it smoother"): each soft point becomes a curve control point, so the edge bends evenly through it;
     corners (a turn of more than `corner` degrees) and the ends of long straight edges stay sharp"""
@@ -56,10 +70,11 @@ def _smooth(pen, r, corner=32, long=34):
     hard = [turn(i) > corner or seg(i - 1, i) > long or seg(i, (i + 1) % n) > long for i in range(n)]
     if not any(hard): hard[0] = True
     s0 = hard.index(True); order = [(s0 + k) % n for k in range(n)] + [s0]
-    pen.moveTo(r[s0]); offs = []
+    pen.moveTo(r[s0]); offs = []; prev = r[s0]
     for i in order[1:]:
         if hard[i]:
-            pen.qCurveTo(*offs, r[i]) if offs else pen.lineTo(r[i]); offs = []
+            if offs and step: offs = _even([prev] + offs + [r[i]], step) or offs
+            pen.qCurveTo(*offs, r[i]) if offs else pen.lineTo(r[i]); offs = []; prev = r[i]
         else: offs.append(r[i])
     pen.closePath()
 
@@ -146,7 +161,7 @@ def build(name, only=None):
             if ch in chars:
                 if hi is not None: img[:max(0, (Y0 + HU - hi) * k), :] = 0
                 if lo is not None: img[(Y0 + HU - lo) * k:, :] = 0
-        glyphs[ch] = orient(trace(img, c.get('trace_eps')))   # (2.11.0) font.json "trace_eps": a looser outline tolerance, so curves written with "smooth" bend evenly instead of following the pixel steps (Chief 2026-12-20: "fix rough curves")
+        glyphs[ch] = orient(trace(img, c.get('trace_eps'), c.get('straighten_dev', 1.5)))   # (2.11.0) font.json "trace_eps": a looser outline tolerance, so curves written with "smooth" bend evenly instead of following the pixel steps (Chief 2026-12-20: "fix rough curves")
     json.dump(glyphs, open(cache_p, 'w'))
     SB = c['side_bearing']; order = ['.notdef', 'space'] + [gname(ch) for ch in F.GLYPHS]
     cmap = {32: 'space', 0xA0: 'space'}; pens, metrics = {}, {}
@@ -166,7 +181,7 @@ def build(name, only=None):
                 if not r or r[-1] != p: r.append(p)
             if len(r) > 1 and r[0] == r[-1]: r.pop()
             if len(r) < 3: continue
-            if ch in c.get('smooth', ''): _smooth(pen, r, c.get('smooth_corner', 32), c.get('smooth_long', 34)); continue   # (2.11.0) font.json "smooth_corner" / "smooth_long"
+            if ch in c.get('smooth', ''): _smooth(pen, r, c.get('smooth_corner', 32), c.get('smooth_long', 34), c.get('smooth_step')); continue   # (2.11.0) font.json "smooth_corner" / "smooth_long"
             pen.moveTo(r[0]); [pen.lineTo(p) for p in r[1:]]; pen.closePath()
         pens[gname(ch)] = pen.glyph(); metrics[gname(ch)] = (round(xmax - xmin + lsb + SB + c['rsb_extra'].get(ch, 0)), lsb)
     pen = TTGlyphPen(None)

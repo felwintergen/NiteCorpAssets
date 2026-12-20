@@ -43,3 +43,7 @@ turned. The $ follows the S. Every other glyph unchanged.
   the 5's spine now starts inside its stem, so no corner pokes out under the stem (Chief 2026-12-20: "fix crooked valorious numbers like we did for nitetype"). Every other glyph and every kern unchanged. Then (Chief 2026-12-20: "standardize number sizes", "fix rough curves"): 0 2 3 5 6 7 8 9 are all 500 wide in ink like the 0 (positions moved
   across, stroke weights kept), the 1 and 4 keep their widths; every curve is now written as true curves from a finer drawing (a point
   every 1.5 units on every oval, font.json "smooth", "trace_eps" 0.6), so round letters have no flat facets. Kerning unchanged.
+  Then (Chief 2026-12-20: "make a new set of numbers to fix issues", "all new", "fix bumpy curves", "make 5 more like others", "use the
+  v1.5 1 and 5"): new 0 2 3 4 7 8, all cut from the 0's oval with its wall weights, every open end a straight cut across the stroke (the 1
+  and 5 kept as above); curves smoother still (font.json "straighten_dev" 0.3, "smooth_long" 1000, "smooth_step" 24: no flat patches on
+  round letters, evenly spaced curve points). Kerning unchanged.
