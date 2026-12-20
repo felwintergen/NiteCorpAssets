@@ -23,7 +23,7 @@ By exercising the Licensed Rights (defined below), you accept and agree to be bo
 1f. "Share" means to provide material to the public by any means or process that requires permission under the Licensed Rights, such as reproduction, public display, public performance, distribution, dissemination, communication, or importation, and to make material available to the public including in ways that members of the public may access the material from a place and at a time individually chosen by them.
 
 2. Scope & Grant of Rights
-2a. License Grant: Subject to the terms and conditions of NiteLicense (including the restrictions in Section 4), NiteCorp, LLC hereby grants you a worldwide, royalty-free, non-sublicensable, non-exclusive, irrevocable license to exercise the Licensed Rights in the Licensed Material to:
+2a. License Grant: Subject to the terms and conditions of NiteLicense (including the restrictions in Sections 4 and 8), NiteCorp, LLC hereby grants you a worldwide, royalty-free, non-sublicensable, non-exclusive, irrevocable license to exercise the Licensed Rights in the Licensed Material to:
     (i) reproduce, incorporate, embed, and Share the Licensed Material solely as part of a larger, independent creative, commercial, or non-commercial work;
     (ii) produce, reproduce, and Share Adapted Material solely as part of a larger, independent work (or for your own internal use, or on its own where Section 4a allows) in compliance with Section 4; and
     (iii) make use of the Licensed Material and Adapted Material in any way, for any personal, internal, commercial, or non-commercial purpose, including using, installing, viewing, operating, and testing it on devices you own or control and making the copies needed to do so. This right does not include Sharing: you may Share only as allowed in (i) and (ii).
@@ -72,7 +72,7 @@ Your exercise of the Licensed Rights is expressly made subject to the following 
     (ii) upon express reinstatement by NiteCorp, LLC.
 6c. For the avoidance of doubt, this Section 6 does not affect any right the Licensor may have to seek remedies for your violations of NiteLicense.
 6d. Separate Agreements & Cessation of Distribution: Nothing in NiteLicense prevents NiteCorp, LLC from offering the Licensed Material under separate terms or conditions, or from stopping distribution of the Licensed Material at any time; however, doing so will not withdraw or terminate NiteLicense for recipients who have already received the Licensed Material in compliance with its terms.
-6e. Sections 1, 4f, 4g, 5, 6, and 7 survive termination of NiteLicense.
+6e. Sections 1, 4f, 4g, 5, 6, 7, and 8 survive termination of NiteLicense.
 6f. Remedies: A violation of NiteLicense may cause NiteCorp, LLC irreparable harm. NiteCorp, LLC may seek injunctive relief, where permitted without posting a bond, in addition to any other remedies available at law. If NiteCorp, LLC prevails in any action to enforce NiteLicense, you must pay its reasonable attorneys' fees and costs.
 6g. Ownership Challenges: If you challenge, or help another to challenge, NiteCorp, LLC's ownership of the Licensed Material or of its trademarks, your rights under NiteLicense terminate automatically, and the reinstatement in Section 6b does not apply.
 
@@ -86,6 +86,13 @@ Your exercise of the Licensed Rights is expressly made subject to the following 
 7g. Governing Law & Venue: NiteLicense is governed by and construed in accordance with the laws of the State of Florida, United States, without regard to its conflict of laws principles. Any legal action, suit, or proceeding arising out of or relating to NiteLicense shall be brought exclusively in the state or federal courts having jurisdiction over the principal place of business of NiteCorp, LLC in the State of Florida, and you irrevocably consent to the personal jurisdiction and venue of such courts.
 7h. Assignment: NiteCorp, LLC may assign or transfer its rights under NiteLicense. You may not assign or transfer your rights, except as recipients receive them under Section 2d.
 7i. Revisions: NiteCorp, LLC may publish revised versions of NiteLicense. Copies NiteCorp, LLC distributes after a revision are governed by the revised version.
+
+8. Restricted Material
+8a. Marking: NiteCorp, LLC may place an item under NiteLicense as Restricted Material, with added restrictions or with some or all of the rights in Section 2a withheld, by clearly marking it as restricted wherever it is found (for example: "NiteLicense 1.3 - Restricted: no use without written permission from NiteCorp, LLC").
+8b. Priority: For Restricted Material, the marked restrictions take priority over any rights NiteLicense otherwise grants. Where the mark withholds a right, you do not have that right.
+8c. Other Terms Still Apply: All other terms of NiteLicense still apply to Restricted Material, including NiteCorp, LLC's protections in Sections 2h, 3, 4b, 4f, 4g, 4h, 5, 6, and 7.
+8d. Keeping the Mark: The mark must stay on or with the item, and in its files, packages, license files, and credits, so that anyone who finds the item can see it. Removing, hiding, or altering a Restricted mark is a violation of NiteLicense.
+8e. Earlier Copies: Marking an item as Restricted Material does not reduce the rights in copies NiteCorp, LLC distributed under NiteLicense before the item was marked.
 
 ---------------------------------------------------
 SUMMARY (PLAIN-ENGLISH OVERVIEW — NOT LEGAL ADVICE)
@@ -107,6 +114,7 @@ Under the following terms:
 - Ownership & Scope: NiteCorp, LLC owns the work, including NiteCorp, LLC's own fonts (NiteFonts); NiteLicense lets you use it but does not transfer ownership. Only works expressly marked under NiteLicense are covered. Other NiteCorp, LLC works not marked under NiteLicense remain governed by their own rights. Anything not owned by NiteCorp, LLC, such as bundled third-party components or your own original work made with NiteCorp, LLC's tools, is governed by its own license or by its creator.
 - NiteCorp, LLC's Own Use: NiteCorp, LLC may use anything under NiteLicense freely, for any purpose and at its own discretion; NiteLicense's conditions bind licensees, not NiteCorp, LLC. What NiteCorp, LLC makes with these assets does not automatically fall under NiteLicense.
 - Trademarks Not Included: NiteLicense gives no rights to NiteCorp, LLC's trademarks. You may name NiteCorp, LLC and NiteLicense only to give the required credit.
+- Restricted Material: Some items may be marked Restricted. Their marked limits come first, NiteLicense's other terms still apply, and the mark must not be removed.
 - Protections for NiteCorp, LLC: Do not claim the work as yours or register it in Content ID or similar systems; do not use NiteCorp, LLC trademarks in your own names, products, or domains; do not use the work unlawfully or to impersonate NiteCorp, LLC. If your use or breach leads to claims against NiteCorp, LLC, you cover its costs. NiteCorp, LLC can seek court orders and its legal fees, and challenging its ownership ends your rights.
 - No Endorsement & No Warranty: You may not imply NiteCorp, LLC endorses your project. The work is provided "as-is" without warranties.
 
