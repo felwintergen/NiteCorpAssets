@@ -1106,6 +1106,521 @@
       "flag": "spacing t4",
       "reason": "Chief 2026-12-20: \"A + fix 4 kerning\". Pairs set by their closest ink (the 4, numbers, f), measured the fontkit's own way so none touch; the check's average measure calls them uneven",
       "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing 1Y",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing 2Y",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing 4Y",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing 5Y",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing 6Y",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing 7Y",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing AY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing BY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing CY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing DY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing FY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing GY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing HY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing IY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing JY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing KY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing LY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing MY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing NY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing OY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing PY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing QY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing RY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing TY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing UY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing VY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing WY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Y1",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Y2",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Y3",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Y4",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Y5",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Y7",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Y9",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YA",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YB",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YC",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YD",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YE",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YF",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YG",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YH",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YI",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YJ",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YK",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YL",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YM",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YN",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YO",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YP",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YQ",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YR",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YT",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YU",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YV",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YW",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YX",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing YY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Ya",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yb",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yc",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yd",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Ye",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yg",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yh",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yj",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yk",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yl",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Ym",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yn",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yo",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yp",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yq",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yr",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Ys",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yu",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yv",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yw",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yx",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yy",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing Yz",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing ZY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing aY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing bY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing cY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing eY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing gY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing hY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing kY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing mY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing nY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing oY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing pY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing qY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing rY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing sY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing tY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing uY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing vY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing wY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing xY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing yY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
+    },
+    {
+      "flag": "spacing zY",
+      "reason": "Chief 2026-12-20: \"fix capital Y kerning\". Pairs with the Y set by their closest ink, measured the fontkit's own way (none touch); the check's average measure counts the open space beside the Y's arms and calls them uneven",
+      "date": "2026-12-20"
     }
   ]
 }

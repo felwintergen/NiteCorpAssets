@@ -53,4 +53,7 @@ names are Niteweit (TypeArt Foundry) and Nightype Script (a script font).
   tail / fix capital Y for both"): the F's middle arm ends square (no beak); the G has a crossbar into the bowl from the top of its stem
   (option A, about two-thirds across) and, in Regular, its top beak now reaches the cap line as on the C; the Y is drawn as one outline, so
   the arms' outer edges run straight into the stem and the V closes in one clean crotch (both styles). F, G and Y pairs kerned again the same
-  way. Checked with the fontkit: check, spacing (0 touching) and joins pass.
+  way. Then (Chief 2026-12-20: "give E the same middle line fix as F / fix capital Y kerning / make y even too", "not lowercase y"): the
+  E's middle arm ends square like the F's; the capital Y is even, its stem centred and its two arms and top serifs mirror images; every
+  pair with the Y kerned by its closest ink, the fontkit's way (NiteLetter/source/ntkernY.py), so Yo, Ya, Ye, Y. and the like close up
+  evenly and none touch. Checked with the fontkit: check, spacing (0 touching) and joins pass.
