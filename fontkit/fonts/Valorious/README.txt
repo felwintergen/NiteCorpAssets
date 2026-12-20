@@ -1,6 +1,6 @@
 Valorious - an original badge-style display serif drawn from scratch by NiteCorp, LLC. No outside font data.
 
-Valorious (1.400)   Valorious.ttf   heavy upright strokes, lighter level strokes, a bracketed wedge serif on every stroke end
+Valorious (1.500)   Valorious.ttf   heavy upright strokes, lighter level strokes, a bracketed wedge serif on every stroke end
 
 A-Z, a-z, 0-9, punctuation and symbols (106 glyphs with the space and .notdef; every character of the standard USA keyboard); UPM 1000, cap height 700, x-height 500,
 ascender 740, descender -210. Every letter, figure and full-size symbol sits exactly on its lines (no overshoot); smaller glyphs
@@ -39,3 +39,5 @@ C's upright end and beak, a spine of even weight at a steady slant rolling into 
 turned. The $ follows the S. Every other glyph unchanged.
 1.400 (2026-12-19) licensed under NiteLicense 1.3, NiteCorp, LLC (Chief: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3";
   "bump to next first decimal"); was CC BY 4.0. License, name table and version only; every glyph unchanged.
+1.500 (2026-12-20) 6 and 9 redrawn on the 0's own oval, so they stand as upright as the 0 and match its width (they leaned before);
+  the 5's spine now starts inside its stem, so no corner pokes out under the stem (Chief 2026-12-20: "fix crooked valorious numbers like we did for nitetype"). Every other glyph and every kern unchanged.

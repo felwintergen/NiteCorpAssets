@@ -501,15 +501,32 @@ def d5():
     g = G()
     g.rect(96, CAP - HL, 425, CAP); armR(g, 425, CAP - HL, CAP, 100, 0)
     g.rect(96, 380, 96 + 64, CAP)
-    stroke(g, [(120, 392, 62), (235, 442, HL + 2), (372, 402, 88), (452, 245, TC + 4), (392, 78, 90), (240, HL / 2 - OS, HL), (104, 56, 70), (36, 165, 102)], 300)
+    stroke(g, [(128, 414, 62), (235, 442, HL + 2),     # (1.500) starts inside the stem, so no corner pokes out under it (Chief 2026-12-20)
+               (372, 402, 88), (452, 245, TC + 4), (392, 78, 90), (240, HL / 2 - OS, HL), (104, 56, 70), (36, 165, 102)], 300)
     return g
 
 def d6():
-    g = G(); ring(g, 245, 208, 240, 208 + OS, TC, TC - 2, HL)
-    stroke(g, [(TC / 2 + 5, 208, TC), (TC / 2 + 8, 360, TC), (120, 540, 96), (270, 668, HL + 4), (392, 660, 78), (446, 580, 100)], 260)
+    """(1.500, Chief 2026-12-20: "fix crooked valorious numbers like we did for nitetype") the 6 is cut from the 0's own oval, so its
+    outside follows the 0 exactly and it stands as upright as the 0. The bowl is an oval on the same centre line as the 0, as wide
+    as the 0, with the 0's wall weights; above it the 0's counter is opened to the right, and the stroke ends on a radial cut"""
+    g = G(); cx, cy, rx, ry = 250, CAP / 2, 250, CAP / 2 + OS
+    irx, iry = rx - TC, ry - HL; aT = 38                           # the 0's counter; aT: angle of the stroke end
+    Hb = 440; bcy, bry = Hb / 2, Hb / 2                            # the bowl: bottom on the baseline, top at Hb
+    a = 180.0                                                      # where the bowl's outside meets the 0's inner wall on the left
+    while a > 90:
+        q = sell(cx, bcy, rx, bry, a, a, 2.3, 1)[0]
+        if q[0] >= sell_x(cx, cy, irx, iry, q[1], -1) + 2: break
+        a -= 0.5
+    ym = sell(cx, bcy, rx, bry, a, a, 2.3, 1)[0][1]
+    g.add(sell(cx, cy, rx, ry, 0, 360, 2.3, 180))
+    inner = [q for q in sell(cx, cy, irx, iry, aT, 200, 2.3, 240) if q[1] >= ym]
+    top = sell(cx, bcy, rx, bry, a, 0, 2.3, 120)
+    outer = [q for q in sell(cx, cy, rx + 6, ry + 6, -40, aT, 2.3, 240) if q[1] >= bcy]
+    g.cut(inner + top + [(2 * rx + 6, bcy)] + outer)
+    g.cut(sell(cx, bcy, irx, bry - HL, 0, 360, 2.3, 160))
     return g
 
-def d9(): return rot180(d6(), 245, CAP / 2)
+def d9(): return rot180(d6(), 250, CAP / 2)
 
 def d7():
     g = G(); w7 = 128
