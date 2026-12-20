@@ -526,21 +526,22 @@ def d6():
     bowl's right side is one clean curve, Chief 2026-12-20: "fix cut off ends or curves not straight (9, 6, 2)"); the top end is
     cut level"""
     g = G(); cx, cy, rx, ry = 250, CAP / 2, 250, CAP / 2 + OS
+    P6 = 2.3                                                       # the back's oval is the 0's
     irx, iry = rx - TC, ry - HL; aT = 40                           # the 0's counter; aT: angle of the stroke end
-    Hb = 440; bcy, bry = Hb / 2, Hb / 2                            # the bowl: bottom on the baseline, top at Hb
+    Hb = 480; bcy, bry = Hb / 2, Hb / 2                            # the bowl: bottom on the baseline, top at Hb (Chief 2026-12-20: "6 and 9 straighter", "option C": taller bowl, was 440)
     a = 180.0                                                      # where the bowl's outside meets the 0's inner wall on the left
     while a > 90:
         q = sell(cx, bcy, rx, bry, a, a, 2.3, 1)[0]
-        if q[0] >= sell_x(cx, cy, irx, iry, q[1], -1) + 2: break
+        if q[0] >= sell_x(cx, cy, irx, iry, q[1], -1, P6) + 2: break
         a -= 0.5
     ym = sell(cx, bcy, rx, bry, a, a, 2.3, 1)[0][1]
-    g.add(sell(cx, cy, rx, ry, 0, 360, 2.3)); g.add(sell(cx, bcy, rx, bry, -90, 90, 2.3))   # the 0's oval; the bowl's own right half (its left is the 0's back, so no bump)
-    O = sell(cx, cy, rx, ry, aT, aT, 2.3, 1)[0]                     # the end's outer point; the cut runs level from it
-    inner = [q for q in sell(cx, cy, irx, iry, 0, 200, 2.3) if q[1] >= ym]
+    g.add(sell(cx, cy, rx, ry, 0, 360, P6)); g.add(sell(cx, bcy, rx, bry, -90, 90, 2.3))   # the 0's oval; the bowl's own right half
+    O = sell(cx, cy, rx, ry, aT, aT, P6, 1)[0]                     # the end's outer point; the cut runs level from it
+    inner = [q for q in sell(cx, cy, irx, iry, 0, 200, P6) if q[1] >= ym]
     inner = _level(inner, [O, O], False, False)
     k = next(n for n in range(1, len(inner)) if inner[n][1] >= O[1] > inner[n - 1][1] or inner[n][1] < O[1] <= inner[n - 1][1]) if False else None
     up = [q for q in inner if not (q[0] > cx and q[1] < O[1])]      # the counter's edge from the end's level round to the left
-    xI = sell_x(cx, cy, irx, iry, O[1], 1)
+    xI = sell_x(cx, cy, irx, iry, O[1], 1, P6)
     top = sell(cx, bcy, rx, bry, a, 0, 2.3)
     g.cut([(xI, O[1])] + up + top + [(rx * 2 + 40, bcy), (rx * 2 + 40, O[1])])
     g.cut(sell(cx, bcy, irx, bry - HL, 0, 360, 2.3))
