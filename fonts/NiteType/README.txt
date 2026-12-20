@@ -25,6 +25,11 @@ names are Niteweit (TypeArt Foundry) and Nightype Script (a script font).
 1.500 (2026-12-19, Chief: "nitetype: fix tops/bottoms of letters appearing cut off, upper and lowercase / fix numbers being cut off and not straight"):
   the curves were drawn for NiteLetter Legacy's thin hairline, and stroked at NiteType's single weight they ran past the cap line, x-height,
   baseline or descender, where they were cut off flat. Now each curve is moved in (NC_FIT=1, NiteLetter/source/gen2.py fit_segs) so its
-  full-weight edge turns round exactly on the line: S $ & ? 2 3 5 6 9 a f g s { } in both styles. Every other glyph is unchanged;
+  full-weight edge turns round exactly on the line: S $ & ? 2 3 5 6 9 a f g s { } in both styles (6 and 9 then redrawn upright, below). Every other glyph is unchanged;
   pairs with the fixed glyphs were re-kerned the same way as before (NC_KERN=1), and every other kerning pair is the same. The 1.400
-  characters (× … • ° ✓ ‹ í) were carried over with ntextra.py. Checked with the fontkit: check (0 fail), spacing (0 fail on 3,844 pairs) and joins (0 faults) pass.
+  characters (× … • ° ✓ ‹ í) were carried over with ntextra.py.
+  6 and 9 (Chief 2026-12-19: "6 and 9 still crooked", "6 and 9 make them straight with others"): redrawn so they stand upright like the
+  0 and 8: the back is the 0's own oval, from the baseline up the side and over the top, with the bowl inside it on the baseline (the 9 is the
+  6 turned round). f kerning (Chief 2026-12-19: "fix kerning on f"): every pair with f set by eye to the H H / n n gap at its closest point
+  (under the crossbar and the hook), so fo, fe, fa close up under the crossbar and r f, t f, f l, f T no longer crowd; the fontkit's average
+  spacing measure flags these f pairs, so they are dismissed in the kit's font.json with Chief's words. Checked with the fontkit: check (0 fail), spacing (0 fail on 3,844 pairs) and joins (0 faults) pass.

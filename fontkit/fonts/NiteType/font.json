@@ -25,5 +25,492 @@
     "©": 3,
     "™": -36
   },
-  "spacing_exceptions_reason": "the (C) and TM are small raised marks set close after the letter before them, as in NiteLetter (README)"
+  "spacing_exceptions_reason": "the (C) and TM are small raised marks set close after the letter before them, as in NiteLetter (README)",
+  "dismissed": [
+    {
+      "flag": "spacing 1f",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing 3f",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing 4f",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing 5f",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing 6f",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing 7f",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing 8f",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Af",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Bf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Cf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Ef",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Ff",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Gf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Jf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Kf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Lf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Nf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Pf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Rf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Sf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Tf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Uf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Vf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Xf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Yf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing Zf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing bf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing ef",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing f0",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing f1",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing f2",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing f3",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing f4",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing f5",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing f6",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing f7",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing f8",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing f9",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fA",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fB",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fC",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fD",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fE",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fF",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fG",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fH",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fI",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fJ",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fK",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fL",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fM",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fN",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fO",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fP",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fQ",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fR",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fS",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fT",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fU",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fV",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fW",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fX",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fY",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fZ",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fa",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fb",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fc",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fd",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fe",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing ff",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fg",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fh",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fj",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fk",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fl",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fm",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fn",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fo",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fp",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fq",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fr",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fs",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing ft",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fu",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fv",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fw",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fx",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fy",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing fz",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing jf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing of",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing pf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing qf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing rf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing vf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing wf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    },
+    {
+      "flag": "spacing yf",
+      "reason": "Chief 2026-12-19: \"fix kerning on f\". The f pairs are kerned by eye to the H H / n n gap at their closest point (under the crossbar and the hook); the check's average measure counts the open space under the f's hook and calls them uneven",
+      "date": "2026-12-19"
+    }
+  ]
 }
