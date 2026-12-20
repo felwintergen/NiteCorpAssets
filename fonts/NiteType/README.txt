@@ -66,3 +66,6 @@ names are Niteweit (TypeArt Foundry) and Nightype Script (a script font).
   NiteType Plain added (Chief 2026-12-20: "make a version with a non stylized lowercase a", then "option a for new a, new version is called NiteType Plain"): NiteType Regular with a plain one-storey a (option A: a round bowl like the o's,
   closed by an upright stem with a foot serif, no top hook), made by NC_A=single; every other glyph is Regular's, and its pairs are
   kerned the same way. Checked with the fontkit: check, spacing (0 touching) and joins pass.
+  Then (Chief 2026-12-20: "fix bottom tails on j and t", "lowercase"): the j's and the t's bottom tails redrawn, all three styles. The
+  stem now turns into the tail on a true quarter circle, so the inside of the bend is round instead of kinked; the t's foot runs level on
+  the baseline (it dipped 3 units below it) and lifts into its round end. Widths unchanged; no other glyph changed.
