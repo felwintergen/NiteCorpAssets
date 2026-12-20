@@ -2,6 +2,15 @@
 Sturdy engraved capitals: upright strokes heavy, level strokes lighter, every stroke end a bracketed wedge serif."""
 import math
 from fktool.draw import *
+import fktool.draw as _draw
+
+_sell0 = _draw.sell
+def sell(cx, cy, rx, ry, a0, a1, p=2.3, n=72):
+    """(1.500, Chief 2026-12-20: "fix rough curves") every oval and arc is drawn with a point every 1.5 units or closer, not
+    72 or 120 points round a whole letter, so no flat facets show on round letters"""
+    n = max(n, int(abs(a1 - a0) / 360 * math.pi * (abs(rx) + abs(ry)) / 1.5) + 1)
+    return _sell0(cx, cy, rx, ry, a0, a1, p, n)
+_draw.sell = sell                                                   # the kit's own helpers (disc ...) use it too, for this font only
 
 CAP, XH, ASC, DESC = 700, 500, 740, -210
 TC, HL, THIN = 118, 60, 76          # capitals: stem, level line, light stem / diagonal
@@ -471,6 +480,10 @@ def lz():
     diag(g, 0, 0, W - 6 - wz, XH, wz); return g
 
 # ------------------------------------------------------------------ figures
+# (1.500, Chief 2026-12-20: "standardize number sizes") 0 2 3 5 6 7 8 9 are all 500 wide in ink, like the 0; the 1 and the 4 keep their
+# own widths. DK scales each figure's positions across, never its stroke weights, so every line keeps its weight.
+DK = {'2': 500 / 482 * 500 / 496, '3': 500 / 520 * 500 / 504, '5': 500 / 528 * 500 / 506, '7': 500 / 472}
+def _kx(pts, k): return [(x * k, y, w) for x, y, w in pts]
 def d0():
     g = G(); ring(g, 250, CAP / 2, 250, CAP / 2 + OS, TC, TC, HL); return g
 
@@ -481,14 +494,16 @@ def d1():
 
 def d2():
     g = G()
-    stroke(g, [(62, 505, 104), (92, 610, 74), (245, CAP - HL / 2 + OS, HL), (395, 632, 96), (432, 520, TC + 2), (372, 380, 104),
-               (235, 235, 92), (95, 95, 80), (48, 30, 72)], 300)
-    g.rect(22, 0, 480, HL); armR(g, 480, 0, HL, 0, 112); return g
+    k = DK['2']
+    stroke(g, _kx([(62, 505, 104), (92, 610, 74), (245, CAP - HL / 2 + OS, HL), (395, 632, 96), (432, 520, TC + 2), (372, 380, 104),
+               (235, 235, 92), (95, 95, 80), (48, 30, 72)], k), 300)
+    g.rect(22 * k, 0, 480 * k, HL); armR(g, 480 * k, 0, HL, 0, 112); return g
 
 def d3():
     g = G()
-    stroke(g, [(66, 560, 100), (120, 650, 68), (245, CAP - HL / 2 + OS, HL), (378, 640, 92), (412, 535, TC - 6), (352, 420, 84), (215, 372, HL + 4)], 240)
-    stroke(g, [(215, 372, HL + 4), (372, 322, 88), (448, 200, TC + 4), (398, 70, 90), (245, HL / 2 - OS, HL), (105, 55, 70), (40, 160, 102)], 240)
+    k = DK['3']
+    stroke(g, _kx([(66, 560, 100), (120, 650, 68), (245, CAP - HL / 2 + OS, HL), (378, 640, 92), (412, 535, TC - 6), (352, 420, 84), (215, 372, HL + 4)], k), 240)
+    stroke(g, _kx([(215, 372, HL + 4), (372, 322, 88), (448, 200, TC + 4), (398, 70, 90), (245, HL / 2 - OS, HL), (105, 55, 70), (40, 160, 102)], k), 240)
     return g
 
 def d4():
@@ -499,10 +514,11 @@ def d4():
 
 def d5():
     g = G()
-    g.rect(96, CAP - HL, 425, CAP); armR(g, 425, CAP - HL, CAP, 100, 0)
-    g.rect(96, 380, 96 + 64, CAP)
-    stroke(g, [(128, 414, 62), (235, 442, HL + 2),     # (1.500) starts inside the stem, so no corner pokes out under it (Chief 2026-12-20)
-               (372, 402, 88), (452, 245, TC + 4), (392, 78, 90), (240, HL / 2 - OS, HL), (104, 56, 70), (36, 165, 102)], 300)
+    k = DK['5']
+    g.rect(96 * k, CAP - HL, 425 * k, CAP); armR(g, 425 * k, CAP - HL, CAP, 100, 0)
+    g.rect(96 * k, 380, 96 * k + 64, CAP)
+    stroke(g, _kx([(128, 414, 62), (235, 442, HL + 2),     # (1.500) starts inside the stem, so no corner pokes out under it (Chief 2026-12-20)
+               (372, 402, 88), (452, 245, TC + 4), (392, 78, 90), (240, HL / 2 - OS, HL), (104, 56, 70), (36, 165, 102)], k), 300)
     return g
 
 def d6():
@@ -529,13 +545,13 @@ def d6():
 def d9(): return rot180(d6(), 250, CAP / 2)
 
 def d7():
-    g = G(); w7 = 128
-    g.rect(0, CAP - HL, 472, CAP); armL(g, 0, CAP - HL, CAP, 100, 0)
-    diag(g, 132, 0, 472 - w7, CAP, w7); return g
+    g = G(); w7 = 128; k = DK['7']
+    g.rect(0, CAP - HL, 472 * k, CAP); armL(g, 0, CAP - HL, CAP, 100, 0)
+    diag(g, 132 * k, 0, 472 * k - w7, CAP, w7); return g
 
 def d8():
-    g = G(); g.add(sell(248, 192, 248, 192 + OS, 0, 360)); g.add(sell(248, 525, 208, 175, 0, 360))
-    g.cut(sell(248, 192, 248 - TC - 2, 192 + OS - HL, 0, 360)); g.cut(sell(248, 525, 208 - TC + 8, 175 - HL, 0, 360))
+    g = G(); g.add(sell(250, 192, 250, 192 + OS, 0, 360)); g.add(sell(250, 525, 210, 175, 0, 360))      # (1.500) 500 wide like the 0
+    g.cut(sell(250, 192, 250 - TC - 2, 192 + OS - HL, 0, 360)); g.cut(sell(250, 525, 210 - TC + 8, 175 - HL, 0, 360))
     return g
 
 # ------------------------------------------------------------------ punctuation

@@ -18,11 +18,11 @@ def raster(g):
         cv2.fillPoly(img, [np.round(a).astype(np.int32)], 255 if kind else 0, lineType=cv2.LINE_8, shift=SH)
     return cv2.resize(img, (WU * PX // DS, HU * PX // DS), interpolation=cv2.INTER_AREA)
 
-def trace(img):
-    k = PX / DS; out = []
+def trace(img, eps=None):
+    k = PX / DS; out = []; eps = EPS if eps is None else eps
     for c in measure.find_contours(img.astype(np.float32), 127.5):
         pts = np.stack([X0 + (c[:, 1] + 0.5) / k, Y0 + HU - (c[:, 0] + 0.5) / k], 1).astype(np.float32)
-        p = [(float(x), float(y)) for x, y in cv2.approxPolyDP(pts.reshape(-1, 1, 2), EPS, True)[:, 0, :]]
+        p = [(float(x), float(y)) for x, y in cv2.approxPolyDP(pts.reshape(-1, 1, 2), eps, True)[:, 0, :]]
         if len(p) < 3: continue
         p = straighten(p)
         if abs(sum(p[i][0] * p[i - 1][1] - p[i - 1][0] * p[i][1] for i in range(len(p))) / 2) < 6: continue
@@ -146,7 +146,7 @@ def build(name, only=None):
             if ch in chars:
                 if hi is not None: img[:max(0, (Y0 + HU - hi) * k), :] = 0
                 if lo is not None: img[(Y0 + HU - lo) * k:, :] = 0
-        glyphs[ch] = orient(trace(img))
+        glyphs[ch] = orient(trace(img, c.get('trace_eps')))   # (2.11.0) font.json "trace_eps": a looser outline tolerance, so curves written with "smooth" bend evenly instead of following the pixel steps (Chief 2026-12-20: "fix rough curves")
     json.dump(glyphs, open(cache_p, 'w'))
     SB = c['side_bearing']; order = ['.notdef', 'space'] + [gname(ch) for ch in F.GLYPHS]
     cmap = {32: 'space', 0xA0: 'space'}; pens, metrics = {}, {}
@@ -166,7 +166,7 @@ def build(name, only=None):
                 if not r or r[-1] != p: r.append(p)
             if len(r) > 1 and r[0] == r[-1]: r.pop()
             if len(r) < 3: continue
-            if ch in c.get('smooth', ''): _smooth(pen, r); continue
+            if ch in c.get('smooth', ''): _smooth(pen, r, c.get('smooth_corner', 32), c.get('smooth_long', 34)); continue   # (2.11.0) font.json "smooth_corner" / "smooth_long"
             pen.moveTo(r[0]); [pen.lineTo(p) for p in r[1:]]; pen.closePath()
         pens[gname(ch)] = pen.glyph(); metrics[gname(ch)] = (round(xmax - xmin + lsb + SB + c['rsb_extra'].get(ch, 0)), lsb)
     pen = TTGlyphPen(None)

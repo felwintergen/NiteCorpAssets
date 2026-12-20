@@ -71,5 +71,10 @@
       "reason": "Chief 2026-12-18 asked for f g closer; set by eye at -160, the g tail tucks under the f",
       "date": "2026-12-18"
     }
-  ]
+  ],
+  "smooth": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?'\"()[]-_/\\|+=<>*#%&@$©®™–—‘’“”•^`{}~",
+  "smooth_why": "Chief 2026-12-20: \"fix rough curves\": every glyph's traced edge is written as true curves (corners and long straight edges stay sharp)",
+  "trace_eps": 0.6,
+  "smooth_long": 70,
+  "smooth_corner": 30
 }

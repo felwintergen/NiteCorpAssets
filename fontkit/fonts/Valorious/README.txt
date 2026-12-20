@@ -40,4 +40,6 @@ turned. The $ follows the S. Every other glyph unchanged.
 1.400 (2026-12-19) licensed under NiteLicense 1.3, NiteCorp, LLC (Chief: "our fonts, nitecorpassets, fontkit, now use NiteLicense 1.3";
   "bump to next first decimal"); was CC BY 4.0. License, name table and version only; every glyph unchanged.
 1.500 (2026-12-20) 6 and 9 redrawn on the 0's own oval, so they stand as upright as the 0 and match its width (they leaned before);
-  the 5's spine now starts inside its stem, so no corner pokes out under the stem (Chief 2026-12-20: "fix crooked valorious numbers like we did for nitetype"). Every other glyph and every kern unchanged.
+  the 5's spine now starts inside its stem, so no corner pokes out under the stem (Chief 2026-12-20: "fix crooked valorious numbers like we did for nitetype"). Every other glyph and every kern unchanged. Then (Chief 2026-12-20: "standardize number sizes", "fix rough curves"): 0 2 3 5 6 7 8 9 are all 500 wide in ink like the 0 (positions moved
+  across, stroke weights kept), the 1 and 4 keep their widths; every curve is now written as true curves from a finer drawing (a point
+  every 1.5 units on every oval, font.json "smooth", "trace_eps" 0.6), so round letters have no flat facets. Kerning unchanged.
