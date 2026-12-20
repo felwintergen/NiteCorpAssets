@@ -1,7 +1,7 @@
 NiteType - an original one-weight serif font drawn from scratch by NiteCorp, LLC. No outside font data.
 
-NiteType (1.600)           NiteType-Regular.ttf   every line one even weight of 98, measured square to the line (weight class 700)
-NiteType True (1.600)   NiteType-True.ttf   the same with no beak tails (C E F G L T Z z 2 5 7 end plain)
+NiteType (1.700)           NiteType-Regular.ttf   every line one even weight of 98, measured square to the line (weight class 700)
+NiteType True (1.700)   NiteType-True.ttf   the same with no beak tails (C E F G L T Z z 2 5 7 end plain)
 
 Made from NiteLetter Bold 4.000 (Chief 2026-12-08: "niteletter bold: becomes it's own new font, NiteType"); the outlines are the
 same as NiteLetter Bold 4.000. NiteLetter Bold itself was then redrawn closer to NiteLetter Legacy (NiteLetter 5.000).
@@ -44,3 +44,8 @@ names are Niteweit (TypeArt Foundry) and Nightype Script (a script font).
   Number sizes (Chief 2026-12-20: "make number sizes more consistent"): 0 2 3 5 6 7 8 9 redrawn to the same ink width, 510 (they ran from
   470 to 537); stems, bowl sides, serif reaches and round ends keep their widths and the rest takes the change (NiteLetter/source/uniform.py
   install_digits). The 1 stays narrow (408) and the 4 keeps its own drawing (549). The number pairs were kerned again the same way.
+1.700 (2026-12-20, Chief: "make the 4 look better on left end", then "A + fix 4 kerning"): the 4's bar now ends with an upright cut where the
+  diagonal's edge meets its top (option A; NC_FOUR=a), no point and no slanted cut. Every pair with the 4 kerned by its closest ink (70 after a
+  number, 85 before it, 55 / 90 next to . , : ;, letters and signs only ever opened; NiteLetter/source/ntkern4.py). The f, number and 4
+  kerning scripts now use the fontkit's own closest-ink measure (ntgap.kit_closer): in 1.600 f1, f4, f9, 24, 6f and Gf touched, now no pair
+  does. Checked with the fontkit: check, spacing (0 touching) and joins pass.
