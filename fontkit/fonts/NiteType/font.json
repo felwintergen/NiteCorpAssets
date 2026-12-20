@@ -7,7 +7,8 @@
   "prebuilt": true,
   "files": [
     "NiteType-Regular.ttf",
-    "NiteType-True.ttf"
+    "NiteType-True.ttf",
+    "NiteType-Plain.ttf"
   ],
   "styles": [
     "Serif"

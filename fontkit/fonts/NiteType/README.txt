@@ -2,6 +2,7 @@ NiteType - an original one-weight serif font drawn from scratch by NiteCorp, LLC
 
 NiteType (1.800)           NiteType-Regular.ttf   every line one even weight of 98, measured square to the line (weight class 700)
 NiteType True (1.800)   NiteType-True.ttf   the same with no beak tails (C E F G L T Z z 2 5 7 end plain)
+NiteType Plain (1.800)  NiteType-Plain.ttf  Regular with a plain one-storey a (a round bowl and an upright stem)
 
 Made from NiteLetter Bold 4.000 (Chief 2026-12-08: "niteletter bold: becomes it's own new font, NiteType"); the outlines are the
 same as NiteLetter Bold 4.000. NiteLetter Bold itself was then redrawn closer to NiteLetter Legacy (NiteLetter 5.000).
@@ -62,3 +63,6 @@ names are Niteweit (TypeArt Foundry) and Nightype Script (a script font).
   and runs quadratic curves through the traced points of every bowl, arch and round end; corners and long straight edges stay sharp.
   Both styles, every glyph (the extra marks × … • ° ✓ ‹ í redrawn the same way). Shapes, widths and kerning are unchanged. Checked with
   the fontkit: check, spacing (0 touching) and joins pass.
+  NiteType Plain added (Chief 2026-12-20: "make a version with a non stylized lowercase a", then "option a for new a, new version is called NiteType Plain"): NiteType Regular with a plain one-storey a (option A: a round bowl like the o's,
+  closed by an upright stem with a foot serif, no top hook), made by NC_A=single; every other glyph is Regular's, and its pairs are
+  kerned the same way. Checked with the fontkit: check, spacing (0 touching) and joins pass.
