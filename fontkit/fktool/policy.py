@@ -13,7 +13,7 @@ NITE_URL = 'https://github.com/felwintergen/NiteCorpAssets/blob/main/LICENSE.txt
 NITE_TEXT = ('This Font Software is licensed under NiteLicense 1.3 (NiteCorp, LLC): it may be embedded in and shipped with a larger '
              'work, but not sold or shared on its own or used to train AI. Attribution: NiteCorp, LLC.')
 NITE_COPYRIGHT = 'Copyright (c) 2026 NiteCorp, LLC. All rights reserved. Licensed under NiteLicense 1.3.'   # the license's font metadata notice
-NITE_TRADEMARK = 'NiteLicense and NiteCorp are trademarks of NiteCorp, LLC.'
+NITE_TRADEMARK = 'NiteCorp, NiteFonts, NiteTools, NiteBase, NiteHub, NiteDex, NiteDrop, NiteLicense and Veridian Police are trademarks of NiteCorp, LLC.'
 NITE_LINE = 'Licensed NiteLicense 1.3  \u2022  NiteCorp, LLC'
 
 # Font styles (Chief 2026-12-12): a font can be given any of these; its styles change what the checks hold it to.

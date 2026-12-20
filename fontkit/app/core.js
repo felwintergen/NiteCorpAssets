@@ -244,7 +244,7 @@ function writeTTF(font) {
   tables.cmap = w.a;
   const full = fullName(I), reg = !I.style || I.style === 'Regular';
   const N = { 0: I.copyright || 'Copyright (c) ' + new Date().getFullYear() + ' NiteCorp, LLC. All rights reserved. Licensed under NiteLicense 1.3.', 1: full, 2: 'Regular', 3: 'NiteCorp, LLC: ' + full + ': ' + I.version, 4: full, 5: 'Version ' + I.version,
-    6: reg ? I.family.replace(/ /g, '') + '-Regular' : full.replace(/ /g, '-'), 7: 'NiteLicense and NiteCorp are trademarks of NiteCorp, LLC.', 8: 'NiteCorp, LLC', 9: 'NiteCorp, LLC', 10: I.desc || '', 13: CC_TEXT, 14: CC_URL };
+    6: reg ? I.family.replace(/ /g, '') + '-Regular' : full.replace(/ /g, '-'), 7: 'NiteCorp, NiteFonts, NiteTools, NiteBase, NiteHub, NiteDex, NiteDrop, NiteLicense and Veridian Police are trademarks of NiteCorp, LLC.', 8: 'NiteCorp, LLC', 9: 'NiteCorp, LLC', 10: I.desc || '', 13: CC_TEXT, 14: CC_URL };
   if (!reg) { N[16] = I.family; N[17] = I.style; }
   const recs = []; for (const id of Object.keys(N).map(Number)) if (N[id] !== '') { const s = N[id]; recs.push([1, 0, 0, id, Array.from(s, ch => ch.charCodeAt(0) < 128 ? ch.charCodeAt(0) : 63)]);
     const u = []; for (let k = 0; k < s.length; k++) { const cc = s.charCodeAt(k); u.push(cc >> 8, cc & 255); } recs.push([3, 1, 0x409, id, u]); }
