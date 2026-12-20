@@ -52,8 +52,9 @@ Your exercise of the Licensed Rights is expressly made subject to the following 
         - a notice that refers to NiteLicense;
         - a notice that refers to the disclaimer of warranties;
         - a URI or hyperlink to the Licensed Material to the extent reasonably practicable;
-    (ii) indicate if you modified the Licensed Material and retain an indication of any previous modifications; and
-    (iii) indicate the Licensed Material is licensed under NiteLicense, and include the text of, or the URI or hyperlink to, NiteLicense.
+    (ii) indicate if you modified the Licensed Material and retain an indication of any previous modifications;
+    (iii) indicate the Licensed Material is licensed under NiteLicense, with its version number (for example, NiteLicense 1.3), and include the text of, or the URI or hyperlink to, NiteLicense; and
+    (iv) list the version number of the Licensed Material in your credits where it has one (for example, a font's version).
 4d. Reasonable Manner: You may satisfy the Attribution conditions in Section 4c in any reasonable manner based on the medium, means, and context in which you Share the Licensed Material. For example, it may be reasonable to satisfy the conditions by providing a URI or hyperlink to a resource that includes the required information.
 4e. Removal Upon Request: If requested by NiteCorp, LLC, you must remove any of the identifying attribution information required under Section 4c to the extent reasonably practicable.
 4f. No Ownership Claims: You may not claim the Licensed Material as your own work, or register the Licensed Material, or any Adapted Material that is mainly the Licensed Material, with any copyright office, content-identification or fingerprinting system (such as YouTube Content ID), or marketplace ownership program. You may not file takedown, infringement, or ownership claims against NiteCorp, LLC or its licensees over the Licensed Material.
@@ -109,7 +110,7 @@ You are free to:
 - License Your Larger Work Freely: Publish and license your overall project (and your own modifications) under any compatible license you choose, as long as NiteLicense continues to govern the underlying NiteCorp, LLC material.
 
 Under the following terms:
-- Attribution: Credit NiteCorp, LLC, indicate if changes were made, and reference NiteLicense 1.3.
+- Attribution: Credit NiteCorp, LLC, indicate if changes were made, and list version numbers in your credits: the NiteLicense version (such as NiteLicense 1.3) and the asset's own version where it has one.
 - No Standalone Resale, Redistribution, or Public Raw Hosting: You may not sell or distribute our assets on their own, whether digitally, online, offline, or in physical form, including as raw files in public repositories, asset packs, font bundles, or stock libraries, and must take reasonable steps to prevent end-users from extracting raw files. A modified asset may be sold or given away on its own only if the changes are significant enough to justify it; NiteCorp, LLC decides whether they are, and if NiteCorp, LLC tells you to stop, you must stop or you are in violation of NiteLicense. Renaming, recoloring, resizing, converting formats, small tweaks, filters, or repackaging do not count. Public NiteCorp, LLC repositories can be viewed, cloned, and forked like any public repository, but that does not give you the right to take any asset in them beyond what that asset's own license allows. NiteLicense gives no rights to NiteCorp, LLC's private repositories or to anything taken from them.
 - No Copyleft Re-Licensing: You may not combine the work into a project under a copyleft license (such as GPL or CC BY-SA) that would force the underlying NiteCorp, LLC material to be freely redistributable standalone.
 - No AI / Machine Learning Training: You may not use or scrape the work to train, fine-tune, or test AI or machine learning models without written permission from NiteCorp, LLC.
@@ -127,13 +128,13 @@ HOW TO APPLY NITELICENSE & ATTRIBUTION SNIPPETS
 To satisfy Section 4c (Attribution), users may include one of the following notices in their credits screen, README, documentation, or metadata (and include a copy of the NiteLicense file where practicable):
 
 Standard Credit (Unmodified):
-"[Work Title]" by NiteCorp, LLC. All rights reserved. Licensed under NiteLicense 1.3
+"[Work Title]" [Version] by NiteCorp, LLC. All rights reserved. Licensed under NiteLicense 1.3
 
 Modified Work Credit:
-"[Work Title]" is adapted from "[Original Work Title]" by NiteCorp, LLC. All rights reserved. Licensed under NiteLicense 1.3
+"[Work Title]" is adapted from "[Original Work Title]" [Version] by NiteCorp, LLC. All rights reserved. Licensed under NiteLicense 1.3
 
 Compact / In-Game Credits Line:
-Includes "[Work Title]" by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3)
+Includes "[Work Title]" [Version] by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3)
 
 Markdown / Code / Metadata Pastes:
 
