@@ -180,7 +180,7 @@ def _look_gap(f, a, b, sb, L):
         tot += min(d, cap); n += 1
     return tot / n if n else sb * 2
 
-def auto_kern(path, chars, strength=1.0, out=None, sl=None):
+def auto_kern(path, chars, strength=1.0, out=None, sl=None, mingap=None):
     """kern every pair among the chosen glyphs so each looks as far apart as H H (n n with a lowercase letter): the spacing
     check's own measure (2026-12-12), so a pair this sets passes it; never closer than the check's touch limit"""
     from fktool import spacing as S
@@ -205,7 +205,7 @@ def auto_kern(path, chars, strength=1.0, out=None, sl=None):
             v = (t - avg(a, b)) * strength
             Ra, Lb = P[a][1], P[b][0]
             close = min([Ra[y] + Lb[y2] for y in Ra for y2 in range(y - S.WIN, y + S.WIN + 1, S.ROW) if y2 in Lb] or [1e9])
-            v = max(v, MINGAP - close)                               # never closer than the touch limit
+            v = max(v, (mingap or MINGAP) - close)                   # never closer than the touch limit (or a wider one asked for, 2.11.0)
             v = int(round(max(-upm * .15, min(upm * .05, v))))
             if abs(v) < 4: sub.kernTable.pop((ga, gb), None)
             else: sub.kernTable[(ga, gb)] = v; n += 1

@@ -47,3 +47,6 @@ turned. The $ follows the S. Every other glyph unchanged.
   v1.5 1 and 5"): new 0 2 3 4 7 8, all cut from the 0's oval with its wall weights, every open end a straight cut across the stroke (the 1
   and 5 kept as above); curves smoother still (font.json "straighten_dev" 0.3, "smooth_long" 1000, "smooth_step" 24: no flat patches on
   round letters, evenly spaced curve points). Kerning unchanged.
+  Then (Chief 2026-12-20: "fix cut off ends or curves not straight (9, 6, 2)", "straighten out the 3", "make 5 thickness match better",
+  "make equal kerning on numbers"): open ends of 2, 3, 6, 9 cut level; 6 and 9 bowls one clean curve; the 3's bowls on one upright centre
+  line; the 5's upright heavier (96); every pair of figures kerned to look as far apart as H H, never closer than 80 ink to ink.

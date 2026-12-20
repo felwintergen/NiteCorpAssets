@@ -211,7 +211,8 @@ def build(name, only=None):
     ak = c.get('auto_kern')                                # (2.6.1) kerning that is part of the font, made on every build
     if ak:
         from fktool import edit
-        tmp = out + '.kern.ttf'; edit.auto_kern(out, ak['glyphs'], ak.get('strength', 100) / 100.0, tmp); os.replace(tmp, out)
+        for grp in [ak['glyphs']] + list(ak.get('also', [])):     # (2.11.0) "also": more groups, each kerned among itself (e.g. the figures)
+            tmp = out + '.kern.ttf'; edit.auto_kern(out, grp, ak.get('strength', 100) / 100.0, tmp, mingap=None if grp == ak['glyphs'] else ak.get('also_mingap')); os.replace(tmp, out)
     kp = {k: v for k, v in (c.get('kern_pairs') or {}).items() if k != 'why'}   # (2.6.2) pairs set by eye, after auto_kern
     if kp:
         from fontTools.ttLib import TTFont

@@ -516,17 +516,17 @@ def d5():
     g = G()
     k = DK['5']
     g.rect(96 * k, CAP - HL, 425 * k, CAP); armR(g, 425 * k, CAP - HL, CAP, 100, 0)
-    g.rect(96 * k, 380, 96 * k + 64, CAP)
+    g.rect(96 * k, 380, 96 * k + 96, CAP)                            # (Chief 2026-12-20: "make 5 thickness match better") heavier upright
     stroke(g, _kx([(128, 414, 62), (235, 442, HL + 2),     # (1.500) starts inside the stem, so no corner pokes out under it (Chief 2026-12-20)
                (372, 402, 88), (452, 245, TC + 4), (392, 78, 90), (240, HL / 2 - OS, HL), (104, 56, 70), (36, 165, 102)], k), 300)
     return g
 
 def d6():
-    """(1.500, Chief 2026-12-20: "fix crooked valorious numbers like we did for nitetype") the 6 is cut from the 0's own oval, so its
-    outside follows the 0 exactly and it stands as upright as the 0. The bowl is an oval on the same centre line as the 0, as wide
-    as the 0, with the 0's wall weights; above it the 0's counter is opened to the right, and the stroke ends on a radial cut"""
+    """(1.500) the 6 stands on the 0's centre line: the 0's oval for its back and top, its own full oval for the bowl (so the
+    bowl's right side is one clean curve, Chief 2026-12-20: "fix cut off ends or curves not straight (9, 6, 2)"); the top end is
+    cut level"""
     g = G(); cx, cy, rx, ry = 250, CAP / 2, 250, CAP / 2 + OS
-    irx, iry = rx - TC, ry - HL; aT = 38                           # the 0's counter; aT: angle of the stroke end
+    irx, iry = rx - TC, ry - HL; aT = 40                           # the 0's counter; aT: angle of the stroke end
     Hb = 440; bcy, bry = Hb / 2, Hb / 2                            # the bowl: bottom on the baseline, top at Hb
     a = 180.0                                                      # where the bowl's outside meets the 0's inner wall on the left
     while a > 90:
@@ -534,12 +534,16 @@ def d6():
         if q[0] >= sell_x(cx, cy, irx, iry, q[1], -1) + 2: break
         a -= 0.5
     ym = sell(cx, bcy, rx, bry, a, a, 2.3, 1)[0][1]
-    g.add(sell(cx, cy, rx, ry, 0, 360, 2.3, 180))
-    inner = [q for q in sell(cx, cy, irx, iry, aT, 200, 2.3, 240) if q[1] >= ym]
-    top = sell(cx, bcy, rx, bry, a, 0, 2.3, 120)
-    outer = [q for q in sell(cx, cy, rx + 6, ry + 6, -40, aT, 2.3, 240) if q[1] >= bcy]
-    g.cut(inner + top + [(2 * rx + 6, bcy)] + outer)
-    g.cut(sell(cx, bcy, irx, bry - HL, 0, 360, 2.3, 160))
+    g.add(sell(cx, cy, rx, ry, 0, 360, 2.3)); g.add(sell(cx, bcy, rx, bry, -90, 90, 2.3))   # the 0's oval; the bowl's own right half (its left is the 0's back, so no bump)
+    O = sell(cx, cy, rx, ry, aT, aT, 2.3, 1)[0]                     # the end's outer point; the cut runs level from it
+    inner = [q for q in sell(cx, cy, irx, iry, 0, 200, 2.3) if q[1] >= ym]
+    inner = _level(inner, [O, O], False, False)
+    k = next(n for n in range(1, len(inner)) if inner[n][1] >= O[1] > inner[n - 1][1] or inner[n][1] < O[1] <= inner[n - 1][1]) if False else None
+    up = [q for q in inner if not (q[0] > cx and q[1] < O[1])]      # the counter's edge from the end's level round to the left
+    xI = sell_x(cx, cy, irx, iry, O[1], 1)
+    top = sell(cx, bcy, rx, bry, a, 0, 2.3)
+    g.cut([(xI, O[1])] + up + top + [(rx * 2 + 40, bcy), (rx * 2 + 40, O[1])])
+    g.cut(sell(cx, bcy, irx, bry - HL, 0, 360, 2.3))
     return g
 
 def d9(): return rot180(d6(), 250, CAP / 2)
@@ -662,15 +666,28 @@ def p_asciitilde(): return stroke(G(), [(0, 300, 52), (70, 370, 66), (170, 352, 
 # (Chief 2026-12-20: "make a new set of numbers to fix issues") every round figure is built from one system: bands cut from ovals
 # with the 0's walls (TC upright, HL level), every open end a straight radial cut like the 6's, every figure 500 wide in ink
 # except the 1 and the 4. Bowls share centre lines, so the figures stand upright and line up.
-def band(g, cx, cy, rx, ry, a0, a1, tk=TC, hl_=HL):
-    """part of an oval ring from angle a0 to a1 (degrees, anticlockwise), cut square across at both ends"""
+def band(g, cx, cy, rx, ry, a0, a1, tk=TC, hl_=HL, lev0=False, lev1=False):
+    """part of an oval ring from angle a0 to a1 (degrees, anticlockwise), cut square across at both ends; lev0 / lev1: that end is
+    cut level instead (Chief 2026-12-20: "fix cut off ends"), the inner edge stopping where it crosses the end's level"""
     o = sell(cx, cy, rx, ry, a0, a1, 2.3); i = sell(cx, cy, rx - tk, ry - hl_, a1, a0, 2.3)
-    return g.add(o + i)
+    return g.add(o + _level(i, o, lev0, lev1))
+
+def _level(i, o, lev0, lev1):
+    """the inner edge `i` (running from the a1 end to the a0 end) trimmed to level cuts through the outer ends o[-1] / o[0]"""
+    def trim(pts, y):                     # keep pts from where they cross level y onwards; the first point lands on the level
+        for k in range(1, len(pts)):
+            (x0, y0), (x1, y1) = pts[k - 1], pts[k]
+            if (y0 - y) * (y1 - y) <= 0 and y0 != y1:
+                t = (y - y0) / (y1 - y0); return [(x0 + (x1 - x0) * t, y)] + pts[k:]
+        return pts
+    if lev1: i = trim(i, o[-1][1])
+    if lev0: i = trim(i[::-1], o[0][1])[::-1]
+    return i
 
 def n2():
     g = G(); W = 500; yb = 318                                       # the bowl's bottom (left end of the diagonal)
     cx, rx, cy, ry = 244.5, 255.5, (yb + CAP) / 2 + 2, (CAP - yb) / 2 + 2   # ink 0-500
-    band(g, cx, cy, rx, ry, -42, 162)
+    band(g, cx, cy, rx, ry, -42, 162, lev1=True)                     # the top-left end cut level
     o = sell(cx, cy, rx, ry, -42, -42, 2.3, 1)[0]; i = sell(cx, cy, rx - TC, ry - HL, -42, -42, 2.3, 1)[0]
     o2 = sell(cx, cy, rx, ry, -30, -30, 2.3, 1)[0]
     g.add([i, o2, o, (136, HL), (0, HL)])                         # the diagonal, from the bowl's end straight on to the foot
@@ -678,10 +695,12 @@ def n2():
     return g
 
 def n3():
-    g = G(); ym = 372                                                # the middle bar's top
-    band(g, 236.3, ym / 2, 263.7, ym / 2, -152, 92)                 # lower bowl, open to the left (ink 0-500)
-    band(g, 256, (ym - HL + CAP) / 2, 238, (CAP - ym + HL) / 2, -92, 152)   # upper bowl, a little narrower
-    g.rect(185, ym - HL, 256, ym)                                    # the middle bar's tongue to the left
+    """(Chief 2026-12-20: "straighten out the 3") both bowls on one upright centre line (the upper a little narrower, the same
+    way the 8 is built), so the 3 stands straight; both open ends cut level"""
+    g = G(); ym = 372; cx = 243                                      # the middle bar's top; the shared centre line
+    band(g, cx, ym / 2, 257, ym / 2, -152, 92, lev0=True)           # lower bowl, open to the left (ink 0-500)
+    band(g, cx, (ym - HL + CAP) / 2, 232, (CAP - ym + HL) / 2, -92, 152, lev1=True)   # upper bowl
+    g.rect(185, ym - HL, cx + 6, ym)                                 # the middle bar's tongue to the left
     return g
 
 def n5():

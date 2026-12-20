@@ -53,7 +53,12 @@
   "auto_kern": {
     "glyphs": "abcdefghijklmnopqrstuvwxyz",
     "strength": 100,
-    "why": "Chief 2026-12-18: \"fix lowercase valorious kerning\": every lowercase pair kerned to look as far apart as n n"
+    "why": "Chief 2026-12-18: \"fix lowercase valorious kerning\": every lowercase pair kerned to look as far apart as n n",
+    "also": [
+      "0123456789"
+    ],
+    "also_why": "Chief 2026-12-20: \"make equal kerning on numbers\": every pair of figures kerned to look as far apart as H H; never closer than 80 units ink to ink, so open figures (4, 7) do not crowd their neighbours",
+    "also_mingap": 80
   },
   "kern_pairs": {
     "ij": -230,
