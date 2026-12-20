@@ -49,4 +49,4 @@ turned. The $ follows the S. Every other glyph unchanged.
   round letters, evenly spaced curve points). Kerning unchanged.
   Then (Chief 2026-12-20: "fix cut off ends or curves not straight (9, 6, 2)", "straighten out the 3", "make 5 thickness match better",
   "make equal kerning on numbers"): open ends of 2, 3, 6, 9 cut level; 6 and 9 bowls one clean curve; the 3's bowls on one upright centre
-  line; the 5's upright heavier (96); every pair of figures kerned to look as far apart as H H, never closer than 80 ink to ink.
+  line; the 5's upright heavier (96); every pair of figures kerned to look as far apart as H H, never closer than 80 ink to ink. Then (Chief 2026-12-20: "make 5 more even"): the 5's bowl is one oval band with the 3's walls and level-cut end.

@@ -517,9 +517,9 @@ def d5():
     k = DK['5']
     g.rect(96 * k, CAP - HL, 425 * k, CAP); armR(g, 425 * k, CAP - HL, CAP, 100, 0)
     g.rect(96 * k, 380, 96 * k + 96, CAP)                            # (Chief 2026-12-20: "make 5 thickness match better") heavier upright
-    stroke(g, _kx([(128, 414, 62), (235, 442, HL + 2),     # (1.500) starts inside the stem, so no corner pokes out under it (Chief 2026-12-20)
-               (372, 402, 88), (452, 245, TC + 4), (392, 78, 90), (240, HL / 2 - OS, HL), (104, 56, 70), (36, 165, 102)], k), 300)
-    return g
+    yt = 472                                                         # (Chief 2026-12-20: "make 5 more even") the bowl is now a band of one
+    band(g, 243, yt / 2, 257, yt / 2, -152, 115, lev0=True)          # oval with the 3's walls (TC upright, HL level) and the 3's level-cut end,
+    return g                                                         # leaving the upright's foot; its top end is hidden inside the upright
 
 def d6():
     """(1.500) the 6 stands on the 0's centre line: the 0's oval for its back and top, its own full oval for the bowl (so the
