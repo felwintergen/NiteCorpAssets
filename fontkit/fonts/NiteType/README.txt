@@ -41,3 +41,6 @@ names are Niteweit (TypeArt Foundry) and Nightype Script (a script font).
   fontkit's auto-kern among 0-9, then every number pair opened to at least 70 at its closest point (55 next to . , :), so the feet and bars do
   not crowd (NiteLetter/source/ntdigkern.py); those pairs are dismissed in the kit's font.json with Chief's words. Checked with the fontkit:
   check, spacing and joins pass.
+  Number sizes (Chief 2026-12-20: "make number sizes more consistent"): 0 2 3 5 6 7 8 9 redrawn to the same ink width, 510 (they ran from
+  470 to 537); stems, bowl sides, serif reaches and round ends keep their widths and the rest takes the change (NiteLetter/source/uniform.py
+  install_digits). The 1 stays narrow (408) and the 4 keeps its own drawing (549). The number pairs were kerned again the same way.
