@@ -1,8 +1,8 @@
 NiteType - an original one-weight serif font drawn from scratch by NiteCorp, LLC. No outside font data.
 
 NiteType (1.800)           NiteType-Regular.ttf   every line one even weight of 98, measured square to the line (weight class 700)
-NiteType True (1.800)   NiteType-True.ttf   the same with no beak tails (C E F G L T Z z 2 5 7 end plain)
-NiteType Plain (1.800)  NiteType-Plain.ttf  Regular with a plain one-storey a (a round bowl and an upright stem)
+NiteType True (1.800)   NiteType-True.ttf   Regular with a plain one-storey a (a round bowl and an upright stem)
+NiteType Plain (1.800)  NiteType-Plain.ttf  the same as Regular with no beak tails (C E F G L T Z z 2 5 7 end plain)
 
 Made from NiteLetter Bold 4.000 (Chief 2026-12-08: "niteletter bold: becomes it's own new font, NiteType"); the outlines are the
 same as NiteLetter Bold 4.000. NiteLetter Bold itself was then redrawn closer to NiteLetter Legacy (NiteLetter 5.000).
@@ -69,3 +69,6 @@ names are Niteweit (TypeArt Foundry) and Nightype Script (a script font).
   Then (Chief 2026-12-20: "fix bottom tails on j and t", "lowercase"): the j's and the t's bottom tails redrawn, all three styles. The
   stem now turns into the tail on a true quarter circle, so the inside of the bend is round instead of kinked; the t's foot runs level on
   the baseline (it dipped 3 units below it) and lifts into its round end. Widths unchanged; no other glyph changed.
+  Then (Chief 2026-12-20: "true and plain get their names swapped"): the no-beak-tail style is now NiteType Plain (NiteType-Plain.ttf) and the one-storey-a style is now NiteType
+  True (NiteType-True.ttf). Only the names and file names changed; the drawings are the same. Older history lines above use the old names.
+  The specimen footer was moved up so "Made with NiteCorp fontkit." no longer runs over the license line (Chief 2026-12-20: "fix specimen").

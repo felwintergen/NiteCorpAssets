@@ -43,6 +43,7 @@ Recorded in the font library (felwintergen/fonts NiteType/README.txt):
 - License: CC BY 4.0 (LICENSE.txt). Name check 2026-12-08 (web search): no font or trademark named NiteType found; nearest
 - 2026-12-12: "NiteType True": kit check: clear; web search (fonts and trademarks): web: 'True' font family typeface trademark foundry; myfonts True trademark; result: a free font named True (Zachary Wallace, MyScriptFont) with no trademark claim; True Type Lab is a foundry; Truth FB and Stay True are trademarked but different names. No trademark on True found. Replaces Uniform (Miller Type Foundry trademark), Chief 2026-12-12: rename uniform to true for all fonts; chosen by Chief: yes (2026-12-12: "rename uniform to true for all fonts"; the same style name for NiteLetter True)
 - 2026-12-20: "NiteType Plain": web search (fonts and trademarks): "NiteType Plain" font; result: no font named NiteType Plain; "Plain" is a sans-serif by Optimo (François Rappo, 2013), used here only as a style word after the NiteType name, like Regular. Reported to Chief.
+- 2026-12-20: names swapped (Chief 2026-12-20: "true and plain get their names swapped"): "NiteType True" is now the one-storey-a style and "NiteType Plain" the no-beak-tail style; both names were already checked (above), no new search needed.
 
 ## Name check: NiteZen
 
