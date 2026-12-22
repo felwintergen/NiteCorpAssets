@@ -18,6 +18,6 @@
   "upm": 1000,
   "cap": 700,
   "xheight": 480,
-  "source": "felwintergen/fonts NiteStone/ (drawing scripts stay there)",
+  "source": "the fonts repo, NiteStone/ (drawing scripts stay there)",
   "description": "An original high-contrast serif, drawn for the NiteCorp wordmark."
 }

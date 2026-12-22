@@ -47,7 +47,7 @@ The kit's rules are kept outside this repo (2.12.0, 2026-12-22); the checks run 
 
 ## Fonts in the kit
 
-Every NiteCorp font (NiteLicense 1.3) and every CC0 or public-domain font NiteCorp uses (rule 39). Each folder in `fonts/` holds the font files, `LICENSE.txt`, `README.txt`, `font.json` (styles, license) and its specimen. Fonts brought in already built keep their drawing scripts in the font library (felwintergen/fonts). Kept out: OFL fonts (Kirovna Serif, Veridian Premium, Veridian Modified, Barlow and others, rule 29) and fonts whose files block embedding (Rule 2; Dream Orphans, Ferrum, Tempo, Vegur).
+Every NiteCorp font (NiteLicense 1.3) and every CC0 or public-domain font NiteCorp uses (rule 39). Each folder in `fonts/` holds the font files, `LICENSE.txt`, `README.txt`, `font.json` (styles, license) and its specimen. Fonts brought in already built keep their drawing scripts in the fonts repo. Kept out: OFL fonts (Kirovna Serif, Veridian Premium, Veridian Modified, Barlow and others, rule 29) and fonts whose files block embedding (Rule 2; Dream Orphans, Ferrum, Tempo, Vegur).
 
 | Font | Folder | Version | By | License | Styles |
 |---|---|---|---|---|---|
