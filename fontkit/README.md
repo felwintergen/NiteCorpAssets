@@ -33,14 +33,13 @@ Every number field can be typed or picked from its button bar, and every list is
 
 ## Rules
 
-The kit's rules are locked: kept encrypted in `rules.lock` (and inside the app). The checks run without them; reading or changing them needs the password. The password is the key file on Chief's PC, `D:\key-fontkit.txt` (25 KB, one line; kept in no repo). (2.4.3) Re-keyed 2026-12-18 (Chief: "reroll it as only a 25kb key, update anything that points at it"): the old key no longer opens `rules.lock` or the app.
+The kit's rules are kept outside this repo (2.12.0, 2026-12-22); the checks run from the lists in `fktool/policy.py`. Only Chief changes a rule.
 
 ## Layout
 
-- `NiteCorp-Fontkit.html`: the app (built from `app/` and `rules.lock` with `fontkit.py app`).
+- `NiteCorp-Fontkit.html`: the app (built from `app/` with `fontkit.py app`).
 - `fontkit.py`, `fktool/`: the command line (build, check, edit, specimen, name check, pack).
 - `fonts/<Font>/`: one folder per font: `font.json` (with its styles), the .ttf files, README, LICENSE, specimen; fonts the kit draws also have `glyphs.py` and a zip.
-- `SKILLS-fontkit.md` in the NiteCorp repo (felwintergen/NiteCorp): the Claude skills for this kit (Chief 2026-12-18).
 - `NAMECHECK.md`: every font's name check, one `## Name check: <Font>` section each; the check (rule 5) reads it (2.4.1, Chief 2026-12-18: "allow kit to read main namecheck file"); `fontkit.py name-check` writes into it, under the font's section (made if missing), and the app shows a font's recorded lines on the Font info tab (2.4.2, Chief 2026-12-18: "yes that is how i want it").
 - `templates/new-font/`, `handoffs/` (text docs only), `quarantine/` (kept until Chief asks for deletion).
 
@@ -129,6 +128,8 @@ Veridian 1.200 (2026-12-19): Veridian Vigilant is now the Vigilant and Vigilant 
 - The app, laid out like an Adobe app: a menu bar (File, Edit, Glyph, Font, Specimen, View, Help) with every command and its shortcut, a Workspace switcher, the options bar, a tool bar beside the drawing canvas (Select, Pen, Hand, Fit, Prev, Next, Undo, Redo), panels that fold, and a Home screen (New, Open, Continue, Make a specimen).
 - The app's new Specimen workspace: every background, pattern, border and accent, the page / text / gold colours, each element on or off, recolored and resized, the title and sample text; Export full + zip copy saves the 2400 px specimen and its half-size zip copy at once (app/spec.js, app/shell.js).
 - Fixed: the app would not start since 2.8.0 (an apostrophe in "NiteCorp's" broke a line of app/ui.js).
+
+2.12.0 (2026-12-22) (Chief 2026-12-22: "move the fontkit rules out of the fontkit", "remove the tab"): the rules are no longer in this repo. `rules.lock` and `fktool/hardrules.py` moved to `quarantine/`; the app's hidden Rules tab (Ctrl+Alt+Shift+K) and the `--unlock-rules` / `--seal-rules` commands are gone; the app no longer carries the locked rules. The checks are unchanged (they run from `fktool/policy.py`). `VERSION` brought up to date (it still read 2.10.1).
 
 NiteType 1.500 (2026-12-19) (Chief: "nitetype: fix tops/bottoms of letters appearing cut off, upper and lowercase / fix numbers being cut off and not straight"): S $ & ? 2 3 5 6 9 a f g s { } now turn round on their lines instead of being cut flat; the kit copy, specimens and NiteCorpAssets fonts/ copy updated. Kit unchanged (2.10.0).
 

@@ -2,7 +2,7 @@
 """nc-fontkit: NiteCorp's kit to create, edit and work with fonts. `python3 fontkit.py help`"""
 import sys, os, re, glob, json, shutil, argparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fktool import common, policy, hardrules
+from fktool import common, policy
 
 HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
 
@@ -61,7 +61,7 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
                                      or point), STUB (a slanted stroke poking out past a serif's end); KINK notes are shown to look at (most are designed joins); exit 1 on any fault
   pack <font>                        the ready-to-share zip (only when every check passes and Chief has named the font)
 
-  The editing app is NiteCorp-Fontkit.html: open it in a browser. The rules are locked (rule 31).
+  The editing app is NiteCorp-Fontkit.html: open it in a browser.
 """
 
 def resolve(arg):
@@ -74,7 +74,7 @@ def need(path):
     if not os.path.isfile(path): raise SystemExit('no such file: %s' % path)
 
 # how many words each command needs, for a plain message instead of a crash
-NEEDS = {'designs': 0, 'check': 1, 'std-check': 1, 'proof': 1, 'specimen': 1, 'family': 1, 'dismiss': 2, 'undismiss': 2, 'info': 1, 'new': 1, 'build': 1, 'pack': 1, 'license-ok': 1, 'edit': 2, '--seal-rules': 1}
+NEEDS = {'designs': 0, 'check': 1, 'std-check': 1, 'proof': 1, 'specimen': 1, 'family': 1, 'dismiss': 2, 'undismiss': 2, 'info': 1, 'new': 1, 'build': 1, 'pack': 1, 'license-ok': 1, 'edit': 2}
 EDIT_NEEDS = {'rename': 1, 'version': 1, 'respace': 1, 'line-up': 1, 'auto-kern': 1, 'transform': 1, 'set-kern': 2, 'add-set': 1}
 
 def main(a):
@@ -88,9 +88,7 @@ def main(a):
     ver = open(os.path.join(common.ROOT, 'VERSION')).read().strip()
     if not a or a[0] in ('help', '-h', '--help'): print(HELP % ver); return
     cmd, a = a[0], a[1:]
-    if cmd == '--unlock-rules': print(hardrules.text())
-    elif cmd == '--seal-rules': hardrules.seal(open(a[0], encoding='utf8').read())
-    elif cmd == 'app': import fktool.app as ap; ap.build()
+    if cmd == 'app': import fktool.app as ap; ap.build()
     elif cmd == 'joins':
         import fktool.joins as jn; path, _ = resolve(a[0])
         n = jn.audit(path, a[a.index('--chars') + 1] if '--chars' in a else None, True, a[a.index('--marks') + 1] if '--marks' in a else None)

@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const LS = 'nitecorp-fontkit-project';
 let font = null, cur = 0, sel = new Set(), tool = 'sel', dirty = false, view = { s: .5, ox: 200, oy: 600 }, clip = null, pen = null;
-let undoS = [], redoS = [], lastChecks = [], rulesText = null, rulesKey = null;
+let undoS = [], redoS = [], lastChecks = [];
 const TABS = [['t-glyphs', 'Glyphs'], ['t-edit', 'Draw'], ['t-spacing', 'Spacing'], ['t-preview', 'Preview'], ['t-specimen', 'Specimen'], ['t-info', 'Font info'], ['t-checks', 'Checks'], ['t-license', 'License'], ['t-help', 'Help']];   // (2.10.0) workspaces
 function toast(m, ms = 2600) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', ms); }
 function ask(html, buttons) { return new Promise(res => { $('dlg-body').innerHTML = html; const b = $('dlg-btns'); b.innerHTML = '';
@@ -19,7 +19,7 @@ let saveT; function save() { clearTimeout(saveT); saveT = setTimeout(() => { try
 
 // ------------------------------------------------------------ tabs
 function buildTabs() { const n = $('tabs'); n.innerHTML = '';
-  const list = TABS.concat(rulesText !== null ? [['t-rules', 'Rules']] : []);
+  const list = TABS;
   for (const [id, l] of list) { const b = document.createElement('button'); b.role = 'tab'; b.textContent = l; b.dataset.t = id; b.onclick = () => showTab(id); n.appendChild(b); } }
 function showTab(id) { document.querySelectorAll('section').forEach(s => s.classList.toggle('show', s.id === id));
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === id));
@@ -193,7 +193,6 @@ function go(d) { cur = (cur + d + font.glyphs.length) % font.glyphs.length; sel.
 
 // ------------------------------------------------------------ keyboard
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey && e.altKey && e.shiftKey && e.code === 'KeyK') { e.preventDefault(); unlockRules(); return; }
   const inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); const mod = e.ctrlKey || e.metaKey;
   if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveProject(); return; }
   if (mod && e.key.toLowerCase() === 'o') { e.preventDefault(); $('file').click(); return; }
@@ -417,21 +416,6 @@ function specimen() { savePicture('sheet'); }
 function fillPresets() { const bar = $('p-presets'); bar.innerHTML = ''; for (const [lab, t] of pvPresets()) { const b = document.createElement('button'); b.type = 'button'; b.textContent = lab; b.title = t;
   b.onclick = () => { $('p-text').value = t; drawPreview(); }; bar.appendChild(b); } }
 
-// ------------------------------------------------------------ locked rules (hidden: Ctrl+Alt+Shift+K)
-const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), tob64 = a => btoa(String.fromCharCode(...a));
-async function keyFrom(pass, salt, iter) { const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
-async function unlockRules() { if (!crypto.subtle) return toast('This browser cannot unlock the rules here');
-  const a = await ask('<p>Password</p><input type="password" id="rk" style="width:100%" autocomplete="off">', [['no', 'Cancel'], ['yes', 'Unlock', 1]]); if (a !== 'yes') return;
-  const pass = document.getElementById('rk').value; const L = RULES_LOCK;
-  try { const key = await keyFrom(pass, b64(L.salt), L.iter); const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(L.iv) }, key, b64(L.ct)); rulesText = new TextDecoder().decode(pt); rulesKey = pass; }
-  catch (e) { toast('Wrong password'); return; }
-  buildTabs(); $('r-list').innerHTML = rulesText.split('\n').filter(Boolean).map(l => '<p style="margin:4px 0">' + esc(l) + '</p>').join(''); $('r-edit').value = rulesText; showTab('t-rules'); }
-async function sealRules() { if (rulesKey === null) return; const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = RULES_LOCK.iter;
-  const key = await keyFrom(rulesKey, salt, iter); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode($('r-edit').value)));
-  download('rules.lock', JSON.stringify({ v: 1, kdf: 'PBKDF2-SHA256', iter, salt: tob64(salt), iv: tob64(iv), ct: tob64(ct) }), 'application/json'); toast('rules.lock saved: put it in the kit folder and in this file'); }
-function lockRules() { rulesText = null; rulesKey = null; $('r-list').innerHTML = ''; $('r-edit').value = ''; buildTabs(); showTab('t-glyphs'); }
-
 // ------------------------------------------------------------ start
 function init() {
   buildTabs(); bindSide(); bindSpacing(); bindInfo();
@@ -444,7 +428,7 @@ function init() {
     snap(); const n = addSet(font, showSet); dirty = true; buildGrid(); save(); status(); toast(n + ' glyphs added'); };
   $('e-dorot').onclick = () => { const a = (+$('e-rot').value || 0) * Math.PI / 180; if (!a) return; const cs = Math.cos(a), sn = Math.sin(a);
     opSel(pts => { const b = bbox(pts), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; pts.forEach(p => { const x = p[0] - cx, y = p[1] - cy; p[0] = Math.round(cx + x * cs - y * sn); p[1] = Math.round(cy + x * sn + y * cs); }); }, 'Rotated'); };
-  fillKSets(); barify(); $('c-run').onclick = doChecks; $('r-seal').onclick = sealRules; $('r-lock').onclick = lockRules;
+  fillKSets(); barify(); $('c-run').onclick = doChecks;
   $('g-add').onclick = async () => { const a = await ask('<p>Character to add (type it, or U+0041):</p><input id="ga" style="width:100%">', [['no', 'Cancel'], ['yes', 'Add', 1]]); if (a !== 'yes') return;
     let v = document.getElementById('ga').value.trim(); const cp = /^u\+[0-9a-f]+$/i.test(v) ? parseInt(v.slice(2), 16) : v.codePointAt(0); if (!cp) return;
     if (font.glyphs.some(g => g.u.includes(cp))) return toast('That character is already in the font'); snap();

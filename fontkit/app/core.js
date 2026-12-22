@@ -270,7 +270,7 @@ function writeTTF(font) {
   return new Uint8Array(out.a);
 }
 
-// ------------------------------------------------------------ checks (rule numbers only: the rules themselves are locked)
+// ------------------------------------------------------------ checks (rule numbers only)
 function runChecks(font) {
   const out = [], I = font.info, add = (lvl, rule, glyph, msg) => out.push({ lvl, rule, glyph, msg });
   const fam = (I.family || '').toLowerCase();
