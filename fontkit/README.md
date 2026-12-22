@@ -33,6 +33,8 @@ Every number field can be typed or picked from its button bar, and every list is
 
 ## Rules
 
+Chief Note to Agents: Consult the fontkit rules.
+
 The kit's rules are kept outside this repo (2.12.0, 2026-12-22); the checks run from the lists in `fktool/policy.py`. Only Chief changes a rule.
 
 ## Layout
@@ -130,6 +132,8 @@ Veridian 1.200 (2026-12-19): Veridian Vigilant is now the Vigilant and Vigilant 
 - Fixed: the app would not start since 2.8.0 (an apostrophe in "NiteCorp's" broke a line of app/ui.js).
 
 2.12.0 (2026-12-22) (Chief 2026-12-22: "move the fontkit rules out of the fontkit", "remove the tab"): the rules are no longer in this repo. `rules.lock` and `fktool/hardrules.py` moved to `quarantine/`; the app's hidden Rules tab (Ctrl+Alt+Shift+K) and the `--unlock-rules` / `--seal-rules` commands are gone; the app no longer carries the locked rules. The checks are unchanged (they run from `fktool/policy.py`). `VERSION` brought up to date (it still read 2.10.1).
+
+2.12.1 (2026-12-22) (Chief 2026-12-22: "fontkit can have a note to agents", "that note doesnt need its own tab"): "Chief Note to Agents: Consult the fontkit rules." on the app's Home screen, under the title and under Rules in this README.
 
 NiteType 1.500 (2026-12-19) (Chief: "nitetype: fix tops/bottoms of letters appearing cut off, upper and lowercase / fix numbers being cut off and not straight"): S $ & ? 2 3 5 6 9 a f g s { } now turn round on their lines instead of being cut flat; the kit copy, specimens and NiteCorpAssets fonts/ copy updated. Kit unchanged (2.10.0).
 
