@@ -1,14 +1,38 @@
-Vascaro 1.600 - product of NiteCorp, LLC
-Script italic (capitals, lowercase, figures), in four versions:
-  Vascaro Standard   Vascaro-Standard.ttf   halfway between Smooth and Rough in smoothness, letters joined
-  Vascaro Smooth     Vascaro-Smooth.ttf     the smoothest: every stroke redrawn along a smoothed pen path, letters joined
-  Vascaro Rough      Vascaro-Rough.ttf      the hand-drawn outlines with their ragged edges (was simply Vascaro; line_up.py)
-  Vascaro Pure       Vascaro-Pure.ttf       drawn from scratch: the refined one, every letter a clean pen path, letters joined (make_pure.py)
-Standard, Smooth and Rough share the same letters, sizes, lines, stroke weight, spacing and kerning, and in all three every letter joins the next. All three are built by build_vascaro.py (1.600). Vascaro Pure has its own letters, drawn from scratch in the same style at the same heights, slant and stroke weight (pure_glyphs.py, built by make_pure.py). Made for the Vascaro's pizzeria sign in Veridian Police.
-Standard, Smooth and Rough are based on Erratic Cursive Italic by GGBotNet (https://ggbot.net), released under CC0 1.0, which allows changing and relicensing it.
-Changes: lowercase bodies to one x-height, capitals to one cap height, even spacing, outlines 1.2x taller (the font "Erratic Cursive Even").
-License: NiteLicense 1.3 (LICENSE.txt; CC BY 4.0 until 2026-12-19). Credit line: "Vascaro font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3)".
-Embedding: installable (fsType 0).
+Vascaro 1.600
+Product of NiteCorp, LLC
+
+LICENSE
+  Vascaro is licensed under NiteLicense 1.3 (NiteCorp, LLC; CC BY 4.0 until 2026-12-19).
+  Full text: LICENSE.txt in this zip, or https://github.com/felwintergen/NiteCorpAssets/blob/main/LICENSE.txt
+  Attribution: NiteCorp, LLC. When you use or share the font, credit it like this:
+    Vascaro font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3)
+  If you change it, say so. Standard, Smooth and Rough are based on Erratic Cursive Italic by GGBotNet (https://ggbot.net),
+  released under CC0 1.0, which allows changing and relicensing it (credited anyway).
+
+FILES
+  Vascaro-Standard.ttf              Vascaro Standard: halfway between Smooth and Rough in smoothness, letters joined
+  Vascaro-Smooth.ttf                Vascaro Smooth: the smoothest, every stroke redrawn along a smoothed pen path, letters joined
+  Vascaro-Rough.ttf                 Vascaro Rough: the hand-drawn outlines with their ragged edges (was simply Vascaro)
+  Vascaro-Pure.ttf                  Vascaro Pure: drawn from scratch, the refined one, every letter a clean pen path, letters joined
+  Vascaro-family-specimen-min.png   specimen sheet (half size)
+  LICENSE.txt                       NiteLicense 1.3, full text
+  source/build_vascaro.py           builds Standard, Smooth and Rough (Python 3, fontTools)
+  source/connect.py                 the joins between letters (used by build_vascaro.py)
+  source/line_up.py                 lines the glyphs up (Rough)
+  source/make_standard.py           Standard's solid strokes
+  source/polish_smooth.py           Smooth's final smoothing (run by build_vascaro.py)
+  source/make_pure.py               builds Vascaro Pure
+  source/pure_glyphs.py             Vascaro Pure's drawings
+
+ABOUT
+  Script italic (capitals, lowercase, figures), in four versions. Standard, Smooth and Rough share the same letters, sizes, lines,
+  stroke weight, spacing and kerning, and in all three every letter joins the next. Vascaro Pure has its own letters, drawn from
+  scratch in the same style at the same heights, slant and stroke weight. Made for the Vascaro's pizzeria sign in Veridian Police.
+  Changes from Erratic Cursive Italic: lowercase bodies to one x-height, capitals to one cap height, even spacing, outlines 1.2x
+  taller (the font "Erratic Cursive Even").
+  Embedding allowed (fsType 0).
+
+CHANGES
 1.500 for the whole family (2026-12-19): Vascaro Pure goes from 1.000 to 1.500 so every style has the family's one version (Chief: "all to 1.5"); version only, its glyphs unchanged.
 1.500 Smooth polish (2026-12-09): Vascaro Smooth's lines smoothed off more (Chief: "make vascaro smooth lines more smoothed off, less jagged edges"): every glyph drawn out, softened so small kinks, nubs and notches melt away and every corner is rounder, and traced again as pure curves (polish_smooth.py, run by build_vascaro.py after it writes Smooth). Widths, spacing and kerning unchanged; every letter still joins.
 Pure 1.000 (2026-12-09): Vascaro Pure added (Chief: "make a new one called Vascaro Pure. made from scratch, same style as Vascaro, but a real refined"): every glyph drawn from scratch as smooth pen paths with one round pen of Vascaro's weight, slanted 12 degrees, at Vascaro's x-height (864) and cap height (1560); letters, capitals included, join the next along the baseline in one flowing line; figures and symbols stand alone; accented letters built from the base letters and drawn accents; the same character set as the other three (less a few emoji and odd symbols); every pair of A-Z a-z kerned to one even gap. Outlines are pure curves.
