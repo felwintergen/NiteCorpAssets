@@ -35,6 +35,8 @@ None (2.13.0, Chief 2026-12-22: "no built-in fonts"). This public repo lists and
 
 ## What the kit runs on (installed separately, not part of the kit)
 
+The kit runs on open-source software, listed below; none of it is in this repo, and the kit's own license stays NiteLicense 1.3 (Chief 2026-12-22: "fontkit: it should run on open source assets (fontkit's own license stays as NiteLicense) and they can be listed"; game rule 69, fontkit rule 51).
+
 | Library | License |
 |---|---|
 | Python 3 | PSF License |
@@ -44,6 +46,7 @@ None (2.13.0, Chief 2026-12-22: "no built-in fonts"). This public repo lists and
 | OpenCV (opencv-python) | Apache 2.0 |
 | scikit-image | BSD 3-Clause |
 | Pillow | MIT-CMU (HPND) |
-| cryptography | Apache 2.0 or BSD 3-Clause |
+| ReportLab (family specimen PDFs) | BSD 3-Clause |
+| Poppler `pdftoppm` (family specimen PNGs) | GPL 2.0 or later |
 
 The app (NiteCorp-Fontkit.html) uses only the browser's own features; no outside code is inside it.
