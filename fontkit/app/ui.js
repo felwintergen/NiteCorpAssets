@@ -304,8 +304,7 @@ function fillLicense() { const t = $('lic-this'), I = font && font.info, L = I &
   t.innerHTML = '<h2>This font</h2>' + (!I ? '<p>No font open.</p>' : kf ? '<p><b>' + esc(kf.family) + '</b> is in the kit (<code>fonts/' + esc(kf.folder) + '</code>): ' + esc(kf.license_name) + (kf.author ? ', by ' + esc(kf.author) : '') + '.<br>Credit line: "' + esc(kf.credit) + '"</p>' + (L && L.text ? '<p style="color:var(--mut)">' + esc(L.copyright) + '<br>' + esc(L.text) + (L.url ? '<br>' + esc(L.url) : '') + '</p>' : '')
     : L && (L.text || L.copyright) ? '<p>From the opened file:<br>' + esc(L.copyright) + '<br>' + esc(L.text) + (L.url ? '<br>' + esc(L.url) : '') + '</p><p style="color:var(--mut)">What you export from it is NiteCorp\'s: CC BY 4.0, attribution NiteCorp, LLC' + (I.base ? '; ' + esc(I.base) : '') + '.</p>'
     : '<p>A font made with the kit: NiteLicense 1.3, NiteCorp, LLC.</p>');
-  const tb = $('lic-kit').tBodies[0]; tb.innerHTML = ''; if (typeof KIT_FONTS === 'undefined') return;
-  for (const f of Object.values(KIT_FONTS.fonts)) { const tr = document.createElement('tr'); tr.innerHTML = '<td>' + esc(f.family) + '</td><td>' + esc(f.author || 'NiteCorp, LLC') + '</td><td>' + esc(f.license_name) + '</td><td>' + esc(f.credit) + '</td>'; tb.appendChild(tr); } }
+  /* (2.13.0) the kit holds no fonts: no table of kit fonts */ }
 function fillInfo() { if (!font) return; fillStyles(); for (const [id, k] of Object.entries(INFO)) $(id).value = font.info[k]; $('i-named').checked = !!font.info.named; $('i-first').checked = font.info.first !== false; fillNameChecks(); }
 function fillNameChecks() {   // (2.4.2) what the kit's NAMECHECK.md records for this font
   const box = $('i-nchecks'); if (!box) return; const L = kitNameChecks(font.info.family); box.textContent = '';

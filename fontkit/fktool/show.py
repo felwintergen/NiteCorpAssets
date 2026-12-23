@@ -38,7 +38,7 @@ def specimen(path, out, title, label, lic_line='Licensed NiteLicense 1.3  \u2022
     line('. , : ; ! ?  ‘ ’ “ ”  ( ) [ ]  - – —  / \\  + = * © ® ™', 1300, 84, PALE, 0)
     d.line((300, 1575, W - 300, 1575), fill=GOLD, width=3)
     line(maker, 1598, 56, GOLD, 10); line(lic_line, 1666, 40, PALE, 2)          # (2.10.3) moved up so the made-with line under them never overlaps (Chief 2026-12-20: "fix specimen")
-    nt = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'fonts', 'NiteType', 'NiteType-Regular.ttf')
+    nt = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'fonts', 'NiteType', 'NiteType-Regular.ttf')   # (2.13.0) NiteCorpAssets' fonts folder
     sf = ImageFont.truetype(nt if os.path.exists(nt) else path, 22)        # (2.9.1) Chief 2026-12-19: "fontkit will put a small
     d.text((W / 2, H - 70), MADE_WITH, font=sf, fill=(140, 146, 160), anchor='mm')   # "Made with NiteCorp fontkit." text at bottom"
     im.save(out); print('specimen ->', out)

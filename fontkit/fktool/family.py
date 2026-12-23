@@ -21,7 +21,7 @@ def set_page(size):
     W, H = size
 NAVY, DEEP, GOLD, PALE, DIM = (0.043, 0.086, 0.157), (0.067, 0.122, 0.208), (0.831, 0.686, 0.216), (0.886, 0.839, 0.706), (0.55, 0.56, 0.60)
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LABEL = os.path.join(HERE, 'fonts', 'NiteType', 'NiteType-Regular.ttf')
+LABEL = os.path.join(os.path.dirname(HERE), 'fonts', 'NiteType', 'NiteType-Regular.ttf')   # (2.13.0) from NiteCorpAssets' fonts folder; the kit holds no fonts
 MADE_WITH = 'Made with NiteCorp fontkit.'
 PANGRAM = 'The quick brown fox jumps over the lazy dog'
 PANGRAM_CAPS = 'THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG'
@@ -452,12 +452,12 @@ def make(ttfs, out_dir, meta):
     lab = faces[0] if T.get('labels') == 'own' else Face(LABEL if os.path.exists(LABEL) else ttfs[0])
     lf = d.get('label')                                    # (2.9.4) the label font can be changed (Chief 2026-12-19: "labels are
     if lf:                                                 # changeable if wanted"): "own" = the family's main style, "nitetype" =
-        if lf == 'own': lab = faces[0]                     # the default, a kit font's name, or a .ttf file
+        if lf == 'own': lab = faces[0]                     # the default, a font in NiteCorpAssets' fonts folder, or a .ttf file
         elif lf.lower() == 'nitetype': lab = Face(LABEL)
         else:
-            cand = [lf] if lf.lower().endswith('.ttf') else sorted(glob.glob(os.path.join(HERE, 'fonts', lf, '*.ttf')))
+            cand = [lf] if lf.lower().endswith('.ttf') else sorted(glob.glob(os.path.join(os.path.dirname(HERE), 'fonts', lf, '*.ttf')))
             cand = [p for p in cand if os.path.exists(p)]
-            if not cand: raise SystemExit('label font %r not found: "own", "nitetype", a kit font name or a .ttf file' % lf)
+            if not cand: raise SystemExit('label font %r not found: "own", "nitetype", a font in NiteCorpAssets\' fonts folder or a .ttf file' % lf)
             reg = [p for p in cand if 'regular' in os.path.basename(p).lower()]
             lab = Face((reg or cand)[0])
     base = ''.join(ch for ch in meta['family'] if ch.isalnum() or ch in '-_')

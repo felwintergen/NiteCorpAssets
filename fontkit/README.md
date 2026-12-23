@@ -17,9 +17,9 @@ Open **`NiteCorp-Fontkit.html`** in a browser. It is one offline file, no instal
 - **Styles and ignore boxes** (Font info): give a font styles (serif, sans, slab, display, monospace, script, calligraphy, handwriting, graffiti, brush, painted, decorative, grunge, stencil, pixel, blocky). Irregular styles skip the line-up and even-spacing checks; stencil, pixel and blocky let round glyphs overshoot a little; the ignore boxes switch those checks off for any irregular font. In font.json: `"styles"` and `"ignore"` (`lines`, `gaps`, `overshoot`).
 - **Checks**: every glyph on its lines, the same gap everywhere, clean outlines, embedding, license and name. Export waits until every check passes.
 - **Standard checker** (on the Checks tab, warnings only, export never waits on it): missing USA keyboard characters, a weight that does not match the style, and missing font settings (underline, style flags, cap / x-height, basic names) and metric flags (typo metrics flag, Windows lines that cut off glyphs, Mac and typo lines that disagree, baseline flag). Custom styles and the base style (Regular, or the first style of its family: ticked on Font info, or `"first_style"` in font.json) skip the weight check. Command line: `python3 fontkit.py std-check <font | file.ttf>`.
-- **License** tab: the kit's license, the open font's own license and credit line, and every font in the kit with its license and credit line. **Help** tab.
+- **License** tab: the kit's license and the open font's own license and credit line (the kit holds no fonts, 2.13.0). **Help** tab.
 - Dark mode (grays) and **Light mode**: the button at the top right switches; the browser remembers the choice.
-- NiteCorp fonts have no working names: any NiteCorp font you open (and any font named in the kit) opens as named. Only a font started with **New** is a working name until Chief names it.
+- NiteCorp fonts have no working names: any NiteCorp font you open opens as named. Only a font started with **New** is a working name until Chief names it.
 - The **.notdef** (shown for characters a font lacks) is the NiteCorp one: a box with the font's own "?" inside, in its style. It is made on export and by `fontkit.py build`; `edit notdef` puts it in an existing .ttf.
 - Undo / redo (80 steps), saving in the browser as you go, project files, and keyboard shortcuts (see Help).
 
@@ -41,49 +41,13 @@ The kit's rules are kept outside this repo (2.12.0, 2026-12-22); the checks run 
 
 - `NiteCorp-Fontkit.html`: the app (built from `app/` with `fontkit.py app`).
 - `fontkit.py`, `fktool/`: the command line (build, check, edit, specimen, name check, pack).
-- `fonts/<Font>/`: one folder per font: `font.json` (with its styles), the .ttf files, README, LICENSE, specimen; fonts the kit draws also have `glyphs.py`. Their zips are not in the kit: `pack` writes them to NiteCorpAssets' top-level `fonts/<Font>/` (2.12.2).
+- No `fonts/` folder: the kit holds no fonts (2.13.0, see Fonts in the kit). A font folder (in the fonts repo) holds `font.json` (with its styles), the .ttf files, README, LICENSE, specimen; fonts the kit draws also have `glyphs.py`. `pack` writes their zips to NiteCorpAssets' top-level `fonts/<Font>/` (2.12.2).
 - `NAMECHECK.md`: every font's name check, one `## Name check: <Font>` section each; the check (rule 5) reads it (2.4.1, Chief 2026-12-18: "allow kit to read main namecheck file"); `fontkit.py name-check` writes into it, under the font's section (made if missing), and the app shows a font's recorded lines on the Font info tab (2.4.2, Chief 2026-12-18: "yes that is how i want it").
 - `templates/new-font/`, `handoffs/` (text docs only).
 
 ## Fonts in the kit
 
-Every NiteCorp font (NiteLicense 1.3) and every CC0 or public-domain font NiteCorp uses (rule 39). Each folder in `fonts/` holds the font files, `LICENSE.txt`, `README.txt`, `font.json` (styles, license) and its specimen. Fonts brought in already built keep their drawing scripts in the fonts repo. Kept out: OFL fonts (Kirovna Serif, Veridian Premium, Veridian Modified, Barlow and others, rule 29) and fonts whose files block embedding (Rule 2; Dream Orphans, Ferrum, Tempo, Vegur).
-
-| Font | Folder | Version | By | License | Styles |
-|---|---|---|---|---|---|
-| [removed] | `[removed]` | 1.00 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Blocky, Display |
-| Erratic Cursive | `ErraticCursive` | 1.00 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Script, Handwriting |
-| [removed] | `[removed]` | 4.101 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Monospace |
-| [removed] | `[removed]` | 1.40 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Handwriting |
-| [removed] | `[removed]` | 3.201 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Display |
-| [removed] | `[removed]` | 3.002 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Display |
-| [removed] | `[removed]` | 1.000 / 1.100 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Sans, Display |
-| [removed] | `[removed]` | 001.005 | María del Carmen Martínez García | Public domain | Handwriting |
-| [removed] | `[removed]` | 1.00 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Handwriting |
-| [removed] | `[removed]` | 3.100 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Pixel |
-| Operation Napalm | `OperationNapalm` | 1.10 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Stencil |
-| [removed] | `[removed]` | 5.000 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Display |
-| [removed] | `[removed]` | 1.04 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Display |
-| [removed] | `[removed]` | 1.05 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Grunge |
-| [removed] | `[removed]` | 1.00 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Grunge |
-| Unitblock | `Unitblock` | 0.81 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Blocky |
-| [removed] | `[removed]` | 1.100 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Grunge |
-| [removed] | `[removed]` | 3.201 | Ray Larabie | CC0 1.0 Universal (public domain dedication) | Display |
-| [removed] | `[removed]` | 0.60 | GGBotNet | CC0 1.0 Universal (public domain dedication) | Display |
-
-## NiteFonts (NiteCorp, LLC's own fonts; Chief 2026-12-19: "our fonts now referred to as NiteFonts")
-| Font | Folder | Version | By | License | Styles |
-|---|---|---|---|---|---|
-| CorpGrid (CorpGrid, CorpGrid Grunt) | `CorpGrid` | 1.7 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Display; Grunt: Stencil |
-| Militaire (Militaire, Militaire Pro, Militaire Midline, Militaire Retro) | `Militaire` | 4.3 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Stencil; Militaire: Display |
-| NiteBlock | `NiteBlock` | 1.100 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Pixel, Blocky |
-| NiteLetter | `NiteLetter` | 5.500 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Serif |
-| NiteStone | `NiteStone` | 2.200 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Sans |
-| NiteType | `NiteType` | 1.800 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Serif |
-| NiteZen | `NiteZen` | 1.8 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Brush |
-| Valorious | `Valorious` | 1.400 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
-| Veridian (Regular, Bold, Vigilant, Vigilant Bold) | `Veridian` | 1.200 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | - |
-| Vascaro | `Vascaro` | 1.600 | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Script |
+None (2.13.0, Chief 2026-12-22: "fontkit: i change my mind, no built-in fonts"; fontkit rule 39). The kit's commands work on a font folder given by its path, or by name from a font library: a folder of font folders, such as the fonts repo, named by `FONTKIT_FONTS` (`FONTKIT_FONTS=<folder> python3 fontkit.py check NiteType`). Fonts and their build files (`font.json`, `glyphs.py`) live in the fonts repo; the released fonts and their zips are in NiteCorpAssets' top-level `fonts/` folder, where the small labels of a family specimen (NiteType) also come from. The kit's old `fonts/` folder (10 NiteFonts, 19 CC0 and public-domain fonts) is in `quarantine/fonts-2026-12-22/`.
 
 `font.json` can hold `auto_kern` (2.6.1): `{"glyphs": "abc...", "strength": 100}` kerns every pair among those glyphs on every `build` (the same as `edit auto-kern`), so the kerning is part of the font and survives rebuilds. Valorious uses it for its lowercase (Chief 2026-12-18: "fix lowercase valorious kerning"). `kern_pairs` (2.6.2): `{"ij": -230}` sets single pairs by eye after `auto_kern` (Valorious i j and f g, Chief 2026-12-18).
 
@@ -138,6 +102,8 @@ Veridian 1.200 (2026-12-19): Veridian Vigilant is now the Vigilant and Vigilant 
 2.12.2 (2026-12-22) (Chief 2026-12-22: "font zips go in a toplevel fonts folder"): `pack` writes a font's zip to NiteCorpAssets' top-level `fonts/<Font>/`, not to the kit's font folder. Valorious-font.zip moved there from `fonts/Valorious/` (no zips are left in the kit). Nothing else changed.
 
 2.12.3 (2026-12-22) (Chief 2026-12-22: "make sure font zips hold only the reduced previews, not the full size ones"): `pack` puts only the reduced specimen, `<Family>-family-specimen-min.png` (half size), in a zip, never a full-size picture. When it is missing or older than the full family specimen it is made from it first (as `family` makes it); with no family specimen, `pack` refuses before touching the old zip. It used to fall back to the full specimen. The 13 zips in the fonts folder already held only the reduced copy (checked: each 1200 x 1200).
+
+2.13.0 (2026-12-22) (Chief 2026-12-22: "fontkit: i change my mind, no built-in fonts"; "both": no fonts built into the app and none in the kit; rule 39 changed; the CC0 fonts quarantined; build files: "Fonts repo only"): the kit holds no fonts. Its `fonts/` folder moved to `quarantine/fonts-2026-12-22/`; the NiteFonts' `font.json` files are in the fonts repo. Commands take a font folder's path, or a name from `FONTKIT_FONTS` (a folder of font folders); `list` lists that folder; `new` makes a font there (or in the current folder). Family specimen labels (NiteType) come from NiteCorpAssets' `fonts/NiteType/`; the name check also compares with the names there. The app carries no list of kit fonts: the License tab says the kit holds none, and a font you open gets no styles from the kit (set them on Font info).
 
 NiteType 1.500 (2026-12-19) (Chief: "nitetype: fix tops/bottoms of letters appearing cut off, upper and lowercase / fix numbers being cut off and not straight"): S $ & ? 2 3 5 6 9 a f g s { } now turn round on their lines instead of being cut flat; the kit copy, specimens and NiteCorpAssets fonts/ copy updated. Kit unchanged (2.10.0).
 

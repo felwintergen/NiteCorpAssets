@@ -26,7 +26,7 @@ Each family's folder holds its .ttf files, README.txt, its license and its ready
 
 ## SIL Open Font License fonts
 
-Modified by NiteCorp, LLC from fonts under the SIL Open Font License 1.1, and released under that license, not NiteLicense (Chief 2026-12-22: "if it is legal, SIL fonts can be provided in the fonts folder"). The license allows this: a modified version may be shared freely, including bundled with software, if it keeps the license (OFL.txt in each folder and zip) and the original copyright notice, does not use the original's Reserved Font Names (each is renamed), and is not sold on its own. These fonts are not in the fontkit, which holds no fonts under other licenses.
+Modified by NiteCorp, LLC from fonts under the SIL Open Font License 1.1, and released under that license, not NiteLicense (Chief 2026-12-22: "if it is legal, SIL fonts can be provided in the fonts folder"). The license allows this: a modified version may be shared freely, including bundled with software, if it keeps the license (OFL.txt in each folder and zip) and the original copyright notice, does not use the original's Reserved Font Names (each is renamed), and is not sold on its own. These fonts are not in the fontkit, which holds no fonts (Chief 2026-12-22: "no built-in fonts").
 
 - License: SIL Open Font License 1.1, full text in each folder's OFL.txt.
 - Embedding: allowed (fsType 0; the license allows embedding in documents and software).

@@ -7,7 +7,7 @@ Licensed under NiteLicense 1.3 (Chief 2026-12-19; CC BY 4.0 until then): https:/
 NiteCorp, LLC
 
 Nothing in the kit is under a license that would conflict with that (rule 1): only NiteCorp's own work, CC0 and public domain
-material, and CC BY work with its credit kept. The kit holds NiteCorp's own work and the CC0 and public-domain fonts listed below.
+material, and CC BY work with its credit kept. The kit holds NiteCorp's own work and no fonts (2.13.0).
 
 ## Fonts made with the kit
 
@@ -17,31 +17,9 @@ Each font carries its own license in its folder (`LICENSE.txt`): NiteLicense 1.3
 
 ## Fonts in the kit
 
-Each font folder in `fonts/` holds its own `LICENSE.txt`.
+None (2.13.0, Chief 2026-12-22: "no built-in fonts"). The CC0 and public-domain fonts the kit held until then ([removed], Erratic Cursive, [removed], [removed], [removed], [removed], [removed], [removed], [removed], [removed], Operation Napalm, [removed], [removed], [removed], [removed], Unitblock, [removed], [removed], [removed]) are in `quarantine/fonts-2026-12-22/`, each with its license file.
 
-| Font | By | License | Credit line |
-|---|---|---|---|
-| [removed] | GGBotNet | CC0 1.0 Universal (public domain dedication) | [removed] font by GGBotNet (CC0 1.0) |
-| Erratic Cursive | GGBotNet | CC0 1.0 Universal (public domain dedication) | Erratic Cursive font by GGBotNet (CC0 1.0) |
-| [removed] | Ray Larabie | CC0 1.0 Universal (public domain dedication) | [removed] font by Ray Larabie (CC0 1.0) |
-| [removed] | GGBotNet | CC0 1.0 Universal (public domain dedication) | [removed] font by GGBotNet (CC0 1.0) |
-| [removed] | Ray Larabie | CC0 1.0 Universal (public domain dedication) | [removed] font by Ray Larabie (CC0 1.0) |
-| [removed] | Ray Larabie | CC0 1.0 Universal (public domain dedication) | [removed] font by Ray Larabie (CC0 1.0) |
-| [removed] | GGBotNet | CC0 1.0 Universal (public domain dedication) | [removed] font by GGBotNet (CC0 1.0) |
-| [removed] | María del Carmen Martínez García | Public domain | [removed] font by María del Carmen Martínez García (public domain) |
-| [removed] | GGBotNet | CC0 1.0 Universal (public domain dedication) | [removed] font by GGBotNet (CC0 1.0) |
-| [removed] | Ray Larabie | CC0 1.0 Universal (public domain dedication) | [removed] font by Ray Larabie (CC0 1.0) |
-| Operation Napalm | GGBotNet | CC0 1.0 Universal (public domain dedication) | Operation Napalm font by GGBotNet (CC0 1.0) |
-| [removed] | Ray Larabie | CC0 1.0 Universal (public domain dedication) | [removed] font by Ray Larabie (CC0 1.0) |
-| [removed] | GGBotNet | CC0 1.0 Universal (public domain dedication) | [removed] font by GGBotNet (CC0 1.0) |
-| [removed] | GGBotNet | CC0 1.0 Universal (public domain dedication) | [removed] font by GGBotNet (CC0 1.0) |
-| [removed] | GGBotNet | CC0 1.0 Universal (public domain dedication) | [removed] font by GGBotNet (CC0 1.0) |
-| Unitblock | GGBotNet | CC0 1.0 Universal (public domain dedication) | Unitblock font by GGBotNet (CC0 1.0) |
-| [removed] | GGBotNet | CC0 1.0 Universal (public domain dedication) | [removed] font by GGBotNet (CC0 1.0) |
-| [removed] | Ray Larabie | CC0 1.0 Universal (public domain dedication) | [removed] font by Ray Larabie (CC0 1.0) |
-| [removed] | GGBotNet | CC0 1.0 Universal (public domain dedication) | [removed] font by GGBotNet (CC0 1.0) |
-
-## NiteFonts (NiteCorp, LLC's own fonts; Chief 2026-12-19: "our fonts now referred to as NiteFonts")
+## NiteFonts (NiteCorp, LLC's own fonts, made with the kit, not in it; Chief 2026-12-19: "our fonts now referred to as NiteFonts")
 | Font | By | License | Credit line |
 |---|---|---|---|
 | CorpGrid, CorpGrid Grunt | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | CorpGrid font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |

@@ -6,7 +6,7 @@ from . import common, policy as hardrules
 def _norm(s): return re.sub(r'[^a-z0-9]', '', s.lower())
 
 def known_names(library=None):
-    names = set(os.listdir(common.FONTS)) if os.path.isdir(common.FONTS) else set()
+    names = set(common.library_dirs()) | ({d for d in os.listdir(common.RELEASED) if os.path.isdir(os.path.join(common.RELEASED, d))} if os.path.isdir(common.RELEASED) else set())
     if library and os.path.isdir(library):
         names |= {d for d in os.listdir(library) if os.path.isdir(os.path.join(library, d)) and d not in ('zips', 'licenses', 'docs', 'notes', '.git')}
         names |= {os.path.basename(p)[8:-4] for p in glob.glob(os.path.join(library, 'licenses', 'LICENSE-*.txt'))}

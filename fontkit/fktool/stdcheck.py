@@ -34,11 +34,11 @@ def weight_finding(style, weight, first):
 
 def first_style(path, cfg):
     """True when this is the first style of its family: font.json "first_style" when set; otherwise when it is the only font of
-    its family in the kit; for a bare .ttf, the only file of its family in its folder."""
+    its family in the font library (FONTKIT_FONTS); for a bare .ttf, the only file of its family in its folder."""
     if cfg is not None:
         if 'first_style' in cfg: return bool(cfg['first_style'])
         from . import common
-        fam = [c for c in (common.config(d) for d in sorted(os.listdir(common.FONTS))) if c['family'] == cfg['family']]
+        fam = [c for c in (common.config(d) for d in common.library_dirs()) if c['family'] == cfg['family']]
         return len(fam) <= 1
     fam = family_of(TTFont(path)); d = os.path.dirname(os.path.abspath(path))
     return sum(1 for o in glob.glob(os.path.join(d, '*.ttf')) if family_of(TTFont(o)) == fam) <= 1

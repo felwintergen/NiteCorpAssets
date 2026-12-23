@@ -6,7 +6,7 @@ from fktool import common, policy
 
 HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
 
-  list                               the fonts in the kit, with versions
+  list                               the fonts in the font library (FONTKIT_FONTS), with versions; the kit holds none
   new <Name>                         start a new font folder from the template (working name until Chief names it)
   build <font> [--only ABC]          draw and build the .ttf (--only redraws just those characters)
   check <font | file.ttf>            run the rule checks
@@ -101,7 +101,7 @@ def main(a):
     elif cmd in ('dismiss', 'undismiss'):                   # (2.7.0) Chief 2026-12-18: "fontkit: allow flags to be dismissed"
         import json, datetime
         c = common.config(a[0]); flag = a[1]; p = os.path.join(c['dir'], 'font.json'); j = json.load(open(p))
-        if not c.get('dir') or '/' in a[0] or a[0].endswith('.ttf'): raise SystemExit('dismiss works on a kit font by name (its font.json keeps the list)')
+        if not c.get('dir') or a[0].endswith('.ttf'): raise SystemExit('dismiss works on a font folder (its font.json keeps the list), not a .ttf')
         lst = [d for d in j.get('dismissed', []) if d['flag'] != flag]
         if cmd == 'dismiss':
             why = a[a.index('--reason') + 1] if '--reason' in a else ''
@@ -112,18 +112,19 @@ def main(a):
         open(p, 'w').write(json.dumps(j, indent=2) + '\n')
         print(('dismissed' if cmd == 'dismiss' else 'restored'), repr(flag), 'for', c['family'], '(font.json "dismissed": %d)' % len(lst))
     elif cmd == 'list':
-        for d in sorted(os.listdir(common.FONTS)):
+        if not common.library(): print('the kit holds no fonts; set FONTKIT_FONTS to a folder of font folders (such as the fonts repo) to list them'); sys.exit(0)
+        for d in common.library_dirs():
             c = common.config(d); print('%-24s %-8s %-12s %-26s %s' % (c['family'], c['version'], c['license'], ', '.join(c.get('styles', [])) or '-',
                 ('by ' + c['author']) if c.get('third_party') else ('named by Chief' if c.get('chief_named') else 'WORKING NAME')))
     elif cmd == 'new':
         from fktool import names
-        name = a[0]; d = os.path.join(common.FONTS, name)
-        if os.path.exists(d): raise SystemExit('fonts/%s already exists' % name)
+        name = a[0]; d = os.path.join(common.library() or os.getcwd(), name)   # (2.13.0) in the font library, else here; never in the kit
+        if os.path.exists(d): raise SystemExit('%s already exists' % d)
         probs = names.local_check(name)
         if probs: raise SystemExit('name not usable: ' + '; '.join(probs))
         shutil.copytree(os.path.join(common.ROOT, 'templates', 'new-font'), d)
         p = os.path.join(d, 'font.json'); c = json.load(open(p)); c['family'] = name; json.dump(c, open(p, 'w'), indent=2)
-        print('made fonts/%s (working name). Next: web-search the name, then `fontkit.py name-check %s %s --searched ... --result ...`' % (name, name, name))
+        print('made %s (working name). Next: web-search the name, then `fontkit.py name-check %s %s --searched ... --result ...`' % (d, name, name))
     elif cmd == 'build':
         from fktool import build
         only = a[a.index('--only') + 1] if '--only' in a else None; build.build(a[0], only)
@@ -214,7 +215,7 @@ def main(a):
         print('  elements', ', '.join(ELEMENTS))
         print('          --hide a,b / --show a,b   --color name=#rrggbb,...   --size name=1.2,... (header, title, labels, samples, glyphs,')
         print('          confusables, footer, accent (the stamp) and pattern resize; background, border and rule recolor; panel turns on/off)')
-        print('  label   the font of the small labels: nitetype (default), own (the family\'s own font), a kit font name, or a .ttf file')
+        print('  label   the font of the small labels: nitetype (default), own (the family\'s own font), a font in NiteCorpAssets\' fonts folder, or a .ttf file')
         print('  each family keeps its own colours; only the parts named change. --save-design keeps them in font.json "specimen".')
         print('  every family specimen is written in full (2400 x 2400 .png, .pdf) and as a reduced copy for the zip (-min.png, half size).')
     elif cmd == 'info':

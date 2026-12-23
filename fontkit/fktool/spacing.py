@@ -10,16 +10,16 @@ from fontTools.pens.basePen import BasePen
 
 ROW, WIN, DEPTH = 4, 60, 90          # same measures as the NiteLetter build's optical kerning
 MINGAP, TOL = 34, 15
-CAPDEPTH = DEPTH     # two capitals: how deep open sides count. A font can set its own "cap_depth" in its kit font.json:
+CAPDEPTH = DEPTH     # two capitals: how deep open sides count. A font can set its own "cap_depth" in its font.json:
                      # NiteType 70 (Chief 2026-12-12: "fix kerning for capitals"), so A V, T A, L T ... no longer close up until
                      # their slab serifs pass each other. Read by the spacing check and auto-kern alike.
 def depth(a, b, cd=None): return (cd or CAPDEPTH) if (a.isupper() and b.isupper()) else DEPTH
 
 def cap_depth(f):
-    """the font's own capital depth from the kit's font.json (matched on the family name, longest match), else DEPTH"""
+    """the font's own capital depth from its font.json in the font library (FONTKIT_FONTS; matched on the family name, longest match), else DEPTH"""
     import json, os
     fam = f['name'].getDebugName(1) or ''; best, cd = '', DEPTH
-    root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'fonts')
+    from . import common; root = common.library() or ''   # (2.13.0) the kit holds no fonts
     for d in (os.listdir(root) if os.path.isdir(root) else []):
         try: c = json.load(open(os.path.join(root, d, 'font.json')))
         except Exception: continue

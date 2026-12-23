@@ -1,6 +1,13 @@
 import os, re, json, importlib.util
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FONTS = os.path.join(ROOT, 'fonts')
+# (2.13.0) The kit holds no fonts (Chief 2026-12-22: "fontkit: i change my mind, no built-in fonts"). Its commands work on a font folder
+# given by path (one with font.json), or by name in a font library: a folder of font folders, such as the fonts repo, named by the
+# FONTKIT_FONTS environment variable. NiteCorpAssets' top-level fonts folder holds the released fonts (no font.json).
+FONTS = os.environ.get('FONTKIT_FONTS', '')
+RELEASED = os.path.join(os.path.dirname(ROOT), 'fonts')   # NiteCorpAssets' fonts folder (the label font NiteType comes from there)
+def library(): return FONTS if FONTS and os.path.isdir(FONTS) else None
+def library_dirs():
+    L = library(); return sorted(d for d in os.listdir(L) if os.path.exists(os.path.join(L, d, 'font.json'))) if L else []
 NAMECHECK = os.path.join(ROOT, 'NAMECHECK.md')   # (2.4.1) the kit's one name-check file, a '## Name check: <Font>' section per font (Chief 2026-12-18: "allow kit to read main namecheck file")
 
 
@@ -32,13 +39,15 @@ DEFAULTS = {'version': '1.000', 'style': 'Regular', 'upm': 1000, 'cap': 700, 'xh
             'chief_named': False, 'overshoot': 10}
 
 def font_dir(name):
-    d = os.path.join(FONTS, name)
-    if not os.path.isdir(d): raise SystemExit('no font folder fonts/%s (see `fontkit.py list`)' % name)
-    return d
+    if os.path.isdir(name) and os.path.exists(os.path.join(name, 'font.json')): return os.path.abspath(name)
+    L = library()
+    if L and os.path.isdir(os.path.join(L, name)): return os.path.join(L, name)
+    raise SystemExit('no font folder %r: give the path of a font folder (one with font.json), or set FONTKIT_FONTS to a folder of them, '
+                     'such as the fonts repo (the kit holds no fonts)' % name)
 
 def config(name):
     d = font_dir(name); c = dict(DEFAULTS); c.update(json.load(open(os.path.join(d, 'font.json'), encoding='utf8')))
-    c.setdefault('family', name); c['dir'] = d
+    c.setdefault('family', os.path.basename(d)); c['dir'] = d
     return c
 
 def ttf_path(c):
