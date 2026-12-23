@@ -9,7 +9,7 @@
 body.light{--bar:#e6e6e6;--bg:#f2f2f0;--panel:#ffffff;--card:#fbfbfa;--line:#d2d2cf;--fg:#1d1d1d;--mut:#5f5f5f;--gold:#9c7a12;--bad:#c0392b;--ok:#2e7d32;--note:#8a6100;--sel:#1f6feb;--in:#ffffff;--chk:#e4e4e4;--pvbg:#f7f7f7}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:13px/1.45 sans-serif;display:flex;flex-direction:column;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:5px 10px;cursor:pointer;white-space:nowrap}
 button:hover{border-color:var(--gold)}
@@ -23,7 +23,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 /* (2.10.0) Adobe-style shell: menu bar, options bar, workspaces, tool bar, collapsible panels, Home (Chief 2026-12-19: "make all of fontkit more
    user friendly for average consumer. set it up like an adobe app (in terms of layout/options/settings/etc.)") */
 #menubar{display:flex;align-items:center;gap:2px;height:32px;padding:0 6px;background:var(--bar);border-bottom:1px solid var(--line);user-select:none;position:relative;z-index:20}
-#menubar .appicon{width:22px;height:22px;border-radius:4px;background:var(--gold);color:#111;font:700 11px/22px system-ui;text-align:center;margin-right:8px;letter-spacing:-.02em;cursor:pointer}
+#menubar .appicon{width:22px;height:22px;border-radius:4px;background:var(--gold);color:#111;font:700 11px/22px sans-serif;text-align:center;margin-right:8px;letter-spacing:-.02em;cursor:pointer}
 .menu{position:relative}
 .menu>button{border:0;background:none;padding:4px 9px;border-radius:3px;color:var(--fg)}
 .menu>button:hover,.menu.open>button{background:var(--card)}
@@ -790,7 +790,7 @@ function fitSoon() { requestAnimationFrame(() => { sizeEd(); fit(); refreshSide(
 function draw() {
   if (!font) return; const g = font.glyphs[cur], I = font.info, W = ed.width / dpr, H = ed.height / dpr; ectx.setTransform(dpr, 0, 0, dpr, 0, 0); ectx.clearRect(0, 0, W, H);
   const P = pal(); ectx.fillStyle = P.edbg; ectx.fillRect(0, 0, W, H);
-  const hl = (y, col, lab) => { const sy = T([0, y])[1]; ectx.strokeStyle = col; ectx.lineWidth = 1; ectx.beginPath(); ectx.moveTo(0, sy + .5); ectx.lineTo(W, sy + .5); ectx.stroke(); ectx.fillStyle = col; ectx.font = '11px system-ui'; ectx.fillText(lab + ' ' + y, 6, sy - 3); };
+  const hl = (y, col, lab) => { const sy = T([0, y])[1]; ectx.strokeStyle = col; ectx.lineWidth = 1; ectx.beginPath(); ectx.moveTo(0, sy + .5); ectx.lineTo(W, sy + .5); ectx.stroke(); ectx.fillStyle = col; ectx.font = '11px sans-serif'; ectx.fillText(lab + ' ' + y, 6, sy - 3); };
   hl(I.asc, P.l1, 'ascender'); hl(I.cap, P.l2, 'cap'); hl(I.xh, P.l1, 'x-height'); hl(0, P.l3, 'baseline'); hl(I.desc2, P.l1, 'descender');
   for (const x of [0, g.adv]) { const sx = T([x, 0])[0]; ectx.strokeStyle = P.l2; ectx.setLineDash([4, 4]); ectx.beginPath(); ectx.moveTo(sx + .5, 0); ectx.lineTo(sx + .5, H); ectx.stroke(); ectx.setLineDash([]); }
   const L = linesFor(font, g); if (L) { ectx.fillStyle = '#d4af3722'; for (const y of L) if (y !== null) { const sy = T([0, y])[1]; ectx.fillRect(0, sy - 2, W, 4); } }

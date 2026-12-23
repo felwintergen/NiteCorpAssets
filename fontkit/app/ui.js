@@ -92,7 +92,7 @@ function fitSoon() { requestAnimationFrame(() => { sizeEd(); fit(); refreshSide(
 function draw() {
   if (!font) return; const g = font.glyphs[cur], I = font.info, W = ed.width / dpr, H = ed.height / dpr; ectx.setTransform(dpr, 0, 0, dpr, 0, 0); ectx.clearRect(0, 0, W, H);
   const P = pal(); ectx.fillStyle = P.edbg; ectx.fillRect(0, 0, W, H);
-  const hl = (y, col, lab) => { const sy = T([0, y])[1]; ectx.strokeStyle = col; ectx.lineWidth = 1; ectx.beginPath(); ectx.moveTo(0, sy + .5); ectx.lineTo(W, sy + .5); ectx.stroke(); ectx.fillStyle = col; ectx.font = '11px system-ui'; ectx.fillText(lab + ' ' + y, 6, sy - 3); };
+  const hl = (y, col, lab) => { const sy = T([0, y])[1]; ectx.strokeStyle = col; ectx.lineWidth = 1; ectx.beginPath(); ectx.moveTo(0, sy + .5); ectx.lineTo(W, sy + .5); ectx.stroke(); ectx.fillStyle = col; ectx.font = '11px sans-serif'; ectx.fillText(lab + ' ' + y, 6, sy - 3); };
   hl(I.asc, P.l1, 'ascender'); hl(I.cap, P.l2, 'cap'); hl(I.xh, P.l1, 'x-height'); hl(0, P.l3, 'baseline'); hl(I.desc2, P.l1, 'descender');
   for (const x of [0, g.adv]) { const sx = T([x, 0])[0]; ectx.strokeStyle = P.l2; ectx.setLineDash([4, 4]); ectx.beginPath(); ectx.moveTo(sx + .5, 0); ectx.lineTo(sx + .5, H); ectx.stroke(); ectx.setLineDash([]); }
   const L = linesFor(font, g); if (L) { ectx.fillStyle = '#d4af3722'; for (const y of L) if (y !== null) { const sy = T([0, y])[1]; ectx.fillRect(0, sy - 2, W, 4); } }

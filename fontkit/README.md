@@ -107,6 +107,8 @@ Veridian 1.200 (2026-12-19): Veridian Vigilant is now the Vigilant and Vigilant 
 
 2.13.1 (2026-12-22) (Chief 2026-12-22: "remove mentions to fonts that are not ours in the repo history for the assets repo"; "fontkit can load any font. legality is the responsibility of the user. our rules stay unchanged."): the banned font-name check is gone from the app and the command line (`check`, `names`, the app's check and New font), so no font by others is named in the kit. The fonts by others (out of this repo since the 2.13.0 follow-up) and every mention of them are taken out of this repo's whole git history too. The fontkit rules are unchanged.
 
+2.13.2 (2026-12-22) (Chief 2026-12-22: "sego ui is banned"): the app no longer asks for Segoe UI or the system interface font (which is Segoe UI on Windows); its interface text uses the browser's plain sans-serif. Nothing else changed.
+
 NiteType 1.500 (2026-12-19) (Chief: "nitetype: fix tops/bottoms of letters appearing cut off, upper and lowercase / fix numbers being cut off and not straight"): S $ & ? 2 3 5 6 9 a f g s { } now turn round on their lines instead of being cut flat; the kit copy, specimens and NiteCorpAssets fonts/ copy updated. Kit unchanged (2.10.0).
 
 NiteType 1.600 (2026-12-20) (Chief: "choose 1a, and make sharpness of left side of 4 match. make bottom foot of 1 a bit longer on each side / now on version "1.6" / check all numbers are straight and lined up, better kerning"): new 1 flag and longer foot, 4 bar and point fixed, number pairs re-kerned (auto-kern, then opened to 70 at the closest point); kit copy, specimens and NiteCorpAssets fonts/ copy updated. Kit unchanged (2.10.0).
