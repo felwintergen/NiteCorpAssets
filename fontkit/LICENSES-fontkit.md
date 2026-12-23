@@ -17,7 +17,7 @@ Each font carries its own license in its folder (`LICENSE.txt`): NiteLicense 1.3
 
 ## Fonts in the kit
 
-None (2.13.0, Chief 2026-12-22: "no built-in fonts"). The CC0 and public-domain fonts the kit held until then ([removed], Erratic Cursive, [removed], [removed], [removed], [removed], [removed], [removed], [removed], [removed], Operation Napalm, [removed], [removed], [removed], [removed], Unitblock, [removed], [removed], [removed]) are in `quarantine/fonts-2026-12-22/`, each with its license file.
+None (2.13.0, Chief 2026-12-22: "no built-in fonts"). This public repo lists and holds only what NiteCorp, LLC made (Chief 2026-12-22: "public repos dont list or include assets not created by us").
 
 ## NiteFonts (NiteCorp, LLC's own fonts, made with the kit, not in it; Chief 2026-12-19: "our fonts now referred to as NiteFonts")
 | Font | By | License | Credit line |
@@ -32,10 +32,6 @@ None (2.13.0, Chief 2026-12-22: "no built-in fonts"). The CC0 and public-domain 
 | Valorious | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Valorious font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
 | Veridian | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Veridian font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
 | Vascaro | NiteCorp, LLC | NiteLicense 1.3, NiteCorp, LLC | Vascaro font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3) |
-
-CC0 and public-domain fonts need no credit, but the fontkit credits every font it uses.
-
-Militaire is based on Operation Napalm (GGBotNet, CC0 1.0); Vascaro Standard, Smooth and Rough on Erratic Cursive (GGBotNet, CC0 1.0).
 
 ## What the kit runs on (installed separately, not part of the kit)
 
