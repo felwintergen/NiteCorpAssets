@@ -137,6 +137,8 @@ Veridian 1.200 (2026-12-19): Veridian Vigilant is now the Vigilant and Vigilant 
 
 2.12.2 (2026-12-22) (Chief 2026-12-22: "font zips go in a toplevel fonts folder"): `pack` writes a font's zip to NiteCorpAssets' top-level `fonts/<Font>/`, not to the kit's font folder. Valorious-font.zip moved there from `fonts/Valorious/` (no zips are left in the kit). Nothing else changed.
 
+2.12.3 (2026-12-22) (Chief 2026-12-22: "make sure font zips hold only the reduced previews, not the full size ones"): `pack` puts only the reduced specimen, `<Family>-family-specimen-min.png` (half size), in a zip, never a full-size picture. When it is missing or older than the full family specimen it is made from it first (as `family` makes it); with no family specimen, `pack` refuses before touching the old zip. It used to fall back to the full specimen. The 13 zips in the fonts folder already held only the reduced copy (checked: each 1200 x 1200).
+
 NiteType 1.500 (2026-12-19) (Chief: "nitetype: fix tops/bottoms of letters appearing cut off, upper and lowercase / fix numbers being cut off and not straight"): S $ & ? 2 3 5 6 9 a f g s { } now turn round on their lines instead of being cut flat; the kit copy, specimens and NiteCorpAssets fonts/ copy updated. Kit unchanged (2.10.0).
 
 NiteType 1.600 (2026-12-20) (Chief: "choose 1a, and make sharpness of left side of 4 match. make bottom foot of 1 a bit longer on each side / now on version "1.6" / check all numbers are straight and lined up, better kerning"): new 1 flag and longer foot, 4 bar and point fixed, number pairs re-kerned (auto-kern, then opened to 70 at the closest point); kit copy, specimens and NiteCorpAssets fonts/ copy updated. Kit unchanged (2.10.0).
