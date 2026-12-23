@@ -1,17 +1,30 @@
-Valorious - an original badge-style display serif drawn from scratch by NiteCorp, LLC. No outside font data.
+Valorious 1.500
+Product of NiteCorp, LLC
 
-Valorious (1.500)   Valorious.ttf   heavy upright strokes, lighter level strokes, a bracketed wedge serif on every stroke end
+LICENSE
+  Valorious is licensed under NiteLicense 1.3 (NiteCorp, LLC; CC BY 4.0 until 2026-12-19).
+  Full text: LICENSE.txt in this zip, or https://github.com/felwintergen/NiteCorpAssets/blob/main/LICENSE.txt
+  Attribution: NiteCorp, LLC. When you use or share the font, credit it like this:
+    Valorious font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3)
+  If you change it, say so.
 
-A-Z, a-z, 0-9, punctuation and symbols (106 glyphs with the space and .notdef; every character of the standard USA keyboard); UPM 1000, cap height 700, x-height 500,
-ascender 740, descender -210. Every letter, figure and full-size symbol sits exactly on its lines (no overshoot); smaller glyphs
-(periods, commas, quotes, dashes, the TM) keep their own place. Every pair of glyphs gets the same 84-unit gap; lowercase pairs are then kerned to look as far apart as n n (1.301).
-Embedding allowed (fsType 0). License: NiteLicense 1.3 (LICENSE.txt; CC BY 4.0 until 2026-12-19).
+FILES
+  Valorious.ttf                       the font (TrueType, 106 glyphs with the space and .notdef)
+  Valorious-family-specimen-min.png   specimen sheet (half size)
+  LICENSE.txt                         NiteLicense 1.3, full text
+  font.json                           the font's build settings
+  glyphs.py                           the drawing (Python 3)
 
-Built with nc-fontkit: python3 fontkit.py build Valorious   (drawing: glyphs.py, settings: font.json)
-It is built in the fontkit (felwintergen/NiteCorpAssets fontkit/fonts/Valorious/); the fonts repo
-(Valorious/) holds the same files (Chief 2026-12-18: "valorious can be in fonts repo too"). The preview has the CONFUSABLES panel.
+ABOUT
+  An original badge-style display serif drawn from scratch by NiteCorp, LLC. No outside font data.
+  Heavy upright strokes, lighter level strokes, a bracketed wedge serif on every stroke end.
+  A-Z, a-z, 0-9, punctuation and symbols (every character of the standard USA keyboard); UPM 1000, cap height 700, x-height 500,
+  ascender 740, descender -210. Every letter, figure and full-size symbol sits exactly on its lines (no overshoot); smaller glyphs
+  (periods, commas, quotes, dashes, the TM) keep their own place. Every pair of glyphs gets the same 84-unit gap; lowercase pairs are
+  then kerned to look as far apart as n n (1.301). Embedding allowed (fsType 0).
 
-History: 1.000 first build; 1.100 one gap for every pair of glyphs; round letters and figures no longer overshoot, the i and j
+CHANGES
+1.000 first build; 1.100 one gap for every pair of glyphs; round letters and figures no longer overshoot, the i and j
 dots reach the ascender line, the (C) and (R) rings and the % are cap height; 1.200 named Valorious, no change to the letters;
 1.201 the .notdef (missing character) is a box with Valorious's own "?" inside (Chief 2026-12-12: "nitecorp notdef symbol should show
 a ? in thats fonts style inside the box"), no change to the letters.

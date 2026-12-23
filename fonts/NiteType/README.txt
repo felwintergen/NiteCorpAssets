@@ -6,7 +6,7 @@ NiteType Plain (1.800)  NiteType-Plain.ttf  the same as Regular with no beak tai
 
 Made from NiteLetter Bold 4.000 (Chief 2026-12-08: "niteletter bold: becomes it's own new font, NiteType"); the outlines are the
 same as NiteLetter Bold 4.000. NiteLetter Bold itself was then redrawn closer to NiteLetter Legacy (NiteLetter 5.000).
-Built from the NiteLetter drawing (source: fonts repo NiteLetter/source/, buildall.sh, NC_STYLE=regular). UPM 1000, cap height 700,
+Built from the NiteLetter drawing. UPM 1000, cap height 700,
 x-height 480; A-Z, a-z, 0-9, all of printable ASCII and × … • ° ✓ ‹ í (119 glyphs with the space); every pair spaced to the same 44-unit gap;
 the TM and copyright sign are small raised marks 8 units after the letter before them. Embedding allowed (fsType 0).
 License: NiteLicense 1.3 (LICENSE.txt; CC BY 4.0 until 2026-12-19). Name check 2026-12-08 (web search): no font or trademark named NiteType found; nearest

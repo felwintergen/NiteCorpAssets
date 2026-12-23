@@ -6,7 +6,7 @@ Script italic (capitals, lowercase, figures), in four versions:
   Vascaro Pure       Vascaro-Pure.ttf       drawn from scratch: the refined one, every letter a clean pen path, letters joined (make_pure.py)
 Standard, Smooth and Rough share the same letters, sizes, lines, stroke weight, spacing and kerning, and in all three every letter joins the next. All three are built by build_vascaro.py (1.600). Vascaro Pure has its own letters, drawn from scratch in the same style at the same heights, slant and stroke weight (pure_glyphs.py, built by make_pure.py). Made for the Vascaro's pizzeria sign in Veridian Police.
 Standard, Smooth and Rough are based on Erratic Cursive Italic by GGBotNet (https://ggbot.net), released under CC0 1.0, which allows changing and relicensing it.
-Changes: lowercase bodies to one x-height, capitals to one cap height, even spacing, outlines 1.2x taller (the vp-buildkit repo's font "Erratic Cursive Even").
+Changes: lowercase bodies to one x-height, capitals to one cap height, even spacing, outlines 1.2x taller (the font "Erratic Cursive Even").
 License: NiteLicense 1.3 (LICENSE.txt; CC BY 4.0 until 2026-12-19). Credit line: "Vascaro font by NiteCorp, LLC. All rights reserved. (NiteLicense 1.3)".
 Embedding: installable (fsType 0).
 1.500 for the whole family (2026-12-19): Vascaro Pure goes from 1.000 to 1.500 so every style has the family's one version (Chief: "all to 1.5"); version only, its glyphs unchanged.
