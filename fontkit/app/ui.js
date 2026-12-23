@@ -240,7 +240,7 @@ async function exportTTF() { if (!font) return; const ch = runChecks(font), fail
   const bytes = writeTTF(font); download(fileBase() + '.ttf', bytes, 'font/ttf'); toast('Exported ' + fileBase() + '.ttf (' + Math.round(bytes.length / 1024) + ' KB)' + (font.info.named ? '' : ' - working name')); }
 async function newProject() { if (dirty && await ask('<p>Start a new font? Unsaved changes in this one will be lost.</p>', [['no', 'Cancel'], ['yes', 'New font', 1]]) !== 'yes') return;
   const n = await ask('<h3 style="margin-top:0">New font</h3><p>Working name:</p><input id="nf-name" value="WorkingName" style="width:100%">', [['no', 'Cancel'], ['yes', 'Create', 1]]); if (n !== 'yes') return;
-  const name = (document.getElementById('nf-name').value || 'WorkingName').trim(); if (NO_FONTS.some(b => name.toLowerCase().includes(b))) return toast('That name holds a font name NiteCorp does not use');
+  const name = (document.getElementById('nf-name').value || 'WorkingName').trim();
   font = newFont(name); cur = 2; undoS = []; redoS = []; dirty = true; afterLoad(true); }
 function afterLoad(full) { if (full) setNotdef(font); buildGrid(); fillInfo(); if (full) showTab('t-glyphs'); else { refreshSide(); draw(); } save(); status(); if (showTab.cur === 't-edit') fitSoon(); }
 

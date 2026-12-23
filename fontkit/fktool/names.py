@@ -1,4 +1,4 @@
-"""Font name checks (rule 5). The kit checks what it can see (its own fonts, a font library folder if given, the banned list); the web search
+"""Font name checks (rule 5). The kit checks what it can see (its own fonts and a font library folder if given; it can load any font, legality is the user's responsibility, Chief 2026-12-22); the web search
 against existing fonts and trademarks is done by the person or assistant using the kit and recorded here. A name is only final when Chief chooses it."""
 import os, re, glob, datetime
 from . import common, policy as hardrules
@@ -14,8 +14,6 @@ def known_names(library=None):
 
 def local_check(name, library=None, own=None):
     out = []; n = _norm(name)
-    for b in hardrules.BANNED_FONTS:
-        if _norm(b) in n: out.append('holds a banned font name: ' + b)
     for k in known_names(library):
         kn = _norm(k)
         if own and kn == _norm(own): continue

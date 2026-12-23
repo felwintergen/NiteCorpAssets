@@ -25,7 +25,7 @@ HELP = """nc-fontkit %s   (product of NiteCorp, LLC)
   designs                            the specimen designs: backgrounds, textures, patterns, borders, accents
   info <file.ttf>                    names, license, sizes, embedding, characters
   name-check <font> <Name> --searched "what was searched" --result "what turned up"
-                                     check a name against our fonts and the banned list, and record the web search
+                                     check a name against our fonts, and record the web search
   license-ok "<license name>"        may something under this license be in the kit or edited by it?
   edit rename <file.ttf> <Family> [--out F]       edits write a new file, never over the one given
   edit version <file.ttf> <x.yyy> [--out F]

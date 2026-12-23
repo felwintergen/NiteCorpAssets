@@ -3,8 +3,6 @@ KIT_LICENSE = 'NiteLicense 1.3'   # (2.8.0, Chief 2026-12-19: "our fonts, niteco
 ALLOWED_LICENSES = ['NiteLicense 1.3', 'CC0 1.0', 'Public domain', 'CC BY 4.0']
 BANNED_LICENSES = ['SIL OFL', 'Open Font License', 'GUST', 'Freeware', 'CC BY-SA', 'CC BY-ND', 'CC BY-NC', 'GPL', 'LGPL',
                    'Apache', '1001Fonts Free For Commercial Use', 'FFC', 'All rights reserved', 'EULA']
-BANNED_FONTS = ['[removed]', '[removed]', '[removed]', '[removed]', '[removed]', '[removed]', '[removed]', '[removed]',
-                '[removed]', '[removed]', '[removed]']
 ATTRIBUTION = 'NiteCorp, LLC'
 CC_BY_URL = 'https://creativecommons.org/licenses/by/4.0/'   # third-party CC BY fonts, and NiteCorp copies released before 2026-12-19
 NITE_LICENSE = 'NiteLicense 1.3'

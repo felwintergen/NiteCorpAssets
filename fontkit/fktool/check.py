@@ -18,8 +18,6 @@ def check_ttf(path, cfg=None, others=()):
     tol = round(hardrules.OVERSHOOT_TOL * f['head'].unitsPerEm) if 'overshoot' in skip else 0
     if os2.fsType != 0: add(2, 'FAIL', 'embedding is restricted (fsType %d, must be 0)' % os2.fsType)
     fam = nm.get(16) or nm.get(1, '')
-    for b in hardrules.BANNED_FONTS:
-        if b.lower() in fam.lower(): add(3, 'FAIL', 'family name "%s" is or holds a banned font name (%s)' % (fam, b))
     lic = (nm.get(13, '') + ' ' + nm.get(14, '')).lower()
     ours = 'nitecorp' in nm.get(0, '').lower() or 'nitecorp' in nm.get(8, '').lower()
     if ours:

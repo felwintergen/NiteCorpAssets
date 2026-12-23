@@ -3,7 +3,6 @@ const KIT_VERSION = '2.4.2';
 const CC_URL = 'https://github.com/felwintergen/NiteCorpAssets/blob/main/LICENSE.txt';   // (2.8.0) NiteLicense 1.3 (Chief 2026-12-19); was CC BY 4.0
 const CC_TEXT = 'This Font Software is licensed under NiteLicense 1.3 (NiteCorp, LLC): it may be embedded in and shipped with a larger work, but not sold or shared on its own or used to train AI. Attribution: NiteCorp, LLC.';
 const KEPT_OUT = ['open font license', 'sil ofl', 'ofl', 'gust', 'freeware', 'cc by-sa', 'by-sa', 'sharealike', 'share alike', 'cc by-nd', 'by-nd', 'cc by-nc', 'by-nc', 'gpl', 'apache', '1001fonts', 'all rights reserved', 'eula', 'personal use'];
-const NO_FONTS = ['[removed]', '[removed]', '[removed]', '[removed]', '[removed]', '[removed]', '[removed]', '[removed]', '[removed]', '[removed]', '[removed]'];
 const LINES = [['ABCDEFGHIJKLMNOPRSTUVWXYZ0123456789!?&%#©®', 'base', 'cap'], ['Q', null, 'cap'], ['acemnorsuvwxz', 'base', 'xh'],
   ['bdfhkli', 'base', 'asc'], ['gpqy', 'desc', 'xh'], ['j', 'desc', 'asc'], ['t', 'base', null]];
 // Character sets: the standard world keyboards plus every emoji (app/charsets.json, made by fktool/make_charsets.js).
@@ -275,7 +274,6 @@ function runChecks(font) {
   const out = [], I = font.info, add = (lvl, rule, glyph, msg) => out.push({ lvl, rule, glyph, msg });
   const fam = (I.family || '').toLowerCase();
   if (!I.family || !I.family.trim()) add('FAIL', 5, '', 'The font has no name.');
-  for (const b of NO_FONTS) if (fam.includes(b)) add('FAIL', 3, '', 'The family name holds a font name NiteCorp does not use ("' + b + '").');
   if (!/^\d+\.\d{3}$/.test(I.version || '')) add('FAIL', 8, '', 'The version must look like 1.000.');
   for (const k of ['family', 'desc', 'base', 'nsearch', 'nresult']) if (/licence/i.test(I[k] || '')) add('FAIL', 15, '', 'Spelled "licence": it is "license".');
   if ((!I.nsearch || !I.nresult) && !kitNameChecks(I.family).length) add('NOTE', 5, '', 'No name check is recorded on the Font info tab or in the kit\'s NAMECHECK.md.');
