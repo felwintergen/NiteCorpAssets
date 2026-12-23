@@ -10,7 +10,9 @@ def pack(name, allow_working_name=False):
     fails = check.report(findings)
     if fails: raise SystemExit('not packed: fix the fails first')
     if not c.get('chief_named') and not allow_working_name: raise SystemExit('not packed: Chief has not chosen this font\'s name (rule 5). Set "chief_named": true in font.json once he has.')
-    out = os.path.join(c['dir'], c['family'].replace(' ', '') + '-font.zip')
+    # (2.12.2) the zip goes in NiteCorpAssets' top-level fonts folder, fonts/<folder>/, not the kit (Chief 2026-12-22: "font zips go in a toplevel fonts folder")
+    dest = os.path.join(os.path.dirname(common.ROOT), 'fonts', os.path.basename(c['dir'])); os.makedirs(dest, exist_ok=True)
+    out = os.path.join(dest, c['family'].replace(' ', '') + '-font.zip')
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         base = c['family'].replace(' ', '')             # (2.9.0) only the latest specimen, as its reduced copy (Chief 2026-12-19)
         spec = [q for q in (os.path.join(c['dir'], base + '-family-specimen-min.png'), os.path.join(c['dir'], base + '-family-specimen.png')) if os.path.exists(q)][:1] \

@@ -41,7 +41,7 @@ The kit's rules are kept outside this repo (2.12.0, 2026-12-22); the checks run 
 
 - `NiteCorp-Fontkit.html`: the app (built from `app/` with `fontkit.py app`).
 - `fontkit.py`, `fktool/`: the command line (build, check, edit, specimen, name check, pack).
-- `fonts/<Font>/`: one folder per font: `font.json` (with its styles), the .ttf files, README, LICENSE, specimen; fonts the kit draws also have `glyphs.py` and a zip.
+- `fonts/<Font>/`: one folder per font: `font.json` (with its styles), the .ttf files, README, LICENSE, specimen; fonts the kit draws also have `glyphs.py`. Their zips are not in the kit: `pack` writes them to NiteCorpAssets' top-level `fonts/<Font>/` (2.12.2).
 - `NAMECHECK.md`: every font's name check, one `## Name check: <Font>` section each; the check (rule 5) reads it (2.4.1, Chief 2026-12-18: "allow kit to read main namecheck file"); `fontkit.py name-check` writes into it, under the font's section (made if missing), and the app shows a font's recorded lines on the Font info tab (2.4.2, Chief 2026-12-18: "yes that is how i want it").
 - `templates/new-font/`, `handoffs/` (text docs only), `quarantine/` (kept until Chief asks for deletion).
 
@@ -134,6 +134,8 @@ Veridian 1.200 (2026-12-19): Veridian Vigilant is now the Vigilant and Vigilant 
 2.12.0 (2026-12-22) (Chief 2026-12-22: "move the fontkit rules out of the fontkit", "remove the tab"): the rules are no longer in this repo. `rules.lock` and `fktool/hardrules.py` moved to `quarantine/`; the app's hidden Rules tab (Ctrl+Alt+Shift+K) and the `--unlock-rules` / `--seal-rules` commands are gone; the app no longer carries the locked rules. The checks are unchanged (they run from `fktool/policy.py`). `VERSION` brought up to date (it still read 2.10.1).
 
 2.12.1 (2026-12-22) (Chief 2026-12-22: "fontkit can have a note to agents", "that note doesnt need its own tab"): "Chief Note to Agents: Consult the fontkit rules." on the app's Home screen, under the title and under Rules in this README.
+
+2.12.2 (2026-12-22) (Chief 2026-12-22: "font zips go in a toplevel fonts folder"): `pack` writes a font's zip to NiteCorpAssets' top-level `fonts/<Font>/`, not to the kit's font folder. Valorious-font.zip moved there from `fonts/Valorious/` (no zips are left in the kit). Nothing else changed.
 
 NiteType 1.500 (2026-12-19) (Chief: "nitetype: fix tops/bottoms of letters appearing cut off, upper and lowercase / fix numbers being cut off and not straight"): S $ & ? 2 3 5 6 9 a f g s { } now turn round on their lines instead of being cut flat; the kit copy, specimens and NiteCorpAssets fonts/ copy updated. Kit unchanged (2.10.0).
 
