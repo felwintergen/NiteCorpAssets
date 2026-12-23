@@ -43,7 +43,7 @@ The kit's rules are kept outside this repo (2.12.0, 2026-12-22); the checks run 
 - `fontkit.py`, `fktool/`: the command line (build, check, edit, specimen, name check, pack).
 - `fonts/<Font>/`: one folder per font: `font.json` (with its styles), the .ttf files, README, LICENSE, specimen; fonts the kit draws also have `glyphs.py`. Their zips are not in the kit: `pack` writes them to NiteCorpAssets' top-level `fonts/<Font>/` (2.12.2).
 - `NAMECHECK.md`: every font's name check, one `## Name check: <Font>` section each; the check (rule 5) reads it (2.4.1, Chief 2026-12-18: "allow kit to read main namecheck file"); `fontkit.py name-check` writes into it, under the font's section (made if missing), and the app shows a font's recorded lines on the Font info tab (2.4.2, Chief 2026-12-18: "yes that is how i want it").
-- `templates/new-font/`, `handoffs/` (text docs only), `quarantine/` (kept until Chief asks for deletion).
+- `templates/new-font/`, `handoffs/` (text docs only).
 
 ## Fonts in the kit
 
@@ -109,7 +109,7 @@ Veridian and Veridian Vigilant 1.100 (2026-12-19): { and } added (Chief 2026-12-
 - Backgrounds: solid, gradient, vignette, and the textures paper, concrete, canvas, brushed, carbon, grain (drawn in a few tones of the page colour). Patterns: hatch, topo, lattice, waves, dots, grid, hex, chevron, stripes, crosshatch, circuit, halftone, blueprint. Borders: double, corners, rules, ornate, dashed, ticket, thick, brackets, film, inset. Accents: band, slash, stamp (a NITEFONTS seal with the version), ribbon (fktool/design.py).
 - Every family specimen is now written in full (2400 x 2400 .png and the .pdf) and as the reduced copy for the zip, <Family>-family-specimen-min.png, at the same time: half the width and height, made from the full version by exact 2 x 2 area averaging and only resized, saved as an ordinary PNG (fktool/shrink.py; Chief 2026-12-19: "reduced specimens only get resized 50% smaller").
 - `pack` puts only the latest specimen in the zip, as its reduced copy (Chief 2026-12-19: "zips only get the latest updated specimen").
-Veridian 1.200 (2026-12-19): Veridian Vigilant is now the Vigilant and Vigilant Bold styles of Veridian (Chief 2026-12-19: "Veridian is the font family, Veridian Vigilant is a style of it"); the kit's VeridianVigilant folder is in quarantine/. Its specimen design: canvas, halftone, ticket, stamp on a dark gray page (font.json "specimen"; Chief: "for veridian: i want canvas halftone ticket stamp specimen, dark gray background").
+Veridian 1.200 (2026-12-19): Veridian Vigilant is now the Vigilant and Vigilant Bold styles of Veridian (Chief 2026-12-19: "Veridian is the font family, Veridian Vigilant is a style of it"); the kit's old VeridianVigilant folder was quarantined, then deleted at Chief's request (2026-12-22). Its specimen design: canvas, halftone, ticket, stamp on a dark gray page (font.json "specimen"; Chief: "for veridian: i want canvas halftone ticket stamp specimen, dark gray background").
 
 2.9.1 (2026-12-19): every specimen carries a small "Made with NiteCorp fontkit." line at the bottom (Chief 2026-12-19: "fontkit will put a small \"Made with NiteCorp fontkit.\" text at bottom"); Vigilant styles sort after Regular and Bold.
 2.9.2 (2026-12-19): a family theme can set caps_beside: each style row shows the sentence in lowercase and in capitals side by side with a divider; Veridian uses it (Chief 2026-12-19: "veridian specimen: have capitalized sentences next to the lowercase ones, separated by divider").
@@ -131,7 +131,7 @@ Veridian 1.200 (2026-12-19): Veridian Vigilant is now the Vigilant and Vigilant 
 - The app's new Specimen workspace: every background, pattern, border and accent, the page / text / gold colours, each element on or off, recolored and resized, the title and sample text; Export full + zip copy saves the 2400 px specimen and its half-size zip copy at once (app/spec.js, app/shell.js).
 - Fixed: the app would not start since 2.8.0 (an apostrophe in "NiteCorp's" broke a line of app/ui.js).
 
-2.12.0 (2026-12-22) (Chief 2026-12-22: "move the fontkit rules out of the fontkit", "remove the tab"): the rules are no longer in this repo. `rules.lock` and `fktool/hardrules.py` moved to `quarantine/`; the app's hidden Rules tab (Ctrl+Alt+Shift+K) and the `--unlock-rules` / `--seal-rules` commands are gone; the app no longer carries the locked rules. The checks are unchanged (they run from `fktool/policy.py`). `VERSION` brought up to date (it still read 2.10.1).
+2.12.0 (2026-12-22) (Chief 2026-12-22: "move the fontkit rules out of the fontkit", "remove the tab"): the rules are no longer in this repo. `rules.lock` and `fktool/hardrules.py` moved to `quarantine/` (since deleted at Chief's request (2026-12-22)); the app's hidden Rules tab (Ctrl+Alt+Shift+K) and the `--unlock-rules` / `--seal-rules` commands are gone; the app no longer carries the locked rules. The checks are unchanged (they run from `fktool/policy.py`). `VERSION` brought up to date (it still read 2.10.1).
 
 2.12.1 (2026-12-22) (Chief 2026-12-22: "fontkit can have a note to agents", "that note doesnt need its own tab"): "Chief Note to Agents: Consult the fontkit rules." on the app's Home screen, under the title and under Rules in this README.
 

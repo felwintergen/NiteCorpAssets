@@ -28,7 +28,7 @@ ABOUT
 CHANGES
   1.6 (2026-12-18): renamed (Chief 2026-12-18: "corpgrid gets same rename logic with standard becoming CorpGrid Grunt"): the joined style (was
       CorpGrid Solid) is now the main font, CorpGrid; the stencil (was CorpGrid) is now CorpGrid Grunt, "a duct-taped look". Names only: the
-      letters, spacing and kerning are unchanged. Both specimen sheets redrawn with make_corpgrid_specimen.py; the old ones are in quarantine.
+      letters, spacing and kerning are unchanged. Both specimen sheets redrawn with make_corpgrid_specimen.py; the old ones are no longer in the repo.
   1.5 (2026-12-14): new style CorpGrid Solid: every letter and figure joined into one piece, no stencil bridges (marks such as ! ? : = keep their dots and bars) (the stencil's 50-unit
       gaps closed; corner cuts kept clean; 8 has one middle bar). Same sizes, spacing and kerning as CorpGrid. The stencil CorpGrid is unchanged
       apart from the version number (Chief 2026-12-14: "fix unconnected letters in corpgrid, make it a new version" / "join every letter, only as a

@@ -102,7 +102,7 @@ History
 - 4.2 (Chief, 2026-12-18): renamed. Militaire United is now the main font, Militaire (Militaire.ttf), and Militaire Standard is now
   Militaire Midline (Militaire-Midline.ttf) (Chief: "Militaire Uniform is now the standard Militaire", "what was the standard Militaire
   becomes Militaire Recon", then "Militaire Midline": Recon and Militia are names of existing fonts). Militaire Retro keeps its name.
-  The three Rough fonts are retired (Chief: "rough militaires get retired"); they are in the repo's quarantine. Names only: the letters,
+  The three Rough fonts are retired (Chief: "rough militaires get retired"); they are no longer in the repo. Names only: the letters,
   spacing and kerning are unchanged. Generator variants are now MILITAIRE_VARIANT=midline|retro|main. Preview remade with
   make_militaire_preview.py (small print in Liberation Sans Narrow Bold, SIL OFL, because Barlow Condensed was not at hand).
   Militaire United Plain is renamed Militaire Pro (Militaire-Pro.ttf) with the others.
